@@ -10,11 +10,11 @@
 - macOS 27.2, Homebrew 7.0.11, Command Line Tools 27.0, ffmpeg 9.0.2, sox (manim-voiceover warns without it).
 - `.venv/`: Python 3.13, manim 0.22.1, manim-voiceover[gtts] 0.4.0. A gTTS voiceover test render worked after the upgrade.
 - Voiceover: gTTS for drafts, maybe OpenAI/ElevenLabs for the final version.
-- BasicTeX (TeX Live 2026) is installed but lacks packages Manim needs. Needs a sudo step: `sudo tlmgr update --self && sudo tlmgr install standalone preview doublestroke relsize fundus-calligra wasysym physics dvisvgm rsfs wasy cm-super`
+- BasicTeX (TeX Live 2026) plus the extra tlmgr packages Manim needs (list in README). MathTex + gTTS test render worked 2026-10-28.
 - Leave the old venv at `~/PycharmProjects/manimSphere/.venv` alone (it was painful to set up).
 
 ## Status (2026-10-28)
-macOS upgrade done; tools upgraded; venv verified. Next steps: run the tlmgr command above and test a MathTex render, then start the first video. Repo scaffold and private GitHub repo were created 2026-10-28.
+Environment fully working (macOS 27, brew, ffmpeg, sox, BasicTeX + packages, venv). Next step: start the first video. Repo scaffold and private GitHub repo were created 2026-10-28.
 
 ## Errata in the double descent post (do NOT repeat these in the narration)
 - The minimum-L2 solution of 10 = 2x + 4y is (1, 2), not "(x=2, y=4)" as the text says.
