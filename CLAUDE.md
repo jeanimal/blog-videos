@@ -1,6 +1,6 @@
 # blog-videos
 
-3Blue1Brown-style Manim videos made from my Medium blog posts, with generated voiceover. Finished videos go on my YouTube account. Code lives in the **private** GitHub repo `jeanimal/blog-videos` (not created yet).
+3Blue1Brown-style Manim videos made from my Medium blog posts, with generated voiceover. Finished videos go on my YouTube account. Code lives in the **private** GitHub repo `jeanimal/blog-videos` (https://github.com/jeanimal/blog-videos).
 
 ## Layout
 - One folder per video, named specifically (I have several double-descent posts).
@@ -14,7 +14,7 @@
 - Leave the old venv at `~/PycharmProjects/manimSphere/.venv` alone (it was painful to set up).
 
 ## Status (2026-10-28)
-macOS upgrade done; tools upgraded; venv verified. Next steps: run the tlmgr command above and test a MathTex render, then create the repo scaffold (README, requirements.txt, .gitignore) and the private GitHub repo. Confirm the scaffold with me before creating it.
+macOS upgrade done; tools upgraded; venv verified. Next steps: run the tlmgr command above and test a MathTex render, then start the first video. Repo scaffold and private GitHub repo were created 2026-10-28.
 
 ## Errata in the double descent post (do NOT repeat these in the narration)
 - The minimum-L2 solution of 10 = 2x + 4y is (1, 2), not "(x=2, y=4)" as the text says.
