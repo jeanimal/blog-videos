@@ -28,10 +28,14 @@ python3.13 -m venv .venv
 
 ## Rendering
 
+Each video folder has `scenes.py` (one Manim scene per section) and `render.sh`, which renders
+every scene and joins them into `media/double_descent_draft_<quality>.mp4`:
+
 ```sh
 cd double-descent-interpolation-threshold
-../.venv/bin/manim -ql scene.py SceneName   # fast low-quality draft
-../.venv/bin/manim -qh scene.py SceneName   # 1080p
+./render.sh ql                              # fast 480p draft
+./render.sh qh                              # 1080p60
+../.venv/bin/manim -ql scenes.py UCurve     # one scene
 ```
 
 Output goes to `media/` (not checked in). Draft voiceovers use gTTS, which needs an internet connection.

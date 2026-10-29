@@ -14,9 +14,10 @@
 - Leave the old venv at `~/PycharmProjects/manimSphere/.venv` alone (it was painful to set up).
 
 ## Status (2026-10-28)
-Environment fully working (macOS 27, brew, ffmpeg, sox, BasicTeX + packages, venv). Next step: start the first video. Repo scaffold and private GitHub repo were created 2026-10-28.
+Environment fully working (macOS 27, brew, ffmpeg, sox, BasicTeX + packages, venv). Repo created 2026-10-28.
+First video: a full gTTS draft was rendered overnight 2026-10-28 (12 scenes, ~10.5 min) without an outline review. The user wanted to see it in the morning. The plan, the decisions that need their review, and next-pass ideas are in `double-descent-interpolation-threshold/VIDEO_PLAN.md`; the post's errata are in `blog-errata.md` there (more were found beyond the list below). Next: get the user's feedback on the draft.
 
-## Errata in the double descent post (do NOT repeat these in the narration)
+## Errata in the double descent post (do NOT repeat these in the narration; full list in `double-descent-interpolation-threshold/blog-errata.md`)
 - The minimum-L2 solution of 10 = 2x + 4y is (1, 2), not "(x=2, y=4)" as the text says.
 - Fig 8: (0.95, 1.9) predicts 9.5, so RSS = 0.25 (not 0.3025) and ridge = 4.7625. The exact ridge optimum is (10/21)(2, 4) ≈ (0.952, 1.905).
 - The spike is at num_columns = num_rows − 1, because sklearn fits an intercept. The plots show this, but the text says "3 rows peaked at 3 columns" and "spike at 7 columns".
