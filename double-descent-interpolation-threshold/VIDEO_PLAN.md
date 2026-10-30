@@ -66,6 +66,7 @@
 - **Font too thin** to read comfortably. Make a comparison frame (CM Bright, Fira Sans + Fira Math, stroke-thickened CM, with bigger minimum sizes) and let the user pick.
 - **Shackles aren't visible.** Proposal discussed: springs (least squares) / shackles (exact solution) / bead on a wire (min norm) in the ThreeCases panels, with ridge as an extra spring to the origin that turns the shackles into springs.
 - **The ridge section is confusing and unmotivated.** It should start from the problem shown in `Weights` (huge weights at the threshold), so "charge for big weights" is the obvious next idea. Then show ridge in the shackled panel, then on the data. Consider cutting or shrinking `Ridge2D`.
+- **Unclear what the ridge plots show** (x, y, or weights?). Root cause: the toy equations call the unknowns x and y, but in regression x is the data and y the target, and here the unknowns are the *weights*. Rename the unknowns w₁, w₂ throughout (ThreeCases, Shackled, Underparameterized, Overparameterized, Ridge1D, Ridge2D), label the axes "weight 1" and "weight 2", and title each plot "weight space" vs. "error vs. columns".
 - Fixed: audio dropouts. The scenes were stream-copied together, which misaligned the narration; `join.py` now pads each scene's audio and re-encodes one continuous track.
 
 ## Ideas for later
