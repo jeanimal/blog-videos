@@ -61,6 +61,13 @@
   standard ill-conditioning story (a random square matrix tends to be badly conditioned) and
   matches the weight-norm data, but it's a claim the blog doesn't make. Keep it?
 
+## Feedback to address next (2026-10-29)
+
+- **Font too thin** to read comfortably. Make a comparison frame (CM Bright, Fira Sans + Fira Math, stroke-thickened CM, with bigger minimum sizes) and let the user pick.
+- **Shackles aren't visible.** Proposal discussed: springs (least squares) / shackles (exact solution) / bead on a wire (min norm) in the ThreeCases panels, with ridge as an extra spring to the origin that turns the shackles into springs.
+- **The ridge section is confusing and unmotivated.** It should start from the problem shown in `Weights` (huge weights at the threshold), so "charge for big weights" is the obvious next idea. Then show ridge in the shackled panel, then on the data. Consider cutting or shrinking `Ridge2D`.
+- Fixed: audio dropouts. The scenes were stream-copied together, which misaligned the narration; `join.py` now pads each scene's audio and re-encodes one continuous track.
+
 ## Ideas for later
 
 - Literal shackles (an SVG) snapping shut on x = 5 in `Shackled` and breaking open in `Ridge1D`.
