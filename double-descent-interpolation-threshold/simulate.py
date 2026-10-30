@@ -64,6 +64,19 @@ def sweep(X, y, num_rows, num_columns_list, num_samples, rng, alpha=0.0):
     return train_err, test_err
 
 
+def median_weight_norms(X, y, num_rows, num_columns_list, num_samples, rng):
+    """Median L2 norm of the fitted weights (intercept excluded) for each number of columns."""
+    out = []
+    for k in num_columns_list:
+        norms = []
+        for _ in range(num_samples):
+            cols = rng.choice(X.shape[1], k, replace=False)
+            tr = rng.permutation(len(y))[:num_rows]
+            norms.append(np.linalg.norm(fit(X[np.ix_(tr, cols)], y[tr])[0]))
+        out.append(float(np.median(norms)))
+    return out
+
+
 def write(name, columns):
     keys = list(columns)
     with open(DATA / name, "w", newline="") as f:
@@ -89,8 +102,9 @@ def main():
     cols = list(range(1, X_noise.shape[1] + 1))
     tr, te = sweep(X_noise, y, 7, cols, samples, np.random.default_rng(33))
     _, te_ridge = sweep(X_noise, y, 7, cols, samples, np.random.default_rng(55), alpha=1.0)
+    norms = median_weight_norms(X_noise, y, 7, cols, samples, np.random.default_rng(77))
     write("double_descent_7rows.csv",
-          {"columns": cols, "train": tr, "test": te, "test_ridge": te_ridge})
+          {"columns": cols, "train": tr, "test": te, "test_ridge": te_ridge, "weight_norm": norms})
 
     # Fig 4: move the spike by changing the number of training rows.
     cols = list(range(1, 15))

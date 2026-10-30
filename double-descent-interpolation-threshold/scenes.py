@@ -11,15 +11,22 @@ from pathlib import Path
 import numpy as np
 from manim import *
 from manim_voiceover import VoiceoverScene
-from manim_voiceover.services.gtts import GTTSService
+
+from edge_tts_service import EdgeTTSService
 
 DATA = Path(__file__).parent / "data"
+
+# Narration voice. Samples of alternatives are in media/voice_samples/.
+VOICE = "en-US-AvaMultilingualNeural"
 
 TEST_COLOR = BLUE
 TRAIN_COLOR = ORANGE
 OLS_COLOR = ORANGE
 RIDGE_COLOR = BLUE
 HIGHLIGHT = YELLOW
+TRUTH_COLOR = GREEN
+FORCED_COLOR = RED
+PENALTY_COLOR = PURPLE_B
 
 
 def load(name):
@@ -28,17 +35,23 @@ def load(name):
     return {k: [float(r[k]) for r in rows] for k in rows[0]}
 
 
+def T(text, size=28, color=WHITE):
+    """Plain text set in LaTeX, so it matches the math fonts."""
+    return Tex(text, font_size=size, color=color)
+
+
 class DDScene(VoiceoverScene):
-    """Base scene: sets up the draft voice and shared helpers."""
+    """Base scene: sets up the voice and shared helpers."""
 
     def construct(self):
-        self.set_speech_service(GTTSService(lang="en", tld="com"))
+        self.set_speech_service(EdgeTTSService(voice=VOICE))
         self.build()
 
     def build(self):
         raise NotImplementedError
 
-    def error_axes(self, x_max, y_max, x_step, y_step, x_length=10.5, y_length=4.8):
+    def error_axes(self, x_max, y_max, x_step, y_step, x_length=10.5, y_length=4.8,
+                   y_title="Mean absolute error (mpg)"):
         ax = Axes(
             x_range=[0, x_max, x_step],
             y_range=[0, y_max, y_step],
@@ -47,12 +60,8 @@ class DDScene(VoiceoverScene):
             tips=False,
             axis_config={"include_numbers": True, "font_size": 24},
         )
-        x_label = Text("Number of sampled columns", font_size=24).next_to(ax.x_axis, DOWN, buff=0.45)
-        y_label = (
-            Text("Mean absolute error (mpg)", font_size=24)
-            .rotate(PI / 2)
-            .next_to(ax.y_axis, LEFT, buff=0.45)
-        )
+        x_label = T("Number of sampled columns", 26).next_to(ax.x_axis, DOWN, buff=0.45)
+        y_label = T(y_title, 26).rotate(PI / 2).next_to(ax.y_axis, LEFT, buff=0.45)
         return VGroup(ax, x_label, y_label).center().shift(DOWN * 0.35)
 
     @staticmethod
@@ -64,64 +73,74 @@ class DDScene(VoiceoverScene):
         return group
 
     @staticmethod
+    def off_chart(dot, color):
+        """Small upward arrow marking a point clipped at the top of the axes."""
+        return Arrow(dot.get_center(), dot.get_center() + UP * 0.45, buff=0.1, color=color,
+                     stroke_width=4, max_tip_length_to_length_ratio=0.4)
+
+    @staticmethod
     def legend(*entries):
-        rows = VGroup(*[
-            VGroup(Dot(color=c, radius=0.08), Text(t, font_size=26)).arrange(RIGHT, buff=0.15)
+        return VGroup(*[
+            VGroup(Dot(color=c, radius=0.08), T(t, 28)).arrange(RIGHT, buff=0.15)
             for t, c in entries
         ]).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
-        return rows
 
 
-def schematic_curve(ax):
-    """Smooth cartoon of the double descent curve (like Dar et al. 2021, figure 1)."""
-    def f(x):
-        if x <= 3:
-            return 2.0 + 1.2 * (x - 1.7) ** 2 + 2.6 * np.exp(-((x - 3) ** 2) / 0.12)
-        return 1.2 + 5.43 * np.exp(-(x - 3) * 1.6)
-    return ax.plot(f, x_range=[0.3, 8, 0.02], color=PURPLE_B, stroke_width=6)
+def clipped_line(plane, a, b, c, color, x_range, y_range, **kwargs):
+    """Segment of the line a*x + b*y = c inside the plane's visible box."""
+    (x0, x1), (y0, y1) = x_range, y_range
+    pts = []
+    if abs(b) > 1e-9:
+        for x in (x0, x1):
+            y = (c - a * x) / b
+            if y0 - 1e-9 <= y <= y1 + 1e-9:
+                pts.append((x, y))
+    if abs(a) > 1e-9:
+        for y in (y0, y1):
+            x = (c - b * y) / a
+            if x0 - 1e-9 <= x <= x1 + 1e-9:
+                pts.append((x, y))
+    pts = sorted(set((round(p[0], 9), round(p[1], 9)) for p in pts))
+    if len(pts) < 2:
+        return VMobject()
+    return Line(plane.c2p(*pts[0]), plane.c2p(*pts[-1]), color=color, **kwargs)
 
 
 # ---------------------------------------------------------------------------
-# 1. Hook
+# 1. Cold open: the real spike, then the title
 # ---------------------------------------------------------------------------
-class Intro(DDScene):
+class ColdOpen(DDScene):
     def build(self):
-        title = Text("How double descent breaks the shackles\nof the interpolation threshold",
-                     font_size=40, line_spacing=1.1)
+        d = load("double_descent_7rows.csv")
+        plot = self.error_axes(31, 55, 5, 10, y_title="Test error (mpg)")
+        ax = plot[0]
+        test = self.dots(ax, d["columns"], d["test"], TEST_COLOR)
+        spike = test[5]
         with self.voiceover(
-            "How does a neural network with a billion parameters perform well, "
-            "instead of just memorizing its training data?"
-        ):
-            self.play(Write(title), run_time=3)
-        self.play(title.animate.scale(0.6).to_edge(UP))
-
-        ax = Axes(x_range=[0, 8.5, 1], y_range=[0, 7, 1], x_length=9, y_length=4.2,
-                  tips=True, axis_config={"include_ticks": False}).shift(DOWN * 0.6)
-        x_lab = Text("model complexity (number of parameters)", font_size=24).next_to(ax.x_axis, DOWN)
-        y_lab = Text("test error", font_size=24).rotate(PI / 2).next_to(ax.y_axis, LEFT)
-        curve = schematic_curve(ax)
-        threshold = DashedLine(ax.c2p(3, 0), ax.c2p(3, 6.5), color=WHITE)
-        th_lab = Text("interpolation threshold", font_size=24).next_to(threshold, UP, buff=0.1)
-        under = Text("underparameterized", font_size=24, color=GREY_A).move_to(ax.c2p(1.4, 4.9))
-        over = Text("overparameterized", font_size=24, color=RED_B).move_to(ax.c2p(5.8, 4.9))
-
-        with self.voiceover(
-            "Part of the answer is double descent. As we add parameters, test error first falls, "
-            "then rises, as the classic bias-variance trade-off predicts. "
-            "It spikes at the interpolation threshold, "
-            "and then, surprisingly, it can descend a second time."
+            "Here's a linear regression predicting the fuel efficiency of cars. "
+            "As we give it more and more columns of data, its test error creeps up, "
+            "then <bookmark mark='boom'/>explodes, and then, strangely, it falls again, "
+            "ending up lower than where it started."
         ) as tracker:
-            self.play(Create(ax), FadeIn(x_lab, y_lab), run_time=1.5)
-            self.play(Create(curve), run_time=tracker.duration * 0.55)
-            self.play(Create(threshold), FadeIn(th_lab))
+            self.play(Create(plot), run_time=1.5)
+            self.play(LaggedStart(*[GrowFromCenter(p) for p in test[:5]], lag_ratio=0.5), run_time=2.5)
+            self.wait_until_bookmark("boom")
+            self.play(GrowFromCenter(spike), spike.animate.set_color(RED), run_time=0.4)
+            self.play(Flash(spike, color=RED, flash_radius=0.4))
+            self.play(LaggedStart(*[GrowFromCenter(p) for p in test[6:]], lag_ratio=0.2),
+                      run_time=max(1, tracker.get_remaining_duration() - 0.5))
+        title = VGroup(
+            T(r"How double descent breaks the shackles", 50),
+            T(r"of the interpolation threshold", 50),
+        ).arrange(DOWN)
+        box = BackgroundRectangle(title, fill_opacity=0.85, buff=0.4)
         with self.voiceover(
-            "Double descent is not unique to neural nets. It also happens in plain linear regression, "
-            "where we can see exactly why. The key is a fact from high school algebra: "
-            "N equations in N unknowns have exactly one solution. "
-            "That one solution is a pair of shackles."
+            "This is double descent, and it's part of the reason a neural network with billions "
+            "of parameters can work at all. Let's see where that spike comes from, "
+            "why it happens, and two ways to escape it."
         ):
-            self.play(FadeIn(under), FadeIn(over))
-            self.play(Indicate(threshold, color=HIGHLIGHT, scale_factor=1.05), run_time=2)
+            self.play(plot.animate.set_opacity(0.15), test.animate.set_opacity(0.25))
+            self.play(FadeIn(box), Write(title), run_time=2.5)
         self.wait(0.5)
 
 
@@ -130,37 +149,60 @@ class Intro(DDScene):
 # ---------------------------------------------------------------------------
 class UCurve(DDScene):
     def build(self):
+        with open(DATA / "mt_cars.csv") as f:
+            cars = list(csv.DictReader(f))[:4]
+        shown = ["mpg", "cyl", "disp", "hp", "wt"]
+        table = Table(
+            [[r["model"]] + [r[c] for c in shown] + [r"\dots"] for r in cars],
+            col_labels=[T(c, 30) for c in ["car"] + shown + [r"+5 more"]],
+            element_to_mobject=lambda s: T(s, 28),
+            include_outer_lines=False,
+            h_buff=0.6, v_buff=0.3,
+        ).scale(1.25).center().shift(UP * 0.3)
+        mpg_col = table.get_columns()[1]
+        feature_cols = VGroup(*table.get_columns()[2:])
+        mpg_box = SurroundingRectangle(mpg_col, color=HIGHLIGHT, buff=0.12)
+        mpg_lab = T("predict this", 30, HIGHLIGHT).next_to(mpg_box, DOWN)
+        feat_box = SurroundingRectangle(feature_cols, color=TEST_COLOR, buff=0.12)
+        feat_lab = T("from 10 columns", 30, TEST_COLOR).next_to(feat_box, DOWN)
+        mazda = SurroundingRectangle(table.get_rows()[1], color=ORANGE, buff=0.08)
+
+        with self.voiceover(
+            "Here's the classic mtcars data set: 32 car models, and ten numeric columns, like "
+            "weight and horsepower, used to <bookmark mark='mpg'/>predict fuel efficiency in miles per "
+            "gallon. The <bookmark mark='mazda'/>Mazda RX4, for instance, gets 21. "
+            "In linear regression, <bookmark mark='feat'/>each column gets one weight, so the number "
+            "of columns we use controls the number of parameters."
+        ):
+            self.play(FadeIn(table), run_time=1.5)
+            self.wait_until_bookmark("mpg")
+            self.play(Create(mpg_box), FadeIn(mpg_lab))
+            self.wait_until_bookmark("mazda")
+            self.play(Create(mazda))
+            self.wait_until_bookmark("feat")
+            self.play(Create(feat_box), FadeIn(feat_lab), FadeOut(mazda))
+        self.play(FadeOut(table, mpg_box, mpg_lab, feat_box, feat_lab))
+
         d = load("u_curve_15rows.csv")
         plot = self.error_axes(10.5, 6, 1, 1)
         ax = plot[0]
-        header = Text("mtcars: predict miles per gallon for 32 cars from 10 columns",
-                      font_size=28).to_edge(UP)
-
-        with self.voiceover(
-            "Here is the classic mtcars data set: 32 car models, and 10 numeric columns, "
-            "like weight and horsepower, to predict fuel efficiency in miles per gallon. "
-            "In linear regression each column gets one weight, so the number of columns we sample "
-            "controls the number of parameters."
-        ):
-            self.play(FadeIn(header), Create(plot))
-
         test = self.dots(ax, d["columns"], d["test"], TEST_COLOR)
         train = self.dots(ax, d["columns"], d["train"], TRAIN_COLOR)
         legend = self.legend(("test", TEST_COLOR), ("train", TRAIN_COLOR)).move_to(ax.c2p(5.5, 5.4))
-
         with self.voiceover(
             "We train on 15 randomly chosen cars, test on the other 17, and average over a thousand "
             "random resamples. Test error, in blue, first goes down as columns are added, "
             "bottoms out at three or four columns, then climbs back up. "
             "That's the U shape of the bias-variance trade-off."
         ) as tracker:
+            self.play(Create(plot), run_time=1.5)
             self.play(LaggedStart(*[GrowFromCenter(p) for p in test], lag_ratio=0.3),
-                      FadeIn(legend[0]), run_time=tracker.duration * 0.7)
+                      FadeIn(legend[0]), run_time=tracker.duration * 0.6)
         with self.voiceover(
             "Training error, in orange, just keeps going down. More parameters always fit the "
-            "training data better, a bit like memorizing the answers to an exam: "
-            "the Mazda RX4 gets 21 miles per gallon. Test error measures whether the model "
-            "learned the pattern instead, like heavier cars getting fewer miles per gallon."
+            "training data better, a bit like memorizing the answers to an exam. "
+            "Test error measures whether the model learned the pattern instead, "
+            "like heavier cars getting fewer miles per gallon."
         ) as tracker:
             self.play(LaggedStart(*[GrowFromCenter(p) for p in train], lag_ratio=0.3),
                       FadeIn(legend[1]), run_time=tracker.duration * 0.5)
@@ -172,67 +214,106 @@ class UCurve(DDScene):
 # ---------------------------------------------------------------------------
 class DoubleDescent(DDScene):
     def build(self):
-        d = load("double_descent_7rows.csv")
-        recipe = VGroup(
-            Text("10 mtcars columns", font_size=30),
-            Text("+ 20 columns of random noise", font_size=30, color=GREY_B),
-            Text("= 30 columns, train on just 7 cars", font_size=30, color=HIGHLIGHT),
-        ).arrange(DOWN, aligned_edge=LEFT)
+        # The data matrix: 32 cars x (10 real + 20 noise) columns, 7 rows used for training.
+        cell_w, cell_h = 0.32, 0.12
+        real = VGroup(*[Rectangle(width=cell_w * 0.8, height=32 * cell_h, stroke_width=0,
+                                  fill_color=TEST_COLOR, fill_opacity=0.8) for _ in range(10)])
+        noise = VGroup(*[Rectangle(width=cell_w * 0.8, height=32 * cell_h, stroke_width=0,
+                                   fill_color=GREY_D, fill_opacity=0.9) for _ in range(20)])
+        cols = VGroup(*real, *noise).arrange(RIGHT, buff=cell_w * 0.2).shift(DOWN * 0.3)
+        real_lab = T("10 mtcars columns", 30, TEST_COLOR).next_to(real, UP)
+        noise_lab = T("+ 20 columns of random noise", 30, GREY_B).next_to(noise, UP)
+        noise_lab.align_to(real_lab, DOWN)
+        top = cols.get_top()[1]
+        train_rows = [2, 7, 11, 15, 21, 26, 29]
+        stripes = VGroup(*[
+            Rectangle(width=cols.width + 0.1, height=cell_h * 0.85, stroke_width=0,
+                      fill_color=HIGHLIGHT, fill_opacity=0.75)
+            .move_to([cols.get_center()[0], top - (r + 0.5) * cell_h, 0])
+            for r in train_rows
+        ])
+        rows_lab = T("train on just 7 of the 32 cars", 30, HIGHLIGHT).next_to(cols, DOWN)
         with self.voiceover(
-            "Now let's make it harder. We add 20 columns of pure random noise, for 30 columns in all, "
-            "and train on just 7 cars. A small, noisy data set, with far more columns than rows."
+            "Now let's make it harder. We add 20 columns of pure random noise, "
+            "for 30 columns in all, and <bookmark mark='rows'/>train on just 7 cars. "
+            "A small, noisy data set, with far more columns than rows."
         ):
-            self.play(LaggedStart(*[FadeIn(r, shift=RIGHT) for r in recipe], lag_ratio=0.6), run_time=3)
-        self.play(FadeOut(recipe))
+            self.play(FadeIn(real, lag_ratio=0.1), FadeIn(real_lab))
+            self.play(FadeIn(noise, lag_ratio=0.05), FadeIn(noise_lab))
+            self.wait_until_bookmark("rows")
+            self.play(FadeIn(stripes, lag_ratio=0.2), FadeIn(rows_lab))
+        self.play(FadeOut(VGroup(cols, real_lab, noise_lab, stripes, rows_lab)))
 
+        d = load("double_descent_7rows.csv")
         plot = self.error_axes(31, 55, 5, 10)
         ax = plot[0]
         test = self.dots(ax, d["columns"], d["test"], TEST_COLOR)
         with self.voiceover(
-            "Test error rises at first. Then, at six columns, it explodes. "
-            "And after that spike, it falls again, and keeps falling, "
-            "well below where it started. That is double descent."
-        ) as tracker:
+            "That's the experiment from the start. Test error rises at first. Then, at "
+            "<bookmark mark='six'/>six columns, it explodes, and after the spike it falls, "
+            "and keeps falling."
+        ):
             self.play(Create(plot), run_time=1.5)
-            self.play(LaggedStart(*[GrowFromCenter(p) for p in test], lag_ratio=0.15),
-                      run_time=tracker.duration * 0.75)
-        spike = test[5]
-        self.play(Flash(spike, color=RED), spike.animate.set_color(RED))
+            self.play(LaggedStart(*[GrowFromCenter(p) for p in test[:5]], lag_ratio=0.3), run_time=1.5)
+            self.wait_until_bookmark("six")
+            self.play(GrowFromCenter(test[5]), test[5].animate.set_color(RED), run_time=0.4)
+            self.play(Flash(test[5], color=RED, flash_radius=0.4),
+                      LaggedStart(*[GrowFromCenter(p) for p in test[6:]], lag_ratio=0.1), run_time=2.5)
 
         train = self.dots(ax, d["columns"], d["train"], TRAIN_COLOR, radius=0.05)
         eq = MathTex(r"6 \text{ columns} + 1 \text{ intercept} = 7 \text{ parameters} = 7 \text{ rows}",
-                     font_size=36).to_edge(UP)
+                     font_size=40).to_edge(UP)
         with self.voiceover(
-            "Why six? Look at training error, in orange. At six columns it drops to zero: the model "
-            "fits all 7 training cars perfectly. Linear regression also fits an intercept, "
-            "so six columns plus one intercept is seven parameters, for seven rows. "
-            "Seven equations, seven unknowns."
-        ) as tracker:
-            self.play(LaggedStart(*[GrowFromCenter(p) for p in train], lag_ratio=0.1),
-                      run_time=tracker.duration * 0.4)
+            "Why six? Look at training error, in orange. At six columns it "
+            "<bookmark mark='zero'/>drops to zero: the model fits all 7 training cars perfectly. "
+            "Linear regression also fits an intercept, so <bookmark mark='eq'/>six columns plus one "
+            "intercept is seven parameters, for seven rows. Seven equations, seven unknowns."
+        ):
+            self.play(LaggedStart(*[GrowFromCenter(p) for p in train[:6]], lag_ratio=0.3), run_time=2)
+            self.wait_until_bookmark("zero")
+            self.play(Indicate(train[5], color=HIGHLIGHT, scale_factor=2),
+                      LaggedStart(*[GrowFromCenter(p) for p in train[6:]], lag_ratio=0.05))
+            self.wait_until_bookmark("eq")
             self.play(Write(eq))
-        self.wait(0.5)
-        self.play(FadeOut(plot, test, train, eq))
+
+        threshold = DashedLine(ax.c2p(6, 0), ax.c2p(6, 55), color=RED)
+        th_lab = T("interpolation threshold", 28, RED).next_to(ax.c2p(6, 55), RIGHT, buff=0.15)
+        under = T("under-\\\\parameterized", 28, GREY_A).move_to(ax.c2p(3, 32))
+        over = T("overparameterized", 28, HIGHLIGHT).move_to(ax.c2p(18, 25))
+        with self.voiceover(
+            "That point, where parameters equal training rows, is the "
+            "<bookmark mark='th'/>interpolation threshold. To its left, the model is "
+            "<bookmark mark='under'/>underparameterized: it can't fit the training data exactly. "
+            "To its right, it's <bookmark mark='over'/>overparameterized, with many ways to fit "
+            "the training data perfectly."
+        ):
+            self.play(FadeOut(eq))
+            self.wait_until_bookmark("th")
+            self.play(Create(threshold), FadeIn(th_lab))
+            self.wait_until_bookmark("under")
+            self.play(FadeIn(under))
+            self.wait_until_bookmark("over")
+            self.play(FadeIn(over))
+        self.play(FadeOut(plot, test, train, threshold, th_lab, under, over))
 
         ratio = MathTex(r"\text{parameterization ratio} = \frac{p}{N}",
-                        r"\quad \frac{\text{parameters}}{\text{training rows}}", font_size=44).to_edge(UP)
+                        r"= \frac{\text{parameters}}{\text{training rows}}", font_size=48).to_edge(UP)
         ratio[1].set_color(GREY_B)
         regimes = VGroup(
-            MathTex(r"p < N", r"\;\Rightarrow\;", r"\text{underparameterized}"),
-            MathTex(r"p = N", r"\;\Rightarrow\;", r"\text{interpolation threshold}"),
-            MathTex(r"p > N", r"\;\Rightarrow\;", r"\text{overparameterized}"),
+            MathTex(r"p/N < 1", r"\;\Rightarrow\;", r"\text{underparameterized}"),
+            MathTex(r"p/N = 1", r"\;\Rightarrow\;", r"\text{interpolation threshold}"),
+            MathTex(r"p/N > 1", r"\;\Rightarrow\;", r"\text{overparameterized}"),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.5).next_to(ratio, DOWN, buff=0.8)
         regimes[1][2].set_color(RED)
         regimes[2][2].set_color(HIGHLIGHT)
         with self.voiceover(
-            "This suggests the parameterization ratio: parameters, p, divided by training rows, N. "
-            "Below one, the model is underparameterized. At exactly one, it can just barely fit "
-            "every training point. That's the interpolation threshold. "
-            "Above one, it's overparameterized, with many ways to fit the data perfectly."
+            "In general, we can sum this up with the parameterization ratio: parameters, p, "
+            "divided by training rows, N. Below one, underparameterized. Exactly one, the "
+            "interpolation threshold. Above one, overparameterized."
         ) as tracker:
             self.play(Write(ratio))
             self.play(LaggedStart(*[FadeIn(r, shift=UP * 0.2) for r in regimes], lag_ratio=0.8),
-                      run_time=tracker.duration * 0.6)
+                      run_time=tracker.duration * 0.55)
         self.wait(0.5)
 
 
@@ -240,112 +321,238 @@ class DoubleDescent(DDScene):
 # 4. Moving the spike by changing the number of rows (blog figure 4)
 # ---------------------------------------------------------------------------
 class MovingSpike(DDScene):
+    Y_CAP = 30
+
     def build(self):
         d = load("moving_spike.csv")
-        plot = self.error_axes(14.5, 110, 1, 20)
+        plot = self.error_axes(14.5, self.Y_CAP, 1, 5, x_length=9).to_edge(RIGHT, buff=0.4)
         ax = plot[0]
         cols = d["columns"]
 
-        def frame(rows):
-            pts = self.dots(ax, cols, d[f"test_{rows}rows"], TEST_COLOR)
-            pts[rows - 2].set_color(RED)
-            line = DashedLine(ax.c2p(rows - 1, 0), ax.c2p(rows - 1, 110), color=RED)
-            label = MathTex(rf"N = {rows} \text{{ rows}} \;\Rightarrow\; \text{{spike at }} {rows - 1}"
-                            r"\text{ columns}", font_size=40).to_edge(UP)
-            return VGroup(pts, line, label)
+        # Left panel: a stack of training rows that grows, with a big row count.
+        count_lab = T("training rows", 30)
+        count = Integer(3, font_size=110, color=HIGHLIGHT)
+        header = VGroup(count, count_lab).arrange(DOWN, buff=0.15).to_corner(UL).shift(RIGHT * 0.4)
+        row_rects = VGroup(*[
+            RoundedRectangle(width=1.6, height=0.26, corner_radius=0.06, stroke_width=0,
+                             fill_color=HIGHLIGHT, fill_opacity=0.8)
+            for _ in range(7)
+        ]).arrange(DOWN, buff=0.08).next_to(header, DOWN, buff=0.4)
+
+        def curve(rows):
+            pts = self.dots(ax, cols, d[f"test_{rows}rows"], TEST_COLOR, y_cap=self.Y_CAP)
+            spike = pts[rows - 2].set_color(RED)
+            arrow = self.off_chart(spike, RED) if d[f"test_{rows}rows"][rows - 2] > self.Y_CAP else VMobject()
+            line = DashedLine(ax.c2p(rows - 1, 0), ax.c2p(rows - 1, self.Y_CAP), color=RED)
+            label = MathTex(rf"\text{{spike at }} {rows - 1} \text{{ columns}}", font_size=34,
+                            color=RED).next_to(line, UP, buff=0.1)
+            return VGroup(pts, line, arrow, label)
 
         with self.voiceover(
             "If the spike really comes from N equations in N unknowns, we should be able to move it. "
-            "Train on 3 rows, and the spike lands at 2 columns, because 2 columns plus the intercept "
-            "makes 3 parameters."
-        ) as tracker:
-            self.play(Create(plot))
-            current = frame(3)
-            self.play(FadeIn(current), run_time=tracker.duration * 0.4)
+            "Train on just <bookmark mark='r3'/>three rows, and the spike lands at two columns: "
+            "two columns plus the intercept make three parameters."
+        ):
+            self.play(Create(plot), run_time=1.5)
+            self.wait_until_bookmark("r3")
+            self.play(FadeIn(header), LaggedStart(*[GrowFromEdge(r, LEFT) for r in row_rects[:3]],
+                                                  lag_ratio=0.3))
+            current = curve(3)
+            self.play(FadeIn(current))
+
         with self.voiceover(
-            "Train on 4 rows: spike at 3. Then 5 rows, 6 rows, 7 rows. "
-            "Each extra training row moves the spike one column to the right. "
-            "We control the interpolation threshold at will."
-        ) as tracker:
+            "Add a row. <bookmark mark='r4'/>Four rows: the spike moves to three columns. "
+            "<bookmark mark='r5'/>Five rows: spike at four. <bookmark mark='r6'/>Six rows, spike at five. "
+            "<bookmark mark='r7'/>Seven rows, spike at six. Each extra training row pushes the spike "
+            "one column to the right. We control the interpolation threshold at will."
+        ):
             for rows in range(4, 8):
-                nxt = frame(rows)
-                self.play(Transform(current[:2], nxt[:2]), FadeTransform(current[2], nxt[2]),
-                          run_time=tracker.duration / 5)
-                current = VGroup(current[0], current[1], nxt[2])
+                self.wait_until_bookmark(f"r{rows}")
+                nxt = curve(rows)
+                self.play(
+                    GrowFromEdge(row_rects[rows - 1], LEFT),
+                    count.animate.set_value(rows),
+                    Transform(current[0], nxt[0]), Transform(current[1], nxt[1]),
+                    FadeTransform(current[2], nxt[2]), FadeTransform(current[3], nxt[3]),
+                    run_time=0.8,
+                )
+                current = VGroup(current[0], current[1], nxt[2], nxt[3])
+                self.play(Indicate(count, color=HIGHLIGHT, scale_factor=1.3), run_time=0.6)
         self.wait(0.5)
 
 
 # ---------------------------------------------------------------------------
-# 5. The shackles: three cases, and N equations in N unknowns
+# 5. The shackles: lines in the plane, then noise
 # ---------------------------------------------------------------------------
 class ThreeCases(DDScene):
-    def build(self):
-        title = Text("Why? The shackles", font_size=44).to_edge(UP)
-        cases = VGroup(
-            VGroup(Text("fewer unknowns than equations", font_size=30), Text("no solution", font_size=30, color=GREY_B)),
-            VGroup(Text("as many unknowns as equations", font_size=30), Text("exactly one solution", font_size=30, color=RED)),
-            VGroup(Text("more unknowns than equations", font_size=30), Text("infinitely many solutions", font_size=30, color=HIGHLIGHT)),
-        )
-        for c in cases:
-            c.arrange(RIGHT, buff=0.6)
-        cases.arrange(DOWN, buff=0.5, aligned_edge=LEFT).next_to(title, DOWN, buff=0.8)
-        with self.voiceover(
-            "Remember solving systems of linear equations in algebra class? There are three cases. "
-            "Fewer unknowns than equations: usually no solution. "
-            "The same number of each: exactly one solution. "
-            "More unknowns than equations: infinitely many solutions."
-        ) as tracker:
-            self.play(FadeIn(title))
-            for c in cases:
-                self.play(FadeIn(c[0]), run_time=0.8)
-                self.play(FadeIn(c[1], shift=LEFT * 0.2), run_time=tracker.duration * 0.15)
-        with self.voiceover(
-            "But real data comes from noisy measurements. Equations become rows of data, "
-            "and unknowns become the regression weights. "
-            "In two of these cases, the analyst gets to choose which answer to use. "
-            "In the middle case, there's no choice at all."
-        ):
-            self.play(cases[1].animate.scale(1.15), cases[0].animate.set_opacity(0.35),
-                      cases[2].animate.set_opacity(0.35), run_time=2)
-        self.play(FadeOut(title, cases))
+    X_RANGE = (-0.5, 4.5)
+    Y_RANGE = (-0.5, 3.5)
+    UNIT = 0.84
+    SIGMA = 0.7
 
-        eq = MathTex(r"10 = 2x", font_size=60).to_edge(UP, buff=1)
-        line = NumberLine(x_range=[0, 8, 1], length=10, include_numbers=True, font_size=28).shift(DOWN * 0.5)
-        sol = Dot(line.n2p(5), color=RED, radius=0.12)
-        sol_lab = MathTex(r"x = 5", color=RED).next_to(sol, UP)
+    # Each equation a*x + b*y = c. A and B are nearly parallel (about 6 degrees apart).
+    A = (2.0, 4.0, 10.0)
+    B = (2.5, 4.0, 11.0)
+    C = (1.0, -1.0, 1.1)
+
+    def build(self):
+        title = T("Why? The shackles", 46).to_edge(UP, buff=0.3)
+        intro = T(r"Two unknowns, $x$ and $y$: each equation is a line.", 32).next_to(title, DOWN)
         with self.voiceover(
-            "Start with the simplest case: one equation, one unknown. Ten equals two x. "
-            "There is exactly one solution: x equals 5. If that 10 came from a noisy measurement, "
-            "x equals 5 fits the noise, and there is nothing we can do about it."
+            "So why does this one point behave so badly? Think back to algebra class, "
+            "solving for two unknowns, x and y. Each equation is a line in the plane."
+        ):
+            self.play(FadeIn(title), FadeIn(intro))
+
+        t = ValueTracker(0)
+        phases = [(1.3, 0.0, 2.9, 1.0), (1.1, 2.0, 2.3, 0.4), (1.7, 4.0, 3.1, 2.5)]
+
+        def noisy(eq, i):
+            w1, p1, w2, p2 = phases[i]
+            v = t.get_value()
+            n = (np.sin(w1 * v + p1) + 0.6 * np.sin(w2 * v + p2)) / 1.6
+            return eq[0], eq[1], eq[2] + self.SIGMA * n
+
+        def make_plane():
+            return NumberPlane(
+                x_range=[*self.X_RANGE, 1], y_range=[*self.Y_RANGE, 1],
+                x_length=(self.X_RANGE[1] - self.X_RANGE[0]) * self.UNIT,
+                y_length=(self.Y_RANGE[1] - self.Y_RANGE[0]) * self.UNIT,
+                background_line_style={"stroke_opacity": 0.25},
+                axis_config={"stroke_opacity": 0.6},
+            )
+
+        planes = VGroup(make_plane(), make_plane(), make_plane()).arrange(RIGHT, buff=0.45).shift(DOWN * 0.5)
+        equations = [[self.A, self.B, self.C], [self.A, self.B], [self.A]]
+        colors = [BLUE, TEAL, PURPLE_B]
+        captions = VGroup(
+            VGroup(T("3 equations, 2 unknowns", 26), T("no exact solution", 26, GREY_B),
+                   T("least squares picks one", 26, HIGHLIGHT)),
+            VGroup(T("2 equations, 2 unknowns", 26), T("exactly one solution", 26, RED),
+                   T("no choice", 26, RED)),
+            VGroup(T("1 equation, 2 unknowns", 26), T("infinitely many solutions", 26, GREY_B),
+                   T("pick the closest to (0, 0)", 26, HIGHLIGHT)),
+        )
+        for cap, plane in zip(captions, planes):
+            cap.arrange(DOWN, buff=0.08).next_to(plane, DOWN, buff=0.2)
+
+        def lines_for(i):
+            plane = planes[i]
+            return VGroup(*[
+                clipped_line(plane, *noisy(eq, k), colors[k], self.X_RANGE, self.Y_RANGE, stroke_width=3)
+                for k, eq in enumerate(equations[i])
+            ])
+
+        def chosen_point(i):
+            eqs = [noisy(eq, k) for k, eq in enumerate(equations[i])]
+            M = np.array([[a, b] for a, b, _ in eqs])
+            rhs = np.array([c for _, _, c in eqs])
+            if i == 1:
+                return np.linalg.solve(M, rhs)
+            return np.linalg.lstsq(M, rhs, rcond=None)[0]  # least squares or minimum norm
+
+        point_colors = [HIGHLIGHT, RED, HIGHLIGHT]
+        lines = [always_redraw(lambda i=i: lines_for(i)) for i in range(3)]
+        points = [always_redraw(lambda i=i: Dot(planes[i].c2p(*chosen_point(i)), color=point_colors[i],
+                                                radius=0.09)) for i in range(3)]
+        with self.voiceover(
+            "With <bookmark mark='p2'/>more equations than unknowns, the lines don't all meet, so "
+            "there's no exact solution, and least squares picks the point that comes closest. "
+            "With <bookmark mark='p1'/>exactly as many equations as unknowns, two lines cross at "
+            "exactly one point. No choice. "
+            "And with <bookmark mark='p0'/>fewer equations than unknowns, every point on the line "
+            "is a solution, so we're free to pick one, say, the closest to the origin."
+        ):
+            self.play(FadeOut(intro))
+            for i, mark in ((0, "p2"), (1, "p1"), (2, "p0")):
+                self.wait_until_bookmark(mark)
+                self.play(Create(planes[i]), FadeIn(lines[i]), run_time=1)
+                self.play(FadeIn(points[i], scale=2), FadeIn(captions[i][0]), FadeIn(captions[i][1]),
+                          FadeIn(captions[i][2]), run_time=0.8)
+
+        traces = VGroup(*[
+            TracedPath(points[i].get_center, stroke_color=point_colors[i], stroke_width=2.5,
+                       stroke_opacity=0.8)
+            for i in range(3)
+        ])
+        self.add(traces)
+        with self.voiceover(
+            "Now add noise. Real measurements wobble, so each line wobbles a little. "
+            "Watch the chosen points. With extra equations, least squares averages the noise out, "
+            "and its point barely moves. With extra unknowns, the point closest to the origin "
+            "barely moves either. But with exactly as many equations as unknowns, there's no "
+            "choice: the one solution is wherever the lines cross. When the lines are nearly "
+            "parallel, as they tend to be right at the threshold, a tiny wobble sends it flying. "
+            "Those are the shackles."
         ) as tracker:
-            self.play(Write(eq))
+            self.play(t.animate.set_value(14), run_time=tracker.duration, rate_func=linear)
+        self.wait(0.5)
+
+
+class Shackled(DDScene):
+    def build(self):
+        line = NumberLine(x_range=[0, 8, 1], length=11, include_numbers=True, font_size=30).shift(DOWN * 1.2)
+        truth = Dot(line.n2p(4), color=TRUTH_COLOR, radius=0.12)
+        truth_lab = T("true effect", 30, TRUTH_COLOR).next_to(truth, DOWN, buff=0.6)
+        eq_true = MathTex(r"2 \times 4 = 8", font_size=50).to_edge(UP, buff=0.8)
+        eq_meas = MathTex(r"10", r"=", r"\underbrace{8}_{\text{signal}}", r"+",
+                          r"\underbrace{2}_{\text{noise}}", font_size=50).to_edge(UP, buff=0.8)
+        eq_meas[2].set_color(TRUTH_COLOR)
+        eq_meas[4].set_color(FORCED_COLOR)
+        eq = MathTex(r"10 = 2x", font_size=60).next_to(eq_meas, DOWN, buff=0.6)
+        with self.voiceover(
+            "Here are the shackles up close, with one equation and one unknown. Suppose the "
+            "<bookmark mark='truth'/>true effect is x equals 4, so a perfect measurement would read "
+            "two times four, which is <bookmark mark='eight'/>eight. But measurements are noisy. "
+            "Ours reads <bookmark mark='ten'/>ten: eight of signal, plus two of noise."
+        ):
             self.play(Create(line))
-            self.play(GrowFromCenter(sol), Write(sol_lab))
+            self.wait_until_bookmark("truth")
+            self.play(GrowFromCenter(truth), FadeIn(truth_lab))
+            self.wait_until_bookmark("eight")
+            self.play(Write(eq_true))
+            self.wait_until_bookmark("ten")
+            self.play(TransformMatchingTex(eq_true, eq_meas))
+
+        forced = Dot(line.n2p(5), color=FORCED_COLOR, radius=0.12)
+        forced_lab = T("the one solution", 30, FORCED_COLOR).next_to(forced, UP, buff=0.4)
+        gap = BraceBetweenPoints(line.n2p(4), line.n2p(5), direction=DOWN, color=FORCED_COLOR)
+        gap_lab = T("fitted noise", 28, FORCED_COLOR).next_to(gap, DOWN, buff=0.1)
+        with self.voiceover(
+            "Ten equals two x has exactly one solution: <bookmark mark='five'/>x equals 5. The "
+            "model has no choice but to <bookmark mark='gap'/>absorb all of the noise into its weight. "
+            "Keep this example in mind. We'll come back to it."
+        ):
+            self.play(Write(eq))
+            self.wait_until_bookmark("five")
+            self.play(GrowFromCenter(forced), FadeIn(forced_lab))
+            self.wait_until_bookmark("gap")
+            self.play(truth_lab.animate.next_to(truth, DOWN, buff=1.0), GrowFromCenter(gap), FadeIn(gap_lab))
         self.wait(0.5)
 
 
 class Underparameterized(DDScene):
     def build(self):
         eqs = MathTex(r"10 &= 2x \\ 10 &= 5x", font_size=50).to_corner(UL).shift(RIGHT * 0.5)
+        nl = NumberLine(x_range=[0, 6, 1], length=8, include_numbers=True, font_size=28).shift(DOWN * 0.5)
+        a = Dot(nl.n2p(5), color=BLUE, radius=0.11)
+        b = Dot(nl.n2p(2), color=TEAL, radius=0.11)
+        a_lab = MathTex(r"10 = 2x \Rightarrow x = 5", color=BLUE, font_size=32).next_to(a, UP)
+        b_lab = MathTex(r"10 = 5x \Rightarrow x = 2", color=TEAL, font_size=32).next_to(b, UP)
+        q = T("?", 60, HIGHLIGHT).next_to(nl.n2p(3.5), UP, buff=0.4)
         with self.voiceover(
-            "Now add a second equation: ten equals two x, and ten equals five x. "
-            "No x satisfies both. But suppose each equation came from a different car: "
-            "both get 10 miles per gallon, and x is the effect of some feature. "
-            "The question becomes: which x best captures the signal?"
-        ) as tracker:
-            self.play(Write(eqs))
-            nl = NumberLine(x_range=[0, 6, 1], length=8, include_numbers=True, font_size=28).shift(DOWN * 0.5)
-            a = Dot(nl.n2p(5), color=BLUE, radius=0.11)
-            b = Dot(nl.n2p(2), color=GREEN, radius=0.11)
-            a_lab = MathTex(r"10 = 2x \Rightarrow x = 5", color=BLUE, font_size=32).next_to(a, UP)
-            b_lab = MathTex(r"10 = 5x \Rightarrow x = 2", color=GREEN, font_size=32).next_to(b, UP)
-            q = Text("?", font_size=60, color=HIGHLIGHT).next_to(nl.n2p(3.5), UP, buff=0.4)
-            self.play(Create(nl))
+            "Now the underparameterized case: add a second equation. Ten equals two x, and "
+            "ten equals five x. The <bookmark mark='a'/>first says x is 5, the "
+            "<bookmark mark='b'/>second says x is 2. No x satisfies both. So which x best captures "
+            "the signal?"
+        ):
+            self.play(Write(eqs), Create(nl))
+            self.wait_until_bookmark("a")
             self.play(GrowFromCenter(a), Write(a_lab))
+            self.wait_until_bookmark("b")
             self.play(GrowFromCenter(b), Write(b_lab))
             self.play(FadeIn(q, scale=1.5))
-            self.wait(max(0.1, tracker.duration - 6))
-            self.play(FadeOut(nl, a, b, a_lab, b_lab, q))
+        self.play(FadeOut(nl, a, b, a_lab, b_lab, q))
 
         ax = Axes(x_range=[0, 5.5, 1], y_range=[0, 250, 50], x_length=7.5, y_length=4.8, tips=False,
                   axis_config={"include_numbers": True, "font_size": 24}).to_edge(RIGHT).shift(DOWN * 0.4)
@@ -362,49 +569,46 @@ class Underparameterized(DDScene):
             rf"x = {xt.get_value():.2f}, \;\; \text{{RSS}} = {rss(xt.get_value()):.2f}",
             font_size=34).next_to(eqs, DOWN, buff=1, aligned_edge=LEFT))
         with self.voiceover(
-            "Ordinary least squares scores every candidate x by the residual sum of squares, or RSS: "
-            "square each equation's miss, then add them up."
+            "Ordinary least squares scores every candidate x by its residual sum of squares: "
+            "square each equation's miss, and add them up."
         ):
             self.play(Create(ax), FadeIn(x_lab), Write(rss_tex))
             self.play(Create(curve), FadeIn(dot), FadeIn(readout))
 
         x_star = 140 / 58
-        with self.voiceover(
-            "Slide x along, and the RSS bottoms out at 140 over 58, about 2 point 4 1. "
-            "No x is a true solution, but this one gets closest."
-        ) as tracker:
-            self.play(xt.animate.set_value(4.5), run_time=tracker.duration * 0.35)
-            self.play(xt.animate.set_value(x_star), run_time=tracker.duration * 0.45)
         star = Dot(ax.c2p(x_star, rss(x_star)), color=HIGHLIGHT, radius=0.1)
         with self.voiceover(
-            "The point is that without an exact solution, the analyst has freedom: "
-            "a method for picking the closest fit. Choose a good method, and it can generalize well."
-        ):
+            "Slide x along, and the RSS bottoms out at 140 over 58, about 2.41. "
+            "No x is a true solution, but this one gets closest. Without an exact solution, "
+            "the analyst has freedom to choose a method, and a good method can generalize well."
+        ) as tracker:
+            self.play(xt.animate.set_value(4.5), run_time=tracker.duration * 0.25)
+            self.play(xt.animate.set_value(x_star), run_time=tracker.duration * 0.3)
             self.play(Flash(star, color=HIGHLIGHT), FadeIn(star))
         self.wait(0.5)
 
 
 class Overparameterized(DDScene):
-    UNIT = 1.15
+    UNIT = 1.0
 
     def build(self):
         eq = MathTex(r"10 = 2x + 4y", font_size=50).to_corner(UL).shift(RIGHT * 0.3)
         plane = NumberPlane(
-            x_range=[-1, 5.5, 1], y_range=[-1, 3.5, 1],
-            x_length=6.5 * self.UNIT, y_length=4.5 * self.UNIT,
+            x_range=[-1, 5.5, 1], y_range=[-2.5, 3.5, 1],
+            x_length=6.5 * self.UNIT, y_length=6 * self.UNIT,
             background_line_style={"stroke_opacity": 0.35},
             axis_config={"include_numbers": True, "font_size": 22},
-        ).to_edge(RIGHT, buff=0.8).shift(DOWN * 0.4)
+        ).to_edge(RIGHT, buff=0.8).shift(DOWN * 0.3)
         x_lab = MathTex("x").next_to(plane.x_axis, RIGHT)
         y_lab = MathTex("y").next_to(plane.y_axis, UP)
 
         def on_line(x):
             return plane.c2p(x, (10 - 2 * x) / 4)
 
-        line = Line(on_line(-0.6), on_line(5.4), color=BLUE)
+        line = Line(on_line(-0.6), on_line(5.4), color=PURPLE_B)
         with self.voiceover(
-            "Now the overparameterized case: one equation, two unknowns. Ten equals two x plus four y. "
-            "Every point on this line is an exact solution. Infinitely many of them, "
+            "Now the overparameterized case: one equation, two unknowns. Ten equals two x plus "
+            "four y. Every point on this line is an exact solution: infinitely many of them, "
             "and every one has an RSS of zero."
         ) as tracker:
             self.play(Write(eq))
@@ -418,7 +622,7 @@ class Overparameterized(DDScene):
             r"\quad \text{RSS} = 0", font_size=32).next_to(eq, DOWN, buff=0.6, aligned_edge=LEFT))
         with self.voiceover(
             "So RSS can't help us choose. But having so many solutions is good news: "
-            "it gives the analyst freedom to pick one with some other rule."
+            "it gives us the freedom to pick one with some other rule."
         ) as tracker:
             self.play(FadeIn(dot), FadeIn(readout))
             self.play(xt.animate.set_value(0.0), run_time=tracker.duration * 0.6, rate_func=there_and_back)
@@ -428,12 +632,12 @@ class Overparameterized(DDScene):
         circle = always_redraw(lambda: Circle(radius=r.get_value() * self.UNIT, color=HIGHLIGHT)
                                .move_to(origin))
         norm = VGroup(
-            MathTex(r"\text{pick the solution closest to } (0, 0):", font_size=32),
+            T("pick the solution closest to (0, 0):", 32),
             MathTex(r"\min\; x^2 + y^2", font_size=40, color=HIGHLIGHT),
         ).arrange(DOWN, aligned_edge=LEFT).next_to(readout, DOWN, buff=0.5, aligned_edge=LEFT)
         with self.voiceover(
             "A common rule: pick the solution closest to the origin, the one with the smallest "
-            "squared L2 norm, x squared plus y squared. Grow a circle from the origin "
+            "weights, measured by x squared plus y squared. Grow a circle from the origin "
             "until it just touches the line."
         ) as tracker:
             self.play(Write(norm))
@@ -446,27 +650,55 @@ class Overparameterized(DDScene):
             "It touches at x equals 1, y equals 2: the minimum-norm solution. "
             "The Moore-Penrose pseudoinverse finds it directly, and it's what scikit-learn's "
             "linear regression returns when there are more columns than rows. "
-            "That choice is what gave us the second descent."
+            "Small weights. Remember that."
         ):
             self.play(FadeIn(best), Write(best_lab), Flash(best, color=HIGHLIGHT))
         self.wait(0.5)
 
 
-class Reflection(DDScene):
+class Weights(DDScene):
     def build(self):
-        lines = VGroup(
-            Text("Algebra class: N equations, N unknowns is the best case.", font_size=32),
-            Text("Noisy data: it's the worst case.", font_size=32, color=RED),
-            Text("One solution means no wiggle room to avoid fitting the noise.", font_size=32),
-        ).arrange(DOWN, buff=0.6)
+        d = load("double_descent_7rows.csv")
+        left = self.error_axes(31, 12, 5, 2, x_length=5.0, y_length=3.3,
+                               y_title="Test error (mpg)").to_edge(LEFT, buff=0.5).shift(UP * 0.35)
+        right = self.error_axes(31, 16, 5, 4, x_length=5.0, y_length=3.3,
+                                y_title=r"Size of weights, $\lVert w \rVert$").to_edge(RIGHT, buff=0.5).shift(UP * 0.35)
+        lax, rax = left[0], right[0]
+        test = self.dots(lax, d["columns"], d["test"], TEST_COLOR, y_cap=12, radius=0.05)
+        arrow = self.off_chart(test[5], TEST_COLOR)
+        norms = self.dots(rax, d["columns"], d["weight_norm"], HIGHLIGHT, radius=0.05)
+        header = T("Back to the cars: 7 training rows", 36).to_edge(UP)
+        with self.voiceover(
+            "Back to the cars. On the left is the test error from before. On the right is the size "
+            "of the fitted weights, as we add columns, still training on seven rows."
+        ) as tracker:
+            self.play(FadeIn(header), Create(left), FadeIn(test), FadeIn(arrow))
+            self.play(Create(right))
+            self.play(LaggedStart(*[GrowFromCenter(p) for p in norms], lag_ratio=0.1),
+                      run_time=tracker.get_remaining_duration())
+
+        peak = norms[5]
+        with self.voiceover(
+            "Same shape. Below the threshold, the weights grow as least squares chases the data. "
+            "At <bookmark mark='peak'/>six columns, the one forced solution needs huge weights to "
+            "thread exactly through seven noisy points, and huge weights make wild predictions "
+            "on new cars. <bookmark mark='past'/>Past the threshold, there are infinitely many "
+            "exact fits, and the minimum-norm rule picks the one with the smallest weights, "
+            "smaller and smaller as columns are added."
+        ):
+            self.wait_until_bookmark("peak")
+            self.play(Indicate(peak, color=RED, scale_factor=2.5), Indicate(test[5], color=RED, scale_factor=2.5))
+            self.wait_until_bookmark("past")
+            self.play(Indicate(norms[10:], color=WHITE, scale_factor=1.6),
+                      Indicate(test[10:], color=WHITE, scale_factor=1.6), run_time=2)
+
+        irony = T(r"Algebra's best case, $N$ equations in $N$ unknowns,\\"
+                  r"is the worst case for noisy data.", 34, HIGHLIGHT).to_edge(DOWN, buff=0.25)
         with self.voiceover(
             "It's a little ironic. In algebra class, N equations in N unknowns is the nice case, "
-            "with one clean answer. Add noise, and it becomes the worst case. "
-            "With exactly one solution, there's no wiggle room to avoid fitting the noise. "
-            "Those are the shackles. Fewer parameters, or many more, break them."
-        ) as tracker:
-            for l in lines:
-                self.play(FadeIn(l, shift=UP * 0.2), run_time=tracker.duration * 0.25)
+            "with one clean answer. With noisy data, it's the worst case."
+        ):
+            self.play(Write(irony))
         self.wait(0.5)
 
 
@@ -475,104 +707,134 @@ class Reflection(DDScene):
 # ---------------------------------------------------------------------------
 class Ridge1D(DDScene):
     def build(self):
-        title = Text("Escape through regularization", font_size=40).to_edge(UP)
+        title = T("Escape through regularization", 44).to_edge(UP, buff=0.3)
         ridge = MathTex(r"\text{ridge} = \text{RSS} + \alpha \,\lVert w \rVert^2", font_size=44).next_to(title, DOWN)
-        with self.voiceover(
-            "There's a cheaper way out: regularization. Ridge regression minimizes RSS plus alpha "
-            "times the squared L2 norm of the weights. It trades a little training error "
-            "for weights closer to the origin. With alpha equal to 1, they get equal weight."
-        ):
-            self.play(FadeIn(title), Write(ridge))
-
         ax = Axes(x_range=[0, 7, 1], y_range=[0, 60, 10], x_length=8, y_length=4.3, tips=False,
-                  axis_config={"include_numbers": True, "font_size": 24}).shift(DOWN * 1.1)
+                  axis_config={"include_numbers": True, "font_size": 24}).shift(DOWN * 1.1 + LEFT * 0.8)
         x_lab = MathTex("x").next_to(ax.x_axis, RIGHT)
         eq = MathTex(r"10 = 2x", font_size=40).to_corner(UL).shift(DOWN * 1.3)
-        rss_c = ax.plot(lambda x: (2 * x - 10) ** 2, x_range=[1.2, 7], color=ORANGE)
-        l2_c = ax.plot(lambda x: x ** 2, x_range=[0, 7], color=GREEN)
-        sum_c = ax.plot(lambda x: (2 * x - 10) ** 2 + x ** 2, x_range=[1.9, 6.4], color=HIGHLIGHT)
-        legend = VGroup(
-            MathTex(r"\text{RSS} = (2x-10)^2", color=ORANGE, font_size=30),
-            MathTex(r"x^2", color=GREEN, font_size=30),
-            MathTex(r"\text{ridge} = \text{RSS} + x^2", color=HIGHLIGHT, font_size=30),
-        ).arrange(DOWN, aligned_edge=LEFT).to_corner(DR).shift(UP * 1.6)
         with self.voiceover(
-            "Go back to the shackled case: ten equals two x. RSS, in orange, is zero only at x equals 5. "
-            "Add the penalty x squared, in green, and the ridge total, in yellow, "
-            "has its minimum somewhere else."
-        ) as tracker:
+            "There's a cheaper way out of the shackles: regularization. Ridge regression "
+            "minimizes the RSS plus alpha times the squared size of the weights. It trades a little "
+            "training error for smaller weights. We'll use alpha equals one."
+        ):
+            self.play(FadeIn(title), Write(ridge))
             self.play(FadeIn(eq), Create(ax), FadeIn(x_lab))
+
+        # Each curve stops where it leaves the top of the axes (y = 60).
+        rss_c = ax.plot(lambda x: (2 * x - 10) ** 2, x_range=[5 - np.sqrt(15), 7], color=ORANGE)
+        l2_c = ax.plot(lambda x: x ** 2, x_range=[0, 7], color=PENALTY_COLOR)
+        sum_c = ax.plot(lambda x: 5 * x ** 2 - 40 * x + 100, x_range=[4 - np.sqrt(8), 4 + np.sqrt(8)],
+                        color=HIGHLIGHT)
+        legend = VGroup(
+            MathTex(r"\text{RSS} = (2x-10)^2", color=ORANGE, font_size=32),
+            MathTex(r"\text{penalty} = x^2", color=PENALTY_COLOR, font_size=32),
+            MathTex(r"\text{ridge} = \text{RSS} + x^2", color=HIGHLIGHT, font_size=32),
+        ).arrange(DOWN, aligned_edge=LEFT).next_to(ax, RIGHT, buff=0.3).shift(UP * 0.8)
+        with self.voiceover(
+            "Back to our shackled example, ten equals two x. The <bookmark mark='rss'/>RSS, in "
+            "orange, is zero only at x equals 5. The <bookmark mark='pen'/>penalty, x squared, "
+            "pulls toward zero. Their <bookmark mark='sum'/>sum, in yellow, has its minimum "
+            "somewhere else."
+        ):
+            self.wait_until_bookmark("rss")
             self.play(Create(rss_c), FadeIn(legend[0]))
+            self.wait_until_bookmark("pen")
             self.play(Create(l2_c), FadeIn(legend[1]))
+            self.wait_until_bookmark("sum")
             self.play(Create(sum_c), FadeIn(legend[2]))
-        old = Dot(ax.c2p(5, 0), color=ORANGE, radius=0.1)
+
+        old = Dot(ax.c2p(5, 0), color=FORCED_COLOR, radius=0.1)
+        old_lab = MathTex(r"x = 5", color=FORCED_COLOR, font_size=32).next_to(old, UR, buff=0.1)
         new = Dot(ax.c2p(4, 20), color=HIGHLIGHT, radius=0.1)
         new_lab = MathTex(r"x = 4", color=HIGHLIGHT).next_to(new, UP)
-        old_lab = MathTex(r"x = 5", color=ORANGE, font_size=32).next_to(old, UR, buff=0.1)
+        truth = DashedLine(ax.c2p(4, 0), ax.c2p(4, 60), color=TRUTH_COLOR)
+        truth_lab = T("true effect", 28, TRUTH_COLOR).next_to(truth, UP, buff=0.1)
         with self.voiceover(
-            "The ridge minimum is at x equals 4, not 5. It no longer fits the equation exactly, "
-            "and that's the point. Regularization gives us freedom even with N equations "
-            "in N unknowns, and it nudges x toward the region we believe generalizes better."
+            "The ridge minimum is at <bookmark mark='four'/>x equals 4. And remember, the "
+            "<bookmark mark='truth'/>true effect in our story was 4. Ridge has thrown out the "
+            "noise. In this example the shrinkage lands exactly on the truth, which is partly luck. "
+            "In general, ridge just pulls the weights toward zero, which helps whenever noise "
+            "has pushed them outward."
         ):
             self.play(FadeIn(old), Write(old_lab))
+            self.wait_until_bookmark("four")
             self.play(TransformFromCopy(old, new), Write(new_lab))
+            self.wait_until_bookmark("truth")
+            self.play(Create(truth), FadeIn(truth_lab))
         self.wait(0.5)
 
 
 class Ridge2D(DDScene):
-    UNIT = 1.3
-
     def build(self):
         eq = MathTex(r"10 = 2x + 4y", font_size=46).to_corner(UL)
         plane = NumberPlane(
-            x_range=[-0.5, 3, 1], y_range=[-0.5, 3, 1],
-            x_length=3.5 * self.UNIT * 1.4, y_length=3.5 * self.UNIT * 1.4,
+            x_range=[-0.5, 3, 1], y_range=[-0.5, 3, 1], x_length=6.3, y_length=6.3,
             background_line_style={"stroke_opacity": 0.35},
             axis_config={"include_numbers": True, "font_size": 22},
         ).to_edge(RIGHT, buff=0.8).shift(DOWN * 0.3)
-
-        def on_line(x):
-            return plane.c2p(x, (10 - 2 * x) / 4)
-
-        line = Line(on_line(-0.5), on_line(3), color=BLUE)
-        mn = Dot(plane.c2p(1, 2), color=WHITE)
-        mn_lab = MathTex(r"(1, 2)", font_size=30).next_to(mn, UR, buff=0.05)
         alpha = ValueTracker(0)
 
         def ridge_point():
-            a = alpha.get_value()
-            return (10 / (20 + a)) * np.array([2, 4])
+            return (10 / (20 + alpha.get_value())) * np.array([2, 4])
 
+        line = clipped_line(plane, 2, 4, 10, PURPLE_B, (-0.5, 3), (-0.5, 3))
+        mn = Dot(plane.c2p(1, 2), color=WHITE)
+        mn_lab = MathTex(r"(1, 2)", font_size=30).next_to(mn, UR, buff=0.05)
         dot = always_redraw(lambda: Dot(plane.c2p(*ridge_point()), color=HIGHLIGHT, radius=0.09))
         path = Line(plane.c2p(1, 2), plane.c2p(0, 0), color=HIGHLIGHT, stroke_opacity=0.4)
-        readout = always_redraw(lambda: MathTex(
-            rf"\alpha = {alpha.get_value():.1f}:\;\; (x, y) = ({ridge_point()[0]:.3f},\ {ridge_point()[1]:.3f})",
-            font_size=32).next_to(eq, DOWN, buff=0.6, aligned_edge=LEFT))
+        readout = always_redraw(lambda: MathTex(rf"\alpha = {alpha.get_value():.1f}", font_size=40)
+                                .next_to(eq, DOWN, buff=0.6, aligned_edge=LEFT))
         with self.voiceover(
-            "Ridge works on the overparameterized case too. On our line of solutions, "
-            "alpha equal to zero gives back the minimum-norm solution, 1 comma 2. "
+            "Ridge works the same way when there are more unknowns than equations. "
+            "With alpha at zero, we get the minimum-norm solution, one comma two. "
             "As alpha grows, the ridge solution slides off the line, toward the origin."
         ) as tracker:
             self.play(Write(eq), Create(plane), Create(line))
             self.play(FadeIn(mn, mn_lab), FadeIn(dot), FadeIn(readout), FadeIn(path))
-            self.play(alpha.animate.set_value(20), run_time=tracker.duration * 0.35)
+            self.play(alpha.animate.set_value(20), run_time=tracker.get_remaining_duration() * 0.6)
             self.play(alpha.animate.set_value(1), run_time=1.5)
 
-        table = VGroup(
-            MathTex(r"(0.95,\ 1.90):\;\; 2x + 4y = 9.5", font_size=30),
-            MathTex(r"\text{RSS} = 0.25,\;\; x^2 + y^2 = 4.5125", font_size=30),
-            MathTex(r"\text{ridge} = 4.7625 \;<\; 5 = \text{ridge at } (1, 2)", font_size=30),
-        ).arrange(DOWN, aligned_edge=LEFT).next_to(readout, DOWN, buff=0.6, aligned_edge=LEFT)
-        table[2].set_color(HIGHLIGHT)
+        # Zoom in around (1, 2) at alpha = 1.
+        zx, zy = (0.82, 1.18), (1.78, 2.1)
+        zoom = NumberPlane(
+            x_range=[zx[0], zx[1], 0.1], y_range=[zy[0], zy[1], 0.1],
+            x_length=(zx[1] - zx[0]) * 18, y_length=(zy[1] - zy[0]) * 18,
+            background_line_style={"stroke_opacity": 0.3},
+            axis_config={"stroke_opacity": 0},
+        ).to_edge(RIGHT, buff=0.8).shift(DOWN * 0.3)
+        frame = SurroundingRectangle(zoom, color=GREY_B, buff=0)
+        zline = clipped_line(zoom, 2, 4, 10, PURPLE_B, zx, zy, stroke_width=5)
+        p = 10 / 21 * np.array([2, 4])
+        zmn = Dot(zoom.c2p(1, 2), color=WHITE, radius=0.11)
+        zmn_lab = MathTex(r"(1, 2)", font_size=34).next_to(zmn, UR, buff=0.1)
+        zr = Dot(zoom.c2p(*p), color=HIGHLIGHT, radius=0.11)
+        zr_lab = MathTex(r"(0.95, 1.90)", font_size=34, color=HIGHLIGHT).next_to(zr, DL, buff=0.1)
+        # Foot of the perpendicular from the ridge point back to the line.
+        foot = p + (10 - p @ [2, 4]) / 20 * np.array([2, 4])
+        miss = DashedLine(zoom.c2p(*p), zoom.c2p(*foot), color=ORANGE)
+        shrink = Arrow(zoom.c2p(1, 2), zoom.c2p(*p), buff=0.12, color=HIGHLIGHT, stroke_width=4)
+        notes = VGroup(
+            MathTex(r"\text{a little error: } 2x + 4y \approx 9.52", font_size=34, color=ORANGE),
+            MathTex(r"\text{smaller weights: } x^2 + y^2 \approx 4.54 < 5", font_size=34, color=HIGHLIGHT),
+            MathTex(r"\text{ridge score} \approx 4.76 < 5", font_size=34),
+        ).arrange(DOWN, aligned_edge=LEFT).next_to(readout, DOWN, buff=0.7, aligned_edge=LEFT)
         with self.voiceover(
-            "With alpha equal to 1, the best point is ten twenty-firsts times 2 comma 4, "
-            "about 0 point 9 5 2 and 1 point 9 0 5. Take the nearby round point 0 point 9 5 and 1 point 9. "
-            "It predicts 9 point 5 instead of 10, so its RSS is 0 point 2 5. "
-            "But it's closer to the origin, so its ridge score, 4 point 7 6, "
-            "beats the exact solution's score of 5."
-        ) as tracker:
-            self.play(LaggedStart(*[Write(t) for t in table], lag_ratio=0.7),
-                      run_time=tracker.duration * 0.6)
+            "Let's zoom in at alpha equals one. The ridge solution sits just inside the line. "
+            "It <bookmark mark='miss'/>gives up a little accuracy, predicting about nine and a half "
+            "instead of ten, in exchange for <bookmark mark='small'/>smaller weights. "
+            "By the ridge score, that's a <bookmark mark='score'/>better deal than the exact solution."
+        ):
+            self.play(FadeOut(plane, line, mn, mn_lab, path), FadeOut(dot))
+            dot.clear_updaters()
+            self.play(FadeIn(zoom), Create(frame), Create(zline), FadeIn(zmn, zmn_lab), run_time=1.5)
+            self.play(GrowArrow(shrink), FadeIn(zr), Write(zr_lab))
+            self.wait_until_bookmark("miss")
+            self.play(Create(miss), FadeIn(notes[0]))
+            self.wait_until_bookmark("small")
+            self.play(Indicate(shrink, color=HIGHLIGHT), FadeIn(notes[1]))
+            self.wait_until_bookmark("score")
+            self.play(FadeIn(notes[2]))
         self.wait(0.5)
 
 
@@ -586,87 +848,119 @@ class RidgeData(DDScene):
         legend = self.legend(("ordinary least squares", OLS_COLOR),
                              ("ridge, alpha = 1", RIDGE_COLOR)).to_corner(UR).shift(DOWN * 0.9)
         with self.voiceover(
-            "Does it help on real data? Here's the 7-row mtcars-plus-noise experiment again. "
+            "Does it help on real data? Here's the seven-row cars-plus-noise experiment again. "
             "Ordinary least squares, in orange, spikes at the interpolation threshold."
         ) as tracker:
             self.play(Create(plot))
             self.play(LaggedStart(*[GrowFromCenter(p) for p in ols], lag_ratio=0.1),
-                      FadeIn(legend[0]), run_time=tracker.duration * 0.5)
+                      FadeIn(legend[0]), run_time=tracker.get_remaining_duration())
         with self.voiceover(
-            "Ridge regression, in blue, has no spike at all. Its error falls steadily as columns are "
-            "added. Regularization removed the shackles."
+            "Ridge regression, in blue, has no spike at all. Its error falls steadily as columns "
+            "are added. Regularization removed the shackles."
         ) as tracker:
             self.play(LaggedStart(*[GrowFromCenter(p) for p in ridge], lag_ratio=0.1),
                       FadeIn(legend[1]), run_time=tracker.duration * 0.6)
 
         zplot = self.error_axes(31, 12, 5, 2)
         zax = zplot[0]
-        zols = self.dots(zax, d["columns"], d["test"], OLS_COLOR, y_cap=11.6)
+        zols = self.dots(zax, d["columns"], d["test"], OLS_COLOR, y_cap=12)
         zridge = self.dots(zax, d["columns"], d["test_ridge"], RIDGE_COLOR)
-        spike_lab = Text(f"↑ {max(d['test']):.0f}", font_size=24, color=OLS_COLOR).next_to(
-            zols[5], RIGHT, buff=0.1)
+        arrow = self.off_chart(zols[5], OLS_COLOR)
         with self.voiceover(
-            "Zoom in, and ridge is lower than ordinary least squares at every size up to about 20 "
-            "columns. After that, both level off near 3.8 miles per gallon, "
-            "and the overparameterized least-squares fit catches up with ridge."
-        ) as tracker:
+            "Zoom in, and ridge is lower than ordinary least squares at every size up to about "
+            "twenty columns. After that, both level off near 3.8 miles per gallon. "
+            "Far past the threshold, plain least squares, with its minimum-norm solutions, "
+            "has caught up with ridge."
+        ):
             self.play(ReplacementTransform(plot, zplot), ReplacementTransform(ols, zols),
                       ReplacementTransform(ridge, zridge), run_time=2)
-            self.play(FadeIn(spike_lab))
+            self.play(GrowArrow(arrow))
         self.wait(0.5)
 
 
 # ---------------------------------------------------------------------------
-# 7. Conclusions
+# 7. Conclusions, as a visual recap
 # ---------------------------------------------------------------------------
 class Conclusion(DDScene):
+    def mini_axes(self, y_max):
+        return Axes(x_range=[0, 31, 10], y_range=[0, y_max, y_max], x_length=4.2, y_length=1.9,
+                    tips=False, axis_config={"stroke_width": 2})
+
     def build(self):
-        title = Text("Lessons", font_size=44).to_edge(UP)
-        points = VGroup(
-            Text("1. Double descent isn't just for neural nets.\n    Linear regression shows it too.", font_size=28),
-            Text("2. The spike sits where parameters = training rows,\n    and we can move it.", font_size=28),
-            Text("3. N equations, N unknowns: one solution, no freedom.\n    Those are the shackles.", font_size=28),
-            Text("4. Regularization is the cheap escape.\n    Double descent is the expensive one.", font_size=28),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.45).next_to(title, DOWN, buff=0.5)
+        d = load("double_descent_7rows.csv")
+        cols = d["columns"]
+
+        ax1 = self.mini_axes(55)
+        p1 = VGroup(ax1, self.dots(ax1, cols, d["test"], TEST_COLOR, radius=0.035))
+        p1[1][5].set_color(RED)
+
+        m = load("moving_spike.csv")
+        ax2 = Axes(x_range=[0, 14.5, 1], y_range=[0, 30, 30], x_length=4.2, y_length=1.9,
+                   tips=False, axis_config={"stroke_width": 2})
+        p2 = VGroup(ax2)
+        for rows, op in zip(range(3, 8), [0.25, 0.4, 0.55, 0.7, 1]):
+            p2.add(DashedLine(ax2.c2p(rows - 1, 0), ax2.c2p(rows - 1, 30), color=RED, stroke_opacity=op))
+        p2.add(self.dots(ax2, m["columns"], m["test_7rows"], TEST_COLOR, y_cap=30, radius=0.035))
+
+        plane = NumberPlane(x_range=[-0.5, 4.5, 1], y_range=[-0.5, 3.5, 1], x_length=3.0, y_length=2.4,
+                            background_line_style={"stroke_opacity": 0.2})
+        l1 = clipped_line(plane, 2, 4, 10, BLUE, (-0.5, 4.5), (-0.5, 3.5))
+        l2 = clipped_line(plane, 2.5, 4, 11, TEAL, (-0.5, 4.5), (-0.5, 3.5))
+        p3 = VGroup(plane, l1, l2, Dot(plane.c2p(2, 1.5), color=RED, radius=0.07))
+
+        ax4 = self.mini_axes(12)
+        p4 = VGroup(ax4, self.dots(ax4, cols, d["test"], OLS_COLOR, y_cap=12, radius=0.035),
+                    self.dots(ax4, cols, d["test_ridge"], RIDGE_COLOR, radius=0.035))
+
+        captions = [
+            T(r"1. Linear regression shows\\double descent too", 28),
+            T(r"2. The spike sits where\\parameters = training rows", 28),
+            T(r"3. $N$ equations, $N$ unknowns:\\one solution, no freedom", 28),
+            T(r"4. Ridge: the cheap escape.\\Double descent: the expensive one", 28),
+        ]
+        cells = VGroup(*[VGroup(p, c).arrange(DOWN, buff=0.25) for p, c in zip([p1, p2, p3, p4], captions)])
+        cells.arrange_in_grid(rows=2, cols=2, buff=(1.2, 0.5)).scale_to_fit_height(6.6).shift(DOWN * 0.2)
+
         with self.voiceover(
-            "So what did we learn? First, double descent isn't just a neural net phenomenon. "
-            "Simple linear regression shows it too. Second, the error spike sits exactly "
-            "where the number of parameters equals the number of training rows, "
+            "So what did we learn? <bookmark mark='one'/>First, double descent isn't just a neural "
+            "net phenomenon. Plain linear regression shows it too. <bookmark mark='two'/>Second, the "
+            "error spike sits where the number of parameters equals the number of training rows, "
             "and we can move it at will."
-        ) as tracker:
-            self.play(FadeIn(title))
-            self.play(FadeIn(points[0]), run_time=tracker.duration * 0.4)
-            self.play(FadeIn(points[1]))
+        ):
+            self.wait_until_bookmark("one")
+            self.play(FadeIn(cells[0], shift=UP * 0.2))
+            self.wait_until_bookmark("two")
+            self.play(FadeIn(cells[1], shift=UP * 0.2))
         with self.voiceover(
             "Third, the reason: N equations in N unknowns have exactly one solution, so there's no "
-            "freedom to avoid fitting the noise. With fewer parameters or many more, the analyst "
-            "gets to choose, for example with least squares or the minimum-norm solution."
+            "freedom to avoid fitting the noise. With fewer parameters or many more, we get to "
+            "choose, with least squares or the minimum-norm solution."
         ):
-            self.play(FadeIn(points[2]))
+            self.play(FadeIn(cells[2], shift=UP * 0.2))
         with self.voiceover(
             "And fourth, regularization is the cheap way to break the shackles, though it takes a "
-            "savvy analyst to tune. Double descent is the expensive way. It takes lots of data "
-            "and compute, but when it works, as in today's giant neural nets, "
-            "more parameters just keep helping."
+            "savvy analyst to tune. Double descent is the expensive way. It takes lots of data and "
+            "compute, but when it works, as in today's giant neural nets, more parameters just "
+            "keep helping."
         ):
-            self.play(FadeIn(points[3]))
+            self.play(FadeIn(cells[3], shift=UP * 0.2))
         self.wait(0.5)
 
-        code = VGroup(
-            Text("Code: github.com/jeanimal/double_descent_dar", font_size=30),
-            Text("Paper: Dar, Muthukumar & Baraniuk (2021),\nA Farewell to the Bias-Variance Tradeoff?",
-                 font_size=26, color=GREY_B),
-        ).arrange(DOWN, buff=0.4)
+        end = VGroup(
+            T(r"Code: \texttt{github.com/jeanimal/double\_descent\_dar}", 34),
+            T(r"Dar, Muthukumar \& Baraniuk (2021),\\\emph{A Farewell to the Bias-Variance Tradeoff?}",
+              28, GREY_B),
+        ).arrange(DOWN, buff=0.5)
         with self.voiceover(
             "The code for these experiments is on my GitHub, so you can move the spike yourself. "
             "Thanks for watching."
         ):
-            self.play(FadeOut(title, points))
-            self.play(FadeIn(code))
+            self.play(FadeOut(cells))
+            self.play(FadeIn(end))
         self.wait(1)
 
 
 SCENE_ORDER = [
-    Intro, UCurve, DoubleDescent, MovingSpike, ThreeCases, Underparameterized,
-    Overparameterized, Reflection, Ridge1D, Ridge2D, RidgeData, Conclusion,
+    ColdOpen, UCurve, DoubleDescent, MovingSpike, ThreeCases, Shackled, Underparameterized,
+    Overparameterized, Weights, Ridge1D, Ridge2D, RidgeData, Conclusion,
 ]

@@ -9,13 +9,13 @@
 ## Environment
 - macOS 27.2, Homebrew 7.0.11, Command Line Tools 27.0, ffmpeg 9.0.2, sox (manim-voiceover warns without it).
 - `.venv/`: Python 3.13, manim 0.22.1, manim-voiceover[gtts] 0.4.0. A gTTS voiceover test render worked after the upgrade.
-- Voiceover: gTTS for drafts, maybe OpenAI/ElevenLabs for the final version.
+- Voiceover: gTTS sounded robotic. Now using edge-tts (Microsoft neural voices, no key; custom service in `edge_tts_service.py`, supports bookmarks). OpenAI/ElevenLabs would need an API key (none set up).
 - BasicTeX (TeX Live 2026) plus the extra tlmgr packages Manim needs (list in README). MathTex + gTTS test render worked 2026-10-28.
 - Leave the old venv at `~/PycharmProjects/manimSphere/.venv` alone (it was painful to set up).
 
 ## Status (2026-10-28)
 Environment fully working (macOS 27, brew, ffmpeg, sox, BasicTeX + packages, venv). Repo created 2026-10-28.
-First video: a full gTTS draft was rendered overnight 2026-10-28 (12 scenes, ~10.5 min) without an outline review. The user wanted to see it in the morning. The plan, the decisions that need their review, and next-pass ideas are in `double-descent-interpolation-threshold/VIDEO_PLAN.md`; the post's errata are in `blog-errata.md` there (more were found beyond the list below). Next: get the user's feedback on the draft.
+First video: draft 2 (2026-10-29) made all 7 review changes plus the user's feedback (more attention to the row count in MovingSpike, a better voice, the true-x=4 noise framing, which they want to evaluate). Plan, changes and open questions are in `double-descent-interpolation-threshold/VIDEO_PLAN.md`; the post's errata are in `blog-errata.md` there.
 
 ## Errata in the double descent post (do NOT repeat these in the narration; full list in `double-descent-interpolation-threshold/blog-errata.md`)
 - The minimum-L2 solution of 10 = 2x + 4y is (1, 2), not "(x=2, y=4)" as the text says.
