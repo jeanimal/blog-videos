@@ -23,54 +23,54 @@ Picture the truth as a sphere floating in the air. Your model
 can only describe the floor, so its answer is a shadow.
 
 7
-00:00:22,066 --> 00:00:25,979
+00:00:22,062 --> 00:00:25,975
 The best shadow sits right underneath. The sphere's height above it
 
 8
-00:00:26,079 --> 00:00:29,094
+00:00:26,075 --> 00:00:29,090
 is the bias: error even the best model can't remove.
 
 9
-00:00:29,700 --> 00:00:32,543
+00:00:29,695 --> 00:00:32,539
 But you never get that perfect light. Each sample
 
 10
-00:00:32,643 --> 00:00:35,547
+00:00:32,639 --> 00:00:35,543
 of data is a spotlight somewhere else, casting its
 
 11
-00:00:35,647 --> 00:00:38,552
+00:00:35,643 --> 00:00:38,547
 own shadow. Their spread is the sampling variance.
 
 12
-00:00:39,166 --> 00:00:42,851
+00:00:39,162 --> 00:00:42,846
 Pick one shadow. Its error, up to the sphere, is the long
 
 13
-00:00:42,951 --> 00:00:47,366
+00:00:42,946 --> 00:00:47,362
 side of a right triangle: bias straight up, and sampling error along
 
 14
-00:00:47,466 --> 00:00:52,612
+00:00:47,462 --> 00:00:52,607
 the floor. By Pythagoras, error squared equals bias squared plus sampling error
 
 15
-00:00:52,712 --> 00:00:56,994
+00:00:52,707 --> 00:00:56,990
 squared. Averaged over spotlights, that last term is the variance.
 
 16
-00:00:57,600 --> 00:00:59,528
+00:00:57,595 --> 00:00:59,523
 Give the model fewer dimensions, and
 
 17
-00:00:59,628 --> 00:01:01,556
+00:00:59,623 --> 00:01:01,551
 bias grows while the spread shrinks.
 
 18
-00:01:01,666 --> 00:01:06,078
+00:01:01,662 --> 00:01:06,074
 Give it more, and bias vanishes, but the estimates scatter everywhere.
 
 19
-00:01:06,183 --> 00:01:09,995
+00:01:06,178 --> 00:01:09,990
 That's the bias-variance trade-off. Full video on the channel.
 

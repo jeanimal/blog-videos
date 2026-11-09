@@ -19,6 +19,15 @@ from scenes import (BIAS_COLOR, CEILING, SHADOW_COLOR, SPHERE_CENTER, TRUTH_COLO
                     floor_dot, lights, shadow_of)
 
 
+MAX_TEXT_WIDTH = 6.6  # the frame is 8 units wide; leave a margin on both sides
+
+
+def fit_width(mobject):
+    if mobject.width > MAX_TEXT_WIDTH:
+        mobject.scale_to_fit_width(MAX_TEXT_WIDTH)
+    return mobject
+
+
 class SpotlightShort(SpotlightBase):
     def construct(self):
         # Shorts move faster than the full video: same voice, 10% quicker.
@@ -26,7 +35,7 @@ class SpotlightShort(SpotlightBase):
         self.build()
 
     def heading(self, text, color=WHITE, size=64):
-        new = T(text, size, color).move_to(UP * 5.6)
+        new = fit_width(T(text, size, color)).move_to(UP * 5.6)
         self.fix_in_frame(new)
         old = getattr(self, "_heading", None)
         if old is None:
@@ -50,9 +59,10 @@ class SpotlightShort(SpotlightBase):
             floor_dot(best, WHITE, 0.17), Line(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=9),
         )
         title = VGroup(T(r"\textbf{Spotlight on the}", 64), T(r"\textbf{bias-variance trade-off}", 64)
-                       ).arrange(DOWN, buff=0.2).move_to(UP * 5.5)
+                       ).arrange(DOWN, buff=0.2)
+        fit_width(title).move_to(UP * 5.5)
         formula = MathTex(r"\text{Error}^2 = \text{bias}^2 + \text{variance}", font_size=72)
-        formula.scale_to_fit_width(7.0).move_to(DOWN * 3.6)
+        formula.scale_to_fit_width(MAX_TEXT_WIDTH).move_to(DOWN * 3.6)
         formula_box = BackgroundRectangle(formula, fill_opacity=0.85, buff=0.25)
         self.fix_in_frame(title, formula_box, formula)
         self.add(floor, sphere)
@@ -140,7 +150,7 @@ class SpotlightShort(SpotlightBase):
             MathTex(r"\text{error}^2 = \text{bias}^2 + \text{sampling error}^2", font_size=60),
             MathTex(r"\text{average:}\;\; \text{Error}^2 = \text{bias}^2 + \text{variance}", font_size=60),
         ).arrange(DOWN, buff=0.3)
-        steps.scale_to_fit_width(7.2).move_to(UP * 3.5)
+        steps.scale_to_fit_width(MAX_TEXT_WIDTH).move_to(UP * 3.5)
         steps_box = BackgroundRectangle(steps, fill_opacity=0.85, buff=0.25)
         self.fix_in_frame(steps_box, steps)
         with self.voiceover(
@@ -190,7 +200,8 @@ class SpotlightShort(SpotlightBase):
             self.play(LaggedStart(*[FadeIn(c, scale=0.5) for c in cloud], lag_ratio=0.06), run_time=1.5)
 
         end = VGroup(T(r"\textbf{The bias-variance}", 64), T(r"\textbf{trade-off}", 64),
-                     T(r"Full video on the channel", 44, HIGHLIGHT)).arrange(DOWN, buff=0.25).move_to(DOWN * 3.2)
+                     T(r"Full video on the channel", 44, HIGHLIGHT)).arrange(DOWN, buff=0.25)
+        fit_width(end).move_to(DOWN * 3.2)
         end.add_to_back(BackgroundRectangle(end, fill_opacity=0.85, buff=0.3))
         self.fix_in_frame(end)
         with self.voiceover("That's the bias-variance trade-off. Full video on the channel."):
