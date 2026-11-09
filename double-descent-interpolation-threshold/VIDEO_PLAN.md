@@ -1,6 +1,9 @@
 # Video plan: How double descent breaks the shackles of the interpolation threshold
 
-- **Watch:** `media/double_descent_draft_1080p60.mp4`. The quick 480p draft is
+- **Watch:** `media/double_descent_draft_1080p60.mp4`. Finished drafts are also uploaded as GitHub
+  release assets (private), e.g.
+  [draft 3](https://github.com/jeanimal/blog-videos/releases/tag/double-descent-draft-3).
+  Rendered videos stay out of git history (`media/` is ignored). The quick 480p draft is
   `media/double_descent_draft_480p15.mp4`.
 - **Voice:** Microsoft Edge neural voice "Ava" via `edge-tts` (free, no API key; it sends the
   narration text to Microsoft). To compare voices, listen to the samples in
