@@ -4,9 +4,17 @@
 
 ## Videos
 
-| Folder | Blog post |
-|---|---|
-| `double-descent-interpolation-threshold/` | How double descent breaks the shackles of the interpolation threshold |
+A series, meant to be watched in this order:
+
+| # | Folder | Blog post |
+|---|---|---|
+| 1 | `bias-variance-spotlight/` | Spotlight on the bias-variance trade-off |
+| 2 | `millions-of-parameters-misspecified-features/` | How millions of parameters can avoid overfitting |
+| 3 | `double-descent-interpolation-threshold/` | How double descent breaks the shackles of the interpolation threshold |
+
+`common/` holds shared code for videos 1 and 2 (voice, slide style, scene joining); video 3
+predates it and has its own copies. Videos 1 and 2 render with `./render.sh [ql|qh]` in their
+folders.
 
 ## Setup (macOS)
 

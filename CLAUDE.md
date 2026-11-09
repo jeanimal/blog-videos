@@ -13,9 +13,13 @@
 - BasicTeX (TeX Live 2026) plus the extra tlmgr packages Manim needs (list in README). MathTex + gTTS test render worked 2026-10-28.
 - Leave the old venv at `~/PycharmProjects/manimSphere/.venv` alone (it was painful to set up).
 
-## Status (2026-10-28)
+## Status (2026-11-08)
 Environment fully working (macOS 27, brew, ffmpeg, sox, BasicTeX + packages, venv). Repo created 2026-10-28.
-First video: draft 2 (2026-10-29) made all 7 review changes plus the user's feedback (more attention to the row count in MovingSpike, a better voice, the true-x=4 noise framing, which they want to evaluate). Plan, changes and open questions are in `double-descent-interpolation-threshold/VIDEO_PLAN.md`; the post's errata are in `blog-errata.md` there.
+Series of three videos (see README):
+1. `bias-variance-spotlight/`: first draft rendered 2026-11-08 (from the Medium post "Spotlight on the bias-variance trade-off"; 3D spotlight analogy). Storyboard and errata in the folder.
+2. `millions-of-parameters-misspecified-features/`: first draft rendered 2026-11-08 (from the "Farewell to bias-variance" post). Its R code had a train/test leakage bug; the video uses a corrected re-run. Storyboard and errata in the folder.
+3. `double-descent-interpolation-threshold/`: draft 4 released on GitHub 2026-11-08. Open feedback in its VIDEO_PLAN.md.
+Videos 1 and 2 haven't been reviewed by the user yet. Upload drafts as new GitHub releases (no force-push; the permission system blocks moving tags). Push and upload only after the user has watched.
 
 ## Errata in the double descent post (do NOT repeat these in the narration; full list in `double-descent-interpolation-threshold/blog-errata.md`)
 - The minimum-L2 solution of 10 = 2x + 4y is (1, 2), not "(x=2, y=4)" as the text says.
