@@ -562,7 +562,7 @@ class Beyond(BlogScene):
               r"\emph{practice and the bias-variance trade-off}", 30, GREY_A),
         ).arrange(DOWN, buff=0.45)
         with self.voiceover(
-            "The data experiments are on my GitHub. The ideas come from "
+            "The data experiments are on the author's GitHub, linked in the description. The ideas come from "
             "Hastie, Tibshirani, and Friedman's Elements of Statistical Learning, and from Belkin "
             "and colleagues. Thanks for watching."
         ):
@@ -590,6 +590,30 @@ class Thumbnail(SpotlightBase):
                        T(r"\textbf{Variance}", 110, SHADOW_COLOR)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
         title.to_corner(UL, buff=0.6)
         sub = T(r"a spotlight analogy", 54, WHITE).next_to(title, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.add_fixed_in_frame_mobjects(title, sub)
+
+
+class SocialSquare(SpotlightBase):
+    """Square social-media image (not part of the video): render with -s -r 1080,1080."""
+
+    def build(self):
+        floor, sphere = self.setup_world()
+        # Rendered square (-r 1080,1080), Manim keeps the 14.2-unit frame width, so the visible
+        # frame is 14.2 units tall: zoom in, and place the title by hand.
+        self.set_camera_orientation(phi=60 * DEGREES, theta=-55 * DEGREES, zoom=1.5, frame_center=[0.4, 0.5, 3.0])
+        spots = lights(12, seed=3)
+        best = np.array([SPHERE_CENTER[0], SPHERE_CENTER[1], 0])
+        radius = np.sqrt(np.mean([np.sum((shadow_of(L)[:2] - best[:2]) ** 2) for L in spots]))
+        self.add(floor, sphere,
+                 *[Dot3D(L, radius=0.09, color=YELLOW) for L in spots],
+                 *[DashedLine(L, shadow_of(L), color=YELLOW, stroke_opacity=0.35, stroke_width=2) for L in spots],
+                 *[floor_dot(shadow_of(L), SHADOW_COLOR, 0.12) for L in spots],
+                 Circle(radius=radius, color=SHADOW_COLOR, stroke_width=5).move_to(best),
+                 floor_dot(best, WHITE, 0.16), Line(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=9))
+        title = VGroup(T(r"\textbf{Bias}", 150, BIAS_COLOR), T(r"vs.", 105, GREY_A),
+                       T(r"\textbf{Variance}", 150, SHADOW_COLOR)).arrange(RIGHT, buff=0.4, aligned_edge=DOWN)
+        title.move_to(UP * 5.7)
+        sub = T(r"a spotlight analogy", 84).next_to(title, DOWN, buff=0.3)
         self.add_fixed_in_frame_mobjects(title, sub)
 
 

@@ -1117,7 +1117,7 @@ class Conclusion(DDScene):
               r"\emph{A Farewell to the Bias-Variance Tradeoff?}", 32),
         ).arrange(DOWN, buff=0.6)
         with self.voiceover(
-            "The code for these experiments is on my GitHub, so you can move the spike yourself. "
+            "The code for these experiments is on the author's GitHub, linked in the description, so you can move the spike yourself. "
             "It's based on the paper by Dar, Muthukumar, and Baraniuk, "
             "A Farewell to the Bias-Variance Tradeoff? Thanks for watching."
         ):

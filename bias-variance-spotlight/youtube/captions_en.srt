@@ -47,318 +47,322 @@ only the parameters it needs. Too few, and it's biased. Too many,
 and it chases the quirks of its particular sample. That's sampling variance.
 
 13
-00:00:50,599 --> 00:00:54,349
+00:00:50,609 --> 00:00:54,358
 We'll get there in four steps. Fitting versus predicting.
 
 14
-00:00:54,449 --> 00:00:57,456
+00:00:54,458 --> 00:00:57,465
 The two kinds of error. A spotlight that shows
 
 15
-00:00:57,556 --> 00:00:59,955
+00:00:57,565 --> 00:00:59,965
 both. And the puzzle that comes next.
 
 16
-00:01:01,633 --> 00:01:05,823
+00:01:01,617 --> 00:01:05,807
 First, fitting. More parameters always fit a data set better,
 
 17
-00:01:05,923 --> 00:01:09,832
+00:01:05,907 --> 00:01:09,816
 just like more pixels always make a photo more realistic.
 
 18
-00:01:09,932 --> 00:01:13,701
+00:01:09,916 --> 00:01:13,685
 Four by four. Eight by eight. Thirty-two by thirty-two.
 
 19
-00:01:14,787 --> 00:01:18,405
+00:01:14,775 --> 00:01:18,393
 Here's the same thing with real data: predicting cars' fuel
 
 20
-00:01:18,505 --> 00:01:22,061
+00:01:18,493 --> 00:01:22,049
 efficiency from the classic mtcars data set, using 10 cars
 
 21
-00:01:22,161 --> 00:01:25,275
+00:01:22,149 --> 00:01:25,264
 to train. As we give the model more parameters, its
 
 22
-00:01:25,375 --> 00:01:28,175
+00:01:25,364 --> 00:01:28,163
 error on those 10 training cars keeps falling.
 
 23
-00:01:28,287 --> 00:01:32,053
+00:01:28,275 --> 00:01:32,041
 At 10 parameters, it hits zero. With as many parameters as
 
 24
-00:01:32,153 --> 00:01:36,452
+00:01:32,141 --> 00:01:36,440
 training examples, the model can pass exactly through every one of
 
 25
-00:01:36,552 --> 00:01:41,851
+00:01:36,540 --> 00:01:41,839
 them. That's called the interpolation threshold. Add more parameters, and there's
 
 26
-00:01:41,951 --> 00:01:45,251
+00:01:41,939 --> 00:01:45,239
 nothing left to improve: the error is already zero.
 
 27
-00:01:46,433 --> 00:01:50,294
+00:01:46,417 --> 00:01:50,278
 But we don't build models to fit cars we already know. We
 
 28
-00:01:50,394 --> 00:01:54,256
+00:01:50,378 --> 00:01:54,240
 want to predict new ones. So test each model on the other
 
 29
-00:01:54,356 --> 00:01:58,773
+00:01:54,340 --> 00:01:58,757
 22 cars. Test error falls at first, then turns around and climbs,
 
 30
-00:01:58,873 --> 00:02:03,013
+00:01:58,857 --> 00:02:02,997
 faster and faster as we approach the interpolation threshold.
 
 31
-00:02:03,116 --> 00:02:05,904
+00:02:03,112 --> 00:02:05,901
 The best prediction is at four parameters, the
 
 32
-00:02:06,004 --> 00:02:09,044
+00:02:06,001 --> 00:02:09,041
 sweet spot, well short of using everything. That's
 
 33
-00:02:09,144 --> 00:02:12,184
+00:02:09,141 --> 00:02:12,180
 the U-shaped curve of the bias-variance trade-off.
 
 34
-00:02:12,283 --> 00:02:16,112
+00:02:12,279 --> 00:02:16,108
 Where does the climb come from? Each test-error dot is an
 
 35
-00:02:16,212 --> 00:02:20,524
+00:02:16,208 --> 00:02:20,520
 average over a thousand random samples of 10 training cars. Here
 
 36
-00:02:20,624 --> 00:02:24,040
+00:02:20,620 --> 00:02:24,036
 are forty of those samples at each size. With a few
 
 37
-00:02:24,140 --> 00:02:28,796
+00:02:24,136 --> 00:02:28,793
 parameters, it hardly matters which cars we drew. Near the threshold,
 
 38
-00:02:28,896 --> 00:02:33,277
+00:02:28,893 --> 00:02:33,274
 it matters enormously: the same model, fit to a different sample,
 
 39
-00:02:33,377 --> 00:02:38,655
+00:02:33,374 --> 00:02:38,651
 makes wildly different predictions. That spread has a name: sampling variance.
 
 40
-00:02:39,850 --> 00:02:44,609
+00:02:39,833 --> 00:02:44,592
 Why does that happen? The classic explanation splits a model's error into
 
 41
-00:02:44,709 --> 00:02:48,870
+00:02:44,692 --> 00:02:48,853
 two parts. Bias: how far even the best possible model, with this
 
 42
-00:02:48,970 --> 00:02:53,397
+00:02:48,953 --> 00:02:53,380
 many parameters, is from the truth. And sampling variance: how far a
 
 43
-00:02:53,497 --> 00:02:58,123
+00:02:53,480 --> 00:02:58,106
 model fit to one particular sample lands from that best model. Sampling
 
 44
-00:02:58,223 --> 00:03:02,118
+00:02:58,206 --> 00:03:02,101
 variance is the harder one to picture, so here's an analogy.
 
 45
-00:03:03,816 --> 00:03:07,616
+00:03:03,787 --> 00:03:07,586
 Suppose we're trying to locate a sphere floating in the air.
 
 46
-00:03:07,716 --> 00:03:11,645
+00:03:07,686 --> 00:03:11,616
 Its true location has three dimensions. But our model can only
 
 47
-00:03:11,745 --> 00:03:15,935
+00:03:11,716 --> 00:03:15,905
 describe positions on the floor, in two dimensions. So any model's
 
 48
-00:03:16,035 --> 00:03:18,404
+00:03:16,005 --> 00:03:18,375
 answer is just a shadow of the sphere.
 
 49
-00:03:18,500 --> 00:03:22,452
+00:03:18,470 --> 00:03:22,423
 The best model in this class is the shadow directly under the sphere,
 
 50
-00:03:22,552 --> 00:03:26,563
+00:03:22,523 --> 00:03:26,534
 where a light straight overhead would put it. Even this best shadow is
 
 51
-00:03:26,663 --> 00:03:30,088
+00:03:26,634 --> 00:03:30,058
 off by the sphere's height above the floor. That's the bias.
 
 52
-00:03:31,200 --> 00:03:35,720
+00:03:31,170 --> 00:03:35,690
 But we never get that perfect overhead light. Instead, every sample of data
 
 53
-00:03:35,820 --> 00:03:40,155
+00:03:35,790 --> 00:03:40,125
 is a spotlight mounted somewhere else on the ceiling, and each one casts
 
 54
-00:03:40,255 --> 00:03:44,097
+00:03:40,225 --> 00:03:44,068
 its own shadow: the model we'd fit to that sample. The spread of
 
 55
-00:03:44,197 --> 00:03:47,732
+00:03:44,168 --> 00:03:47,702
 those shadows around the best one is the sampling variance.
 
 56
-00:03:47,833 --> 00:03:51,891
+00:03:47,803 --> 00:03:51,862
 Take one fitted model. Its total error is the distance from its
 
 57
-00:03:51,991 --> 00:03:55,852
+00:03:51,962 --> 00:03:55,823
 shadow to the sphere: the long side of a right triangle. One
 
 58
-00:03:55,952 --> 00:03:59,945
+00:03:55,923 --> 00:03:59,915
 short side is the bias, straight up. The other is this model's
 
 59
-00:04:00,045 --> 00:04:05,291
+00:04:00,015 --> 00:04:05,262
 sampling error, along the floor. By Pythagoras, error squared equals bias squared
 
 60
-00:04:05,391 --> 00:04:10,374
+00:04:05,362 --> 00:04:10,345
 plus sampling error squared. Now average over all the spotlights. The typical
 
 61
-00:04:10,474 --> 00:04:14,929
+00:04:10,445 --> 00:04:14,899
 length of that orange line is its standard deviation, and variance is
 
 62
-00:04:15,029 --> 00:04:20,144
+00:04:14,999 --> 00:04:20,114
 just that standard deviation, squared. So on average, error squared equals bias
 
 63
-00:04:20,244 --> 00:04:24,632
+00:04:20,214 --> 00:04:24,603
 squared plus variance. That leaves out noise in the new data itself,
 
 64
-00:04:24,732 --> 00:04:27,669
+00:04:24,703 --> 00:04:27,639
 which adds one more term in the usual formula.
 
 65
-00:04:29,383 --> 00:04:33,402
+00:04:29,333 --> 00:04:33,352
 Now restrict the model even more: it can only say where along
 
 66
-00:04:33,502 --> 00:04:37,589
+00:04:33,452 --> 00:04:37,539
 one line the sphere is, east-west only. The best answer is now
 
 67
-00:04:37,689 --> 00:04:41,843
+00:04:37,639 --> 00:04:41,793
 the closest point on the line, farther from the sphere, so bias
 
 68
-00:04:41,943 --> 00:04:45,760
+00:04:41,893 --> 00:04:45,710
 goes up. But every shadow is forced onto the same line, so
 
 69
-00:04:45,860 --> 00:04:50,351
+00:04:45,810 --> 00:04:50,301
 they can't scatter as much, and sampling variance goes down. Is that
 
 70
-00:04:50,451 --> 00:04:53,931
+00:04:50,401 --> 00:04:53,881
 a better model? It depends on which effect is bigger.
 
 71
-00:04:55,633 --> 00:04:59,541
+00:04:55,583 --> 00:04:59,491
 Go the other way. Let the model estimate height as well. Now
 
 72
-00:04:59,641 --> 00:05:03,549
+00:04:59,591 --> 00:05:03,499
 the best model sits right on the sphere: zero bias. But with
 
 73
-00:05:03,649 --> 00:05:08,426
+00:05:03,599 --> 00:05:08,376
 three numbers to estimate from noisy data, the estimates scatter in every
 
 74
-00:05:08,526 --> 00:05:13,102
+00:05:08,476 --> 00:05:13,052
 direction, including up and down. More variance. Add a fourth or fifth
 
 75
-00:05:13,202 --> 00:05:17,511
+00:05:13,152 --> 00:05:17,461
 dimension, and bias stays at zero, but noisy data casts shadows in
 
 76
-00:05:17,611 --> 00:05:21,453
+00:05:17,561 --> 00:05:21,403
 those extra dimensions too, and the variance keeps growing.
 
 77
-00:05:24,167 --> 00:05:28,732
+00:05:24,117 --> 00:05:28,682
 So here's the trade-off. Samples of data are spotlights on reality,
 
 78
-00:05:28,832 --> 00:05:33,467
+00:05:28,782 --> 00:05:33,417
 and we interpret their shadows with our model's parameters. With too
 
 79
-00:05:33,567 --> 00:05:37,436
+00:05:33,517 --> 00:05:37,386
 few parameters, even the best model with the best data is
 
 80
-00:05:37,536 --> 00:05:42,031
+00:05:37,486 --> 00:05:41,981
 far from reality: bias. With too many, the many-sided shadows from
 
 81
-00:05:42,131 --> 00:05:47,323
+00:05:42,081 --> 00:05:47,273
 different spotlights just confuse us: sampling variance. The best model uses
 
 82
-00:05:47,423 --> 00:05:51,571
+00:05:47,373 --> 00:05:51,521
 exactly the parameters it needs. Strive for the happy middle.
 
 83
-00:05:52,767 --> 00:05:56,188
+00:05:52,717 --> 00:05:56,138
 But here's the puzzle. Deep learning models have millions
 
 84
-00:05:56,288 --> 00:05:59,710
+00:05:56,238 --> 00:05:59,660
 of parameters, far more than their training examples, and
 
 85
-00:05:59,810 --> 00:06:02,614
+00:05:59,760 --> 00:06:02,564
 yet they predict well. How is that possible? It
 
 86
-00:06:02,714 --> 00:06:06,383
+00:06:02,664 --> 00:06:06,333
 turns out the bias-variance trade-off is incomplete. It never
 
 87
-00:06:06,483 --> 00:06:10,091
+00:06:06,433 --> 00:06:10,041
 looked at what happens far past the interpolation threshold.
 
 88
-00:06:10,183 --> 00:06:11,955
+00:06:10,125 --> 00:06:11,897
 That's the next video.
 
 89
-00:06:13,050 --> 00:06:16,063
-The data experiments are on my GitHub. The ideas
+00:06:12,992 --> 00:06:15,879
+The data experiments are on the author's GitHub,
 
 90
-00:06:16,163 --> 00:06:20,473
-come from Hastie, Tibshirani, and Friedman's Elements of Statistical
+00:06:15,979 --> 00:06:18,742
+linked in the description. The ideas come from
 
 91
-00:06:20,573 --> 00:06:24,494
-Learning, and from Belkin and colleagues. Thanks for watching.
+00:06:18,842 --> 00:06:22,975
+Hastie, Tibshirani, and Friedman's Elements of Statistical Learning,
+
+92
+00:06:23,075 --> 00:06:26,212
+and from Belkin and colleagues. Thanks for watching.
 

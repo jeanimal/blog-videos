@@ -585,7 +585,7 @@ class Credits(BlogScene):
         ).arrange(DOWN, buff=0.35).shift(DOWN * 0.1)
         nxt = T(r"Next: \emph{why} the spike happens, and how to escape it", 36, HIGHLIGHT).to_edge(DOWN, buff=0.3)
         with self.voiceover(
-            "The code for these experiments is on my GitHub, and the ideas come from Dar, "
+            "The code for these experiments is on the author's GitHub, linked in the description. The ideas come from Dar, "
             "Muthukumar, and Baraniuk, from Belkin and colleagues, and from Hastie and colleagues. "
             "<bookmark mark='next'/>In the next video: why that spike at the threshold happens, and "
             "how to escape it. Thanks for watching."

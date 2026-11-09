@@ -57,13 +57,14 @@ linear regression, sampling variance, model complexity, double descent, mtcars, 
 ## Settings
 
 - **Thumbnail:** upload `thumbnail.jpg`.
-- **Playlist:** create one for the series, e.g. "Why big models don't overfit", and add this
-  video first.
+- **Playlist:** "Spotlight on Machine Learning" (matches the Medium publication and its logo).
+  Add this video first.
 - **Audience:** "No, it's not made for kids."
-- **Altered or synthetic content:** the visuals are animations and the narrator is a synthetic
-  voice, not an imitation of a real person. YouTube's disclosure question is aimed at realistic
-  content that could be mistaken for real people or events. The description says the voice is
-  synthetic; check the current wording of the question when you upload.
+- **Altered or synthetic content:** answer **No**. The visuals are animations, the narrator is a
+  generic synthetic voice (not a clone of anyone), and the narration never speaks as the author
+  ("the author's GitHub", not "my GitHub"), so it can't be mistaken for a real person speaking.
+  The description also says the voice is synthetic. Check the question's current wording when
+  you upload.
 - **Subtitles:** Subtitles → Add language → English → Upload file → "With timing" →
   `captions_en.srt`. This replaces the auto-captions that mishear "variance" as "variants".
 - **Chapters:** turn on automatic chapters, or just keep the timestamps in the description
