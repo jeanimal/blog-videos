@@ -12,6 +12,39 @@
   (mtcars plus 20 noise columns, columns sampled without replacement, MAE on held-out rows,
   1000 resamples per point). It also records the median size of the fitted weights.
 
+## Story structure (Minto pyramid)
+
+The governing thought comes first; each level below answers "why?" or "how do we know?" for the
+level above it. The `Roadmap` scene shows this pyramid, and it reappears with the current branch
+highlighted at the start of the "Why" and "Escape" sections.
+
+**Governing thought:** The test-error spike sits where parameters = training rows, because there
+the model has exactly one solution and must fit the noise.
+
+1. **Theory to test** (Dar, Muthukumar & Baraniuk 2021): test error depends on the
+   parameterization ratio p/N. Below 1 it follows the bias-variance U; at 1 it spikes; above 1 it
+   can descend a second time.
+2. **How we test it:** resample one small data set (mtcars) so that we control both numbers in
+   p/N.
+   - Sample **rows** to set N (train on N random cars, test on the rest).
+   - Sample **columns** to set p (one weight per column, plus the intercept). This is unusual:
+     most analyses use every column.
+   - Average over 1000 resamples, so the curves reflect p/N and not one lucky split.
+   - **Experiment 1:** mtcars only, 15 training rows, 1–10 columns. p/N stays below 1, so we can
+     only see the bias-variance U. That confirms the classic theory but can't reach the
+     threshold.
+   - **Experiment 2:** to get past p/N = 1 we need more columns than rows, so we add 20 random-noise
+     columns (30 in all) and train on 7 rows. The spike is at 6 columns (+ intercept = 7 = N),
+     followed by a second descent. Noise columns also match Dar et al.'s favorable condition (a
+     little signal hidden among many noisy features).
+   - **Experiment 3:** vary N from 3 to 7. The spike moves to N − 1 columns every time, so it's
+     the threshold that causes it, not anything about particular columns.
+3. **Why:** with exactly as many equations as unknowns there's one solution and no freedom.
+   Noise moves it wildly (ThreeCases, Shackled), and the weights blow up (Weights). With fewer or
+   more parameters, a rule (least squares, minimum norm) chooses a stable solution.
+4. **Escape:** regularization (ridge) gives freedom even at the threshold and removes the spike.
+   Double descent itself is the expensive route: lots of data and parameters.
+
 ## Scenes (draft 2, 2026-10-29)
 
 | # | Scene | Covers (blog section) | Visuals |
