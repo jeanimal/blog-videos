@@ -1,56 +1,60 @@
 1
-00:00:00,000 --> 00:00:03,412
-Are you an ML engineer who knows that error squared equals
+00:00:00,000 --> 00:00:04,272
+Spotlight on the bias-variance trade-off. This picture of spotlights
 
 2
-00:00:03,512 --> 00:00:07,045
-bias squared plus variance, but wants a better feel for why?
+00:00:04,372 --> 00:00:07,744
+and shadows will help us understand an equation that's
 
 3
-00:00:07,145 --> 00:00:10,436
-Here's a new way to picture the bias-variance trade-off.
+00:00:07,844 --> 00:00:10,702
+well known among ML engineers, but not so well
 
 4
-00:00:11,533 --> 00:00:15,370
-Picture the truth as a sphere floating in the air. Your model
+00:00:10,802 --> 00:00:15,332
+understood intuitively: error squared equals bias squared plus variance.
 
 5
-00:00:15,470 --> 00:00:18,921
-can only describe the floor, so its answer is a shadow.
+00:00:16,633 --> 00:00:20,470
+Picture the truth as a sphere floating in the air. Your model
 
 6
-00:00:19,016 --> 00:00:23,308
-The best shadow sits right underneath. The sphere's height above it
+00:00:20,570 --> 00:00:24,021
+can only describe the floor, so its answer is a shadow.
 
 7
-00:00:23,408 --> 00:00:26,716
-is the bias: error even the best model can't remove.
+00:00:24,116 --> 00:00:28,408
+The best shadow sits right underneath. The sphere's height above it
 
 8
-00:00:27,333 --> 00:00:30,461
-But you never get that perfect light. Each sample
+00:00:28,508 --> 00:00:31,816
+is the bias: error even the best model can't remove.
 
 9
-00:00:30,561 --> 00:00:33,755
-of data is a spotlight somewhere else, casting its
+00:00:32,433 --> 00:00:35,561
+But you never get that perfect light. Each sample
 
 10
-00:00:33,855 --> 00:00:37,049
-own shadow. Their spread is the sampling variance.
+00:00:35,661 --> 00:00:38,855
+of data is a spotlight somewhere else, casting its
 
 11
-00:00:37,650 --> 00:00:39,818
-Give the model fewer dimensions, and
+00:00:38,955 --> 00:00:42,149
+own shadow. Their spread is the sampling variance.
 
 12
-00:00:39,918 --> 00:00:42,086
-bias grows while the spread shrinks.
+00:00:42,750 --> 00:00:44,918
+Give the model fewer dimensions, and
 
 13
-00:00:42,200 --> 00:00:47,068
-Give it more, and bias vanishes, but the estimates scatter everywhere.
+00:00:45,018 --> 00:00:47,186
+bias grows while the spread shrinks.
 
 14
-00:00:47,183 --> 00:00:51,643
+00:00:47,300 --> 00:00:52,168
+Give it more, and bias vanishes, but the estimates scatter everywhere.
+
+15
+00:00:52,283 --> 00:00:56,743
 That's the bias-variance trade-off. The full video is on the channel.
 
