@@ -5,4 +5,4 @@ __pycache__/
 .DS_Store
 
 # Videos cut for social media are attached to GitHub releases, not committed.
-social/*.mp4
+**/social/*.mp4
