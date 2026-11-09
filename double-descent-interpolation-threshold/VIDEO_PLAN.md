@@ -43,28 +43,34 @@ the model has exactly one solution and must fit the noise.
    - **Experiment 3:** vary N from 3 to 7. The spike moves to N − 1 columns every time, so it's
      the threshold that causes it, not anything about particular columns.
 3. **Why:** with exactly as many equations as unknowns there's one solution and no freedom.
-   Noise moves it wildly (ThreeCases, Shackled), and the weights blow up (Weights). With fewer or
+   Noise moves it wildly (ThreeCases), and the weights blow up (Weights). With fewer or
    more parameters, a rule (least squares, minimum norm) chooses a stable solution.
 4. **Escape:** regularization (ridge) gives freedom even at the threshold and removes the spike.
    Double descent itself is the expensive route: lots of data and parameters.
 
-## Scenes (draft 2, 2026-10-29)
+## Scenes (draft 3, 2026-11-09)
+
+Every scene has a slide title at the top.
 
 | # | Scene | Covers (blog section) | Visuals |
 |---|---|---|---|
-| 1 | `ColdOpen` | Opening | The real 7-row double-descent plot appears; the spike flashes red on "explodes"; then the title card |
-| 2 | `UCurve` | Figures 1, 1b | mtcars table (mpg boxed as the target, Mazda RX4 highlighted, 10 feature columns); then the U-shaped test curve and falling train curve |
-| 3 | `DoubleDescent` | Figure 2, munging, parameterization ratio | Data matrix: 10 blue columns + 20 grey noise columns, 7 training rows highlighted. Spike at 6; train error hits 0; "6 columns + 1 intercept = 7 parameters = 7 rows"; threshold and regions labeled on the plot; p/N card |
-| 4 | `MovingSpike` | Figure 4 | Big yellow row count and a growing stack of training rows on the left; the spike and its dashed line move right, timed to the narration ("Four rows…") |
-| 5 | `ThreeCases` | "Why? The shackles!" | Three panels of lines in the plane: 3 equations (least squares), 2 equations (one crossing), 1 equation (closest to origin). Then noise wobbles the lines and each chosen point leaves a trail. The exact crossing streaks across the panel; the others barely move |
-| 6 | `Shackled` | Interpolation | **New noise framing:** true effect x = 4, measurement 10 = 8 signal + 2 noise, so 10 = 2x forces x = 5 and "fitted noise" is braced |
-| 7 | `Underparameterized` | Underparameterization, figure 5 | 10 = 2x vs 10 = 5x on a number line; RSS parabola with a sliding dot to 140/58 ≈ 2.41 |
-| 8 | `Overparameterized` | Overparameterization, figures 6–7 | Line of solutions; circle grows from the origin to touch at (1, 2) |
-| 9 | `Weights` | **New** (also replaces Reflection) | Test error and the size of the weights side by side; same shape, peak at 6. Closing line: "Algebra's best case… is the worst case for noisy data" |
-| 10 | `Ridge1D` | Postlude, figure 9 | RSS, penalty and ridge curves; minimum moves from x = 5 to x = 4, and a dashed "true effect" line at 4 pays off the noise framing |
-| 11 | `Ridge2D` | Overparameterized ridge, figure 8 | α slider pulls the solution from (1, 2) toward the origin, then a zoom-in at α = 1 shows the small miss (9.52) and the smaller weights |
-| 12 | `RidgeData` | Figures 10–11 | OLS vs ridge, then zoom to 0–12 with the spike marked off-chart |
-| 13 | `Conclusion` | Conclusions | 2×2 grid of mini-visuals from earlier scenes, one per lesson; then the repo and paper card |
+| 1 | `Title` | Title | Title card and byline, read aloud |
+| 2 | `ColdOpen` | Opening | "A puzzle": the real 7-row double-descent plot; the spike flashes red on "explodes" |
+| 3 | `Roadmap` | Intro | The Minto pyramid above, built branch by branch |
+| 4 | `UCurve` | Figures 1, 1b | "The mtcars classic data set" table; then the data as a 32 × 10 grid, with 15 training rows and a random subset of columns lit, resampled while a counter runs to 1000; the U curve builds beside the grid; title changes to "The bias-variance trade-off" |
+| 5 | `DoubleDescent` | Figure 2, munging, p/N | Why we need more columns (p/N < 1 with 10 columns and 15 rows), then 20 noise columns and 7 training rows; spike at 6; "6 columns + 1 intercept = 7 parameters = 7 rows"; threshold and regions; p/N card |
+| 6 | `MovingSpike` | Figure 4 | Big row count and growing row stack; the spike moves right, timed to the narration |
+| 7 | `ThreeCases` | "Why? The shackles!" | Pyramid reprise ("Why"). Three panels: least squares, one exact crossing, and a circle growing from the origin to the closest point; then noise wobbles the lines and the points leave trails |
+| 8 | `Underparameterized` | Figure 5 | 10 = 2x vs 10 = 5x on a number line; RSS parabola, minimum at 140/58 ≈ 2.41 |
+| 9 | `Overparameterized` | Figures 6–7 | Line of solutions; circle grows from the origin to touch at (1, 2) |
+| 10 | `Weights` | New | Test error and size of weights side by side, both peak at 6; "Algebra's best case… worst case for noisy data" |
+| 11 | `Ridge1D` | Postlude, figure 9 | Pyramid reprise ("Escape"). RSS, penalty and ridge curves for 10 = 2x; the minimum moves from x = 5 to x = 4, with an arrow showing the pull toward zero |
+| 12 | `Ridge2D` | Figure 8 | α slider pulls the solution from (1, 2) toward the origin; zoom-in at α = 1 |
+| 13 | `RidgeData` | Figures 10–11 | OLS vs ridge, then zoom to 0–12 |
+| 14 | `Conclusion` | Conclusions | 2×2 grid of mini-visuals; then the code and Dar et al. credit card |
+
+**Cut in draft 3:** `Shackled` (the true-x = 4 noise framing for 10 = 2x). ThreeCases already shows
+fitting the noise, more vividly. Ridge1D's "true effect" callback went with it.
 
 ## Changes from draft 1 (your review)
 
@@ -91,8 +97,6 @@ the model has exactly one solution and must fit the noise.
 
 ## Open questions for you
 
-- Do you like the noise framing (scenes 6 and 10), or should the toy examples stay as in the post?
-- Voice: Ava, or one of the other samples?
 - ThreeCases says the lines "tend to be nearly parallel right at the threshold". That's the
   standard ill-conditioning story (a random square matrix tends to be badly conditioned) and
   matches the weight-norm data, but it's a claim the blog doesn't make. Keep it?
@@ -102,11 +106,10 @@ the model has exactly one solution and must fit the noise.
 - **Font too thin** to read comfortably. Make a comparison frame (CM Bright, Fira Sans + Fira Math, stroke-thickened CM, with bigger minimum sizes) and let the user pick.
 - **Shackles aren't visible.** Proposal discussed: springs (least squares) / shackles (exact solution) / bead on a wire (min norm) in the ThreeCases panels, with ridge as an extra spring to the origin that turns the shackles into springs.
 - **The ridge section is confusing and unmotivated.** It should start from the problem shown in `Weights` (huge weights at the threshold), so "charge for big weights" is the obvious next idea. Then show ridge in the shackled panel, then on the data. Consider cutting or shrinking `Ridge2D`.
-- **Unclear what the ridge plots show** (x, y, or weights?). Root cause: the toy equations call the unknowns x and y, but in regression x is the data and y the target, and here the unknowns are the *weights*. Rename the unknowns w₁, w₂ throughout (ThreeCases, Shackled, Underparameterized, Overparameterized, Ridge1D, Ridge2D), label the axes "weight 1" and "weight 2", and title each plot "weight space" vs. "error vs. columns".
+- **Unclear what the ridge plots show** (x, y, or weights?). Root cause: the toy equations call the unknowns x and y, but in regression x is the data and y the target, and here the unknowns are the *weights*. Rename the unknowns w₁, w₂ throughout (ThreeCases, Underparameterized, Overparameterized, Ridge1D, Ridge2D), label the axes "weight 1" and "weight 2", and title each plot "weight space" vs. "error vs. columns".
 - Fixed: audio dropouts. The scenes were stream-copied together, which misaligned the narration; `join.py` now pads each scene's audio and re-encodes one continuous track.
 
 ## Ideas for later
 
-- Literal shackles (an SVG) snapping shut on x = 5 in `Shackled` and breaking open in `Ridge1D`.
 - A "pause and predict" beat before `MovingSpike`: "Where will the spike be with 4 rows?"
 - Thumbnail and YouTube title card.

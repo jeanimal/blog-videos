@@ -24,7 +24,6 @@ TRAIN_COLOR = ORANGE
 OLS_COLOR = ORANGE
 RIDGE_COLOR = BLUE
 HIGHLIGHT = YELLOW
-TRUTH_COLOR = GREEN
 FORCED_COLOR = RED
 PENALTY_COLOR = PURPLE_B
 
@@ -691,49 +690,6 @@ class ThreeCases(DDScene):
         self.wait(0.5)
 
 
-class Shackled(DDScene):
-    def build(self):
-        line = NumberLine(x_range=[0, 8, 1], length=11, include_numbers=True, font_size=30).shift(DOWN * 1.2)
-        truth = Dot(line.n2p(4), color=TRUTH_COLOR, radius=0.12)
-        truth_lab = T("true effect", 30, TRUTH_COLOR).next_to(truth, DOWN, buff=0.6)
-        self.slide_title("One equation, one unknown: fitting the noise")
-        eq_true = MathTex(r"2 \times 4 = 8", font_size=50).to_edge(UP, buff=1.4)
-        eq_meas = MathTex(r"10", r"=", r"\underbrace{8}_{\text{signal}}", r"+",
-                          r"\underbrace{2}_{\text{noise}}", font_size=50).to_edge(UP, buff=1.4)
-        eq_meas[2].set_color(TRUTH_COLOR)
-        eq_meas[4].set_color(FORCED_COLOR)
-        eq = MathTex(r"10 = 2x", font_size=60).next_to(eq_meas, DOWN, buff=0.4)
-        with self.voiceover(
-            "Here are the shackles up close, with one equation and one unknown. Suppose the "
-            "<bookmark mark='truth'/>true effect is x equals 4, so a perfect measurement would read "
-            "two times four, which is <bookmark mark='eight'/>eight. But measurements are noisy. "
-            "Ours reads <bookmark mark='ten'/>ten: eight of signal, plus two of noise."
-        ):
-            self.play(Create(line))
-            self.wait_until_bookmark("truth")
-            self.play(GrowFromCenter(truth), FadeIn(truth_lab))
-            self.wait_until_bookmark("eight")
-            self.play(Write(eq_true))
-            self.wait_until_bookmark("ten")
-            self.play(TransformMatchingTex(eq_true, eq_meas))
-
-        forced = Dot(line.n2p(5), color=FORCED_COLOR, radius=0.12)
-        forced_lab = T("the one solution", 30, FORCED_COLOR).next_to(forced, UP, buff=0.4)
-        gap = BraceBetweenPoints(line.n2p(4), line.n2p(5), direction=DOWN, color=FORCED_COLOR)
-        gap_lab = T("fitted noise", 28, FORCED_COLOR).next_to(gap, DOWN, buff=0.1)
-        with self.voiceover(
-            "Ten equals two x has exactly one solution: <bookmark mark='five'/>x equals 5. The "
-            "model has no choice but to <bookmark mark='gap'/>absorb all of the noise into its weight. "
-            "Keep this example in mind. We'll come back to it."
-        ):
-            self.play(Write(eq))
-            self.wait_until_bookmark("five")
-            self.play(GrowFromCenter(forced), FadeIn(forced_lab))
-            self.wait_until_bookmark("gap")
-            self.play(truth_lab.animate.next_to(truth, DOWN, buff=1.0), GrowFromCenter(gap), FadeIn(gap_lab))
-        self.wait(0.5)
-
-
 class Underparameterized(DDScene):
     def build(self):
         self.slide_title("Underparameterized: least squares chooses")
@@ -745,8 +701,8 @@ class Underparameterized(DDScene):
         b_lab = MathTex(r"10 = 5x \Rightarrow x = 2", color=TEAL, font_size=32).next_to(b, UP)
         q = T("?", 60, HIGHLIGHT).next_to(nl.n2p(3.5), UP, buff=0.4)
         with self.voiceover(
-            "Now the underparameterized case: add a second equation. Ten equals two x, and "
-            "ten equals five x. The <bookmark mark='a'/>first says x is 5, the "
+            "Let's look at each case up close, with just one unknown, x. First, the "
+            "underparameterized case: two equations, ten equals two x, and ten equals five x. The <bookmark mark='a'/>first says x is 5, the "
             "<bookmark mark='b'/>second says x is 2. No x satisfies both. So which x best captures "
             "the signal?"
         ):
@@ -938,8 +894,9 @@ class Ridge1D(DDScene):
             MathTex(r"\text{ridge} = \text{RSS} + x^2", color=HIGHLIGHT, font_size=32),
         ).arrange(DOWN, aligned_edge=LEFT).next_to(ax, RIGHT, buff=0.3).shift(UP * 0.8)
         with self.voiceover(
-            "Back to our shackled example, ten equals two x. The <bookmark mark='rss'/>RSS, in "
-            "orange, is zero only at x equals 5. The <bookmark mark='pen'/>penalty, x squared, "
+            "Take the simplest shackled case: one equation, one unknown, ten equals two x. "
+            "Its one exact solution is x equals 5, and the <bookmark mark='rss'/>RSS, in "
+            "orange, is zero only there. The <bookmark mark='pen'/>penalty, x squared, "
             "pulls toward zero. Their <bookmark mark='sum'/>sum, in yellow, has its minimum "
             "somewhere else."
         ):
@@ -954,20 +911,19 @@ class Ridge1D(DDScene):
         old_lab = MathTex(r"x = 5", color=FORCED_COLOR, font_size=32).next_to(old, UR, buff=0.1)
         new = Dot(ax.c2p(4, 20), color=HIGHLIGHT, radius=0.1)
         new_lab = MathTex(r"x = 4", color=HIGHLIGHT).next_to(new, UP)
-        truth = DashedLine(ax.c2p(4, 0), ax.c2p(4, 60), color=TRUTH_COLOR)
-        truth_lab = T("true effect", 28, TRUTH_COLOR).next_to(truth, UP, buff=0.1)
+        shrink = Arrow(ax.c2p(4.95, 9), ax.c2p(4.1, 9), buff=0, color=HIGHLIGHT, stroke_width=4,
+                       max_tip_length_to_length_ratio=0.3)
         with self.voiceover(
-            "The ridge minimum is at <bookmark mark='four'/>x equals 4. And remember, the "
-            "<bookmark mark='truth'/>true effect in our story was 4. Ridge has thrown out the "
-            "noise. In this example the shrinkage lands exactly on the truth, which is partly luck. "
-            "In general, ridge just pulls the weights toward zero, which helps whenever noise "
-            "has pushed them outward."
+            "The ridge minimum is at <bookmark mark='four'/>x equals 4. Ridge has "
+            "<bookmark mark='pull'/>pulled the weight from 5 toward zero. It no longer fits the "
+            "equation exactly, and that's the point: if the 10 was a noisy measurement, the model "
+            "no longer has to absorb all of that noise into its weight."
         ):
             self.play(FadeIn(old), Write(old_lab))
             self.wait_until_bookmark("four")
             self.play(TransformFromCopy(old, new), Write(new_lab))
-            self.wait_until_bookmark("truth")
-            self.play(Create(truth), FadeIn(truth_lab))
+            self.wait_until_bookmark("pull")
+            self.play(GrowArrow(shrink))
         self.wait(0.5)
 
 
@@ -1172,6 +1128,6 @@ class Conclusion(DDScene):
 
 
 SCENE_ORDER = [
-    Title, ColdOpen, Roadmap, UCurve, DoubleDescent, MovingSpike, ThreeCases, Shackled, Underparameterized,
+    Title, ColdOpen, Roadmap, UCurve, DoubleDescent, MovingSpike, ThreeCases, Underparameterized,
     Overparameterized, Weights, Ridge1D, Ridge2D, RidgeData, Conclusion,
 ]
