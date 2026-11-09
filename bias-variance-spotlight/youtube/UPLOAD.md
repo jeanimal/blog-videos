@@ -1,0 +1,74 @@
+# YouTube upload kit: Spotlight on the bias-variance trade-off
+
+Everything to paste into YouTube Studio (studio.youtube.com → Create → Upload videos).
+
+## Files
+
+| What | File |
+|---|---|
+| Video | `../media/bias_variance_draft_1080p60.mp4` (6:26, 1080p60) |
+| Captions (exact narration text) | `captions_en.srt` |
+| Thumbnail (1280×720) | `thumbnail.jpg` |
+
+## Title
+
+Spotlight on the bias-variance trade-off (Part 1: why big models shouldn't work)
+
+(Shorter alternative: "Bias vs. variance: a spotlight analogy")
+
+## Description
+
+```
+Why isn't more data always better? A short, visual explanation of the bias-variance trade-off, using real data (the classic mtcars data set) and a 3D spotlight analogy: the truth is a sphere floating in the air, your model can only report a shadow on the floor, and every sample of data is a spotlight casting its own shadow.
+
+Part 1 of a series on why huge models (like deep neural nets) can avoid overfitting.
+Next: How millions of parameters can avoid overfitting (double descent).
+
+Chapters
+0:00 Is more data always better?
+0:35 The plan
+1:01 Fitting: more parameters always help
+1:45 Predicting: the U-shaped curve
+2:39 Two kinds of error: bias and variance
+3:03 The spotlight analogy
+3:47 Error² = bias² + variance
+4:28 Too few dimensions
+4:55 Too many dimensions
+5:22 The bias-variance trade-off
+5:52 Beyond bias-variance
+
+Blog post: https://medium.com/spotlight-on-machine-learning/the-bias-variance-trade-off-6e23ba19c92c
+Data experiments (R): https://github.com/jeanimal/farewell_bias_variance
+
+References
+- T. Hastie, R. Tibshirani & J. Friedman, The Elements of Statistical Learning (Springer).
+- M. Belkin, D. Hsu, S. Ma & S. Mandal (2019), Reconciling modern machine learning practice and the bias-variance trade-off. https://arxiv.org/abs/1812.11118
+
+Animations made with Manim (manim.community). Narration uses a synthetic voice (Microsoft neural text-to-speech).
+
+#machinelearning #statistics #biasvariance
+```
+
+## Tags
+
+bias variance tradeoff, bias-variance, overfitting, underfitting, machine learning, statistics,
+linear regression, sampling variance, model complexity, double descent, mtcars, manim
+
+## Settings
+
+- **Thumbnail:** upload `thumbnail.jpg`.
+- **Playlist:** create one for the series, e.g. "Why big models don't overfit", and add this
+  video first.
+- **Audience:** "No, it's not made for kids."
+- **Altered or synthetic content:** the visuals are animations and the narrator is a synthetic
+  voice, not an imitation of a real person. YouTube's disclosure question is aimed at realistic
+  content that could be mistaken for real people or events. The description says the voice is
+  synthetic; check the current wording of the question when you upload.
+- **Subtitles:** Subtitles → Add language → English → Upload file → "With timing" →
+  `captions_en.srt`. This replaces the auto-captions that mishear "variance" as "variants".
+- **Chapters:** turn on automatic chapters, or just keep the timestamps in the description
+  (YouTube builds chapters from them).
+- **Visibility:** consider Unlisted first to check it plays correctly with captions, then Public.
+  You may also want to wait to make it public until Part 2 is ready, so the "Next" line works.
+- **End screen:** once Part 2 is up, add an end screen element linking to it (the last ~20
+  seconds of this video are the credits, which leaves room).

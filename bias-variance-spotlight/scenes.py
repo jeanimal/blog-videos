@@ -571,4 +571,26 @@ class Beyond(BlogScene):
         self.wait(1)
 
 
+class Thumbnail(SpotlightBase):
+    """YouTube thumbnail (not part of the video): render with -s -qh."""
+
+    def build(self):
+        floor, sphere = self.setup_world()
+        self.set_camera_orientation(phi=62 * DEGREES, theta=-55 * DEGREES, zoom=1.05, frame_center=[-2.0, 0.4, 1.2])
+        spots = lights(12, seed=3)
+        best = np.array([SPHERE_CENTER[0], SPHERE_CENTER[1], 0])
+        radius = np.sqrt(np.mean([np.sum((shadow_of(L)[:2] - best[:2]) ** 2) for L in spots]))
+        self.add(floor, sphere,
+                 *[Dot3D(L, radius=0.09, color=YELLOW) for L in spots],
+                 *[DashedLine(L, shadow_of(L), color=YELLOW, stroke_opacity=0.35, stroke_width=2) for L in spots],
+                 *[floor_dot(shadow_of(L), SHADOW_COLOR, 0.12) for L in spots],
+                 Circle(radius=radius, color=SHADOW_COLOR, stroke_width=5).move_to(best),
+                 floor_dot(best, WHITE, 0.16), Line(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=9))
+        title = VGroup(T(r"\textbf{Bias}", 110, BIAS_COLOR), T(r"vs.", 70, GREY_A),
+                       T(r"\textbf{Variance}", 110, SHADOW_COLOR)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        title.to_corner(UL, buff=0.6)
+        sub = T(r"a spotlight analogy", 54, WHITE).next_to(title, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.add_fixed_in_frame_mobjects(title, sub)
+
+
 SCENE_ORDER = [Title, MoreData, Roadmap, Fitting, Predicting, Spotlight, Dimensions, Summary, Beyond]
