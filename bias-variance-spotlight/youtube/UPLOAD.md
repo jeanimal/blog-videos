@@ -46,6 +46,8 @@ References
 
 Animations made with Manim (manim.community). Narration uses a synthetic voice (Microsoft neural text-to-speech).
 
+Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
+
 #machinelearning #statistics #biasvariance
 ```
 

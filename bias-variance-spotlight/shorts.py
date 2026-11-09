@@ -1,0 +1,125 @@
+"""YouTube Short (vertical, under 60 s): the spotlight analogy on its own.
+
+Render:  PYTHONPATH=.. ../.venv/bin/manim --config_file shorts.cfg -qh shorts.py SpotlightShort
+The config file makes the frame 9:16 (8 units wide, 14.2 tall), so layouts here use that frame.
+Shorts draws its buttons along the right edge and its title/captions across the bottom, so text
+stays left of x = 2.6 and above y = -4.5.
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import numpy as np
+from manim import *
+
+from common.style import HIGHLIGHT, T
+from scenes import (BIAS_COLOR, CEILING, SHADOW_COLOR, SPHERE_CENTER, TRUTH_COLOR, SpotlightBase,
+                    floor_dot, lights, shadow_of)
+
+
+class SpotlightShort(SpotlightBase):
+    def heading(self, text, color=WHITE, size=64):
+        new = T(text, size, color).move_to(UP * 5.6)
+        self.fix_in_frame(new)
+        old = getattr(self, "_heading", None)
+        if old is None:
+            self.play(FadeIn(new, shift=DOWN * 0.2), run_time=0.5)
+        else:
+            self.play(FadeOut(old), FadeIn(new), run_time=0.5)
+        self._heading = new
+
+    def build(self):
+        floor, sphere = self.setup_world()
+        self.set_camera_orientation(phi=64 * DEGREES, theta=-55 * DEGREES, zoom=1.3, frame_center=[0.3, 0.3, 1.7])
+        self.heading(r"Why isn't more data\\always better?")
+        truth_tag = self.tag("the truth", SPHERE_CENTER + np.array([1.2, 0, 0.3]), TRUTH_COLOR, 44)
+        floor_tag = self.tag(r"the model's world:\\the floor", np.array([0.6, -2.2, 0]), GREY_A, 40)
+        with self.voiceover(
+            "Why isn't more data always better? Picture the truth as a <bookmark mark='s'/>sphere "
+            "floating in the air. Your model can only describe <bookmark mark='f'/>the floor, "
+            "so its answer is a shadow."
+        ):
+            self.wait_until_bookmark("s")
+            self.play(FadeIn(sphere), FadeIn(truth_tag))
+            self.wait_until_bookmark("f")
+            self.play(Create(floor), FadeIn(floor_tag))
+        self.begin_ambient_camera_rotation(rate=0.04)
+
+        overhead = np.array([SPHERE_CENTER[0], SPHERE_CENTER[1], CEILING])
+        best = shadow_of(overhead)
+        lamp = Dot3D(overhead, radius=0.12, color=YELLOW)
+        beam = DashedLine(overhead, best, color=YELLOW, stroke_opacity=0.7)
+        best_dot = floor_dot(best, WHITE, 0.17)
+        bias_line = Line(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=9)
+        bias_tag = self.tag("bias", (best + SPHERE_CENTER) / 2 + np.array([0.5, 0.5, 0.4]), BIAS_COLOR, 48)
+        with self.voiceover(
+            "The best shadow sits <bookmark mark='u'/>right underneath. The sphere's "
+            "<bookmark mark='h'/>height above it is the bias: error even the best model can't remove."
+        ):
+            self.wait_until_bookmark("u")
+            self.heading(r"\textbf{Bias}", BIAS_COLOR, 80)
+            self.play(FadeOut(floor_tag), FadeIn(lamp), Create(beam), FadeIn(best_dot))
+            self.wait_until_bookmark("h")
+            self.play(Create(bias_line), FadeIn(bias_tag))
+        self.play(FadeOut(beam, truth_tag), lamp.animate.set_opacity(0.3), run_time=0.5)
+
+        spots = lights(12, seed=3)
+        lamps = VGroup(*[Dot3D(L, radius=0.08, color=YELLOW) for L in spots])
+        beams = VGroup(*[DashedLine(L, shadow_of(L), color=YELLOW, stroke_opacity=0.35, stroke_width=2) for L in spots])
+        shadows = VGroup(*[floor_dot(shadow_of(L), SHADOW_COLOR, 0.12) for L in spots])
+        radius = np.sqrt(np.mean([np.sum((shadow_of(L)[:2] - best[:2]) ** 2) for L in spots]))
+        spread = Circle(radius=radius, color=SHADOW_COLOR, stroke_width=4).move_to(best)
+        # Label a lamp toward the left: the narrow frame clips labels on the right.
+        k = int(np.argmin([L[0] - L[1] for L in spots]))
+        lamp_tag = self.tag(r"one data\\sample", spots[k] + np.array([0.3, 0, 0.6]), YELLOW, 40)
+        with self.voiceover(
+            "But you never get that perfect light. <bookmark mark='l'/>Each sample of data is a "
+            "spotlight somewhere else, casting its own shadow. <bookmark mark='v'/>Their spread "
+            "is the sampling variance."
+        ):
+            self.wait_until_bookmark("l")
+            self.play(LaggedStart(*[AnimationGroup(FadeIn(l), Create(b), FadeIn(s))
+                                    for l, b, s in zip(lamps, beams, shadows)], lag_ratio=0.2),
+                      FadeIn(lamp_tag), run_time=2.5)
+            self.wait_until_bookmark("v")
+            self.heading(r"\textbf{Variance}", SHADOW_COLOR, 80)
+            self.play(FadeOut(lamp_tag), Create(spread))
+        self.play(FadeOut(lamps, beams, lamp), run_time=0.5)
+
+        line_y = -1.0
+        rail = Line([-4, line_y, 0], [4, line_y, 0], color=GREEN, stroke_width=7)
+        best1 = np.array([SPHERE_CENTER[0], line_y, 0])
+        on_line = VGroup(*[floor_dot([shadow_of(L)[0], line_y, 0], SHADOW_COLOR, 0.12) for L in spots])
+        with self.voiceover(
+            "Give the model <bookmark mark='few'/>fewer dimensions, and bias grows while the "
+            "spread shrinks."
+        ):
+            self.wait_until_bookmark("few")
+            self.heading(r"Too few dimensions:\\more bias, less spread", GREEN, 56)
+            self.play(Create(rail), FadeOut(spread))
+            self.play(Transform(best_dot, floor_dot(best1, WHITE, 0.17)),
+                      Transform(bias_line, Line(best1, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=9)),
+                      bias_tag.animate.move_to((best1 + SPHERE_CENTER) / 2 + np.array([0.6, 0.4, 0.4])),
+                      Transform(shadows, on_line), run_time=1.5)
+
+        rng = np.random.default_rng(7)
+        cloud = VGroup(*[Dot3D(SPHERE_CENTER + rng.normal(0, 0.75, 3), radius=0.08, color=SHADOW_COLOR)
+                         for _ in range(24)])
+        with self.voiceover(
+            "Give it <bookmark mark='more'/>more, and bias vanishes, but the estimates scatter "
+            "everywhere."
+        ):
+            self.wait_until_bookmark("more")
+            self.heading(r"Too many dimensions:\\no bias, more spread", SHADOW_COLOR, 56)
+            self.play(FadeOut(rail, shadows, bias_line, bias_tag, best_dot))
+            self.play(LaggedStart(*[FadeIn(c, scale=0.5) for c in cloud], lag_ratio=0.06), run_time=1.5)
+
+        end = VGroup(T(r"\textbf{The bias-variance}", 64), T(r"\textbf{trade-off}", 64),
+                     T(r"Full video on the channel", 44, HIGHLIGHT)).arrange(DOWN, buff=0.25).move_to(DOWN * 3.2)
+        end.add_to_back(BackgroundRectangle(end, fill_opacity=0.85, buff=0.3))
+        self.fix_in_frame(end)
+        with self.voiceover("That's the bias-variance trade-off. The full video is on the channel."):
+            self.play(FadeOut(self._heading), FadeIn(end))
+        self.wait(0.8)
+        self.stop_ambient_camera_rotation()

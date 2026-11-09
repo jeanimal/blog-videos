@@ -11,6 +11,8 @@ Replace `[VIDEO]` with the YouTube link and `[POST]` with the Medium link
 | `landscape_1200x675.jpg` | X, Bluesky, Threads, Mastodon (16:9) |
 | `clip_spotlight.mp4` | 44-second clip of the spotlight analogy, for posting as native video (not in git: download it from the GitHub release, or re-cut it; see below) |
 | `clip_spotlight.srt` | Captions for the clip (LinkedIn and Facebook let you upload them) |
+| `short_spotlight_vertical.mp4` | 44-second vertical (1080×1920) YouTube Short, also fine for Instagram Reels and TikTok (not in git: on the GitHub release; source is `../shorts.py`) |
+| `short_spotlight_vertical.srt` | Captions for the Short |
 | `../youtube/thumbnail.jpg` | The YouTube thumbnail, if you prefer it |
 
 **Alt text** (paste into each platform's image description field):
@@ -68,6 +70,29 @@ clip with captions, and put the YouTube link in the post text or the first comme
 > Why isn't more data always better? A short animated explainer of the bias-variance trade-off:
 > the truth is a floating sphere, models are its shadows, and every data sample is a spotlight. 🔦
 > [VIDEO]
+
+## YouTube Short
+
+Upload `short_spotlight_vertical.mp4` from the YouTube app or Studio; anything vertical and under
+3 minutes becomes a Short automatically. Add the captions file under Subtitles, and in the Short's
+settings, link the full video as the "related video" so viewers can tap through to it.
+
+- **Title:** Why isn't more data always better? #shorts
+- **Description:** The bias-variance trade-off in 45 seconds, with spotlights and a floating
+  sphere. Full video: [VIDEO]
+
+Re-render: `PYTHONPATH=.. ../.venv/bin/manim --config_file shorts.cfg shorts.py SpotlightShort`
+(from `bias-variance-spotlight/`; `shorts.cfg` sets the 9:16 frame).
+
+## Your accounts
+
+- Bluesky: **@jeanimal.bsky.social**
+- X: **@TheJeanimal** (https://x.com/TheJeanimal)
+
+Both have been quiet a while, which is fine: a new series is a natural restart. Before the first
+post, refresh the profile picture (your logo works well) and the bio, e.g. "Visual explainers of
+machine learning and statistics. Videos: youtube.com/@jeanimality · Blog: Spotlight on Machine
+Learning (Medium)". Pin the first series post on each account.
 
 ## Timing
 
