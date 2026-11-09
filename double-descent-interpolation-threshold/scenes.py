@@ -630,20 +630,47 @@ class ThreeCases(DDScene):
         lines = [always_redraw(lambda i=i: lines_for(i)) for i in range(3)]
         points = [always_redraw(lambda i=i: Dot(planes[i].c2p(*chosen_point(i)), color=point_colors[i],
                                                 radius=0.09)) for i in range(3)]
+        # Third panel: a circle grows from the origin until it touches the line; the touching
+        # point is the minimum-norm solution. Later the circle follows the wobbling line.
+        circle_r = ValueTracker(0.01)
+        follow_noise = [False]
+        a_norm = np.hypot(self.A[0], self.A[1])
+
+        def min_norm_circle():
+            r = abs(noisy(self.A, 0)[2]) / a_norm if follow_noise[0] else circle_r.get_value()
+            center = planes[2].c2p(0, 0)
+            if r < 0.5:
+                return Circle(radius=r * self.UNIT, color=HIGHLIGHT, stroke_width=2.5).move_to(center)
+            # Clip to the panel: the box edges x = -0.5 and y = -0.5 cut the circle.
+            a0, a1 = -np.arcsin(0.5 / r), np.arccos(-0.5 / r)
+            return Arc(radius=r * self.UNIT, start_angle=a0, angle=a1 - a0, arc_center=center,
+                       color=HIGHLIGHT, stroke_width=2.5)
+
+        circle = always_redraw(min_norm_circle)
         with self.voiceover(
             "With <bookmark mark='p2'/>more equations than unknowns, the lines don't all meet, so "
             "there's no exact solution, and least squares picks the point that comes closest. "
             "With <bookmark mark='p1'/>exactly as many equations as unknowns, two lines cross at "
             "exactly one point. No choice. "
             "And with <bookmark mark='p0'/>fewer equations than unknowns, every point on the line "
-            "is a solution, so we're free to pick one, say, the closest to the origin."
+            "is a solution, so we're free to pick one. A natural choice is the one "
+            "<bookmark mark='grow'/>closest to the origin: grow a circle from the origin until it "
+            "just touches the line."
         ):
             self.play(FadeOut(intro))
             for i, mark in ((0, "p2"), (1, "p1"), (2, "p0")):
                 self.wait_until_bookmark(mark)
                 self.play(Create(planes[i]), FadeIn(lines[i]), run_time=1)
-                self.play(FadeIn(points[i], scale=2), FadeIn(captions[i][0]), FadeIn(captions[i][1]),
-                          FadeIn(captions[i][2]), run_time=0.8)
+                if i == 2:
+                    self.play(FadeIn(captions[i][0]), FadeIn(captions[i][1]), run_time=0.8)
+                    self.wait_until_bookmark("grow")
+                    self.add(circle)
+                    self.play(circle_r.animate.set_value(abs(noisy(self.A, 0)[2]) / a_norm), run_time=2)
+                    self.play(FadeIn(points[i], scale=2), FadeIn(captions[i][2]), run_time=0.8)
+                else:
+                    self.play(FadeIn(points[i], scale=2), FadeIn(captions[i][0]), FadeIn(captions[i][1]),
+                              FadeIn(captions[i][2]), run_time=0.8)
+        follow_noise[0] = True
 
         traces = VGroup(*[
             TracedPath(points[i].get_center, stroke_color=point_colors[i], stroke_width=2.5,
@@ -654,8 +681,8 @@ class ThreeCases(DDScene):
         with self.voiceover(
             "Now add noise. Real measurements wobble, so each line wobbles a little. "
             "Watch the chosen points. With extra equations, least squares averages the noise out, "
-            "and its point barely moves. With extra unknowns, the point closest to the origin "
-            "barely moves either. But with exactly as many equations as unknowns, there's no "
+            "and its point barely moves. With extra unknowns, the circle keeps touching the line "
+            "as it shifts, so the closest point barely moves either. But with exactly as many equations as unknowns, there's no "
             "choice: the one solution is wherever the lines cross. When the lines are nearly "
             "parallel, as they tend to be right at the threshold, a tiny wobble sends it flying. "
             "Those are the shackles."
