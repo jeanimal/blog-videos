@@ -13,12 +13,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import numpy as np
 from manim import *
 
-from common.style import HIGHLIGHT, T
+from common.style import HIGHLIGHT, VOICE, T
+from common.voice import EdgeTTSService
 from scenes import (BIAS_COLOR, CEILING, SHADOW_COLOR, SPHERE_CENTER, TRUTH_COLOR, SpotlightBase,
                     floor_dot, lights, shadow_of)
 
 
 class SpotlightShort(SpotlightBase):
+    def construct(self):
+        # Shorts move faster than the full video: same voice, 10% quicker.
+        self.set_speech_service(EdgeTTSService(voice=VOICE, rate="+10%"))
+        self.build()
+
     def heading(self, text, color=WHITE, size=64):
         new = T(text, size, color).move_to(UP * 5.6)
         self.fix_in_frame(new)
@@ -119,6 +125,42 @@ class SpotlightShort(SpotlightBase):
             self.play(FadeOut(lamp_tag), Create(spread))
         self.play(FadeOut(lamps, beams, lamp), run_time=0.5)
 
+        # The triangle: one shadow's total error splits into bias (up) and sampling error (floor).
+        one = max((shadow_of(L) for L in spots), key=lambda q: np.linalg.norm(q - best))
+        away = (one - best) / np.linalg.norm(one - best)
+        up = np.array([0, 0, 1.0])
+        err_line = Line(one, SPHERE_CENTER, color=WHITE, stroke_width=7)
+        samp_line = Line(best, one, color=SHADOW_COLOR, stroke_width=9)
+        corner = VMobject(color=WHITE, stroke_width=4).set_points_as_corners(
+            [best + 0.3 * away, best + 0.3 * away + 0.3 * up, best + 0.3 * up])
+        err_tag = self.tag("error", (one + SPHERE_CENTER) / 2 + 0.7 * away + 0.2 * up, WHITE, 44)
+        samp_tag = self.tag(r"sampling\\error", (best + one) / 2 + np.array([-away[1], away[0], 0]) * 0.7,
+                            SHADOW_COLOR, 40)
+        steps = VGroup(
+            MathTex(r"\text{error}^2 = \text{bias}^2 + \text{sampling error}^2", font_size=60),
+            MathTex(r"\text{average:}\;\; \text{Error}^2 = \text{bias}^2 + \text{variance}", font_size=60),
+        ).arrange(DOWN, buff=0.3)
+        steps.scale_to_fit_width(7.2).move_to(UP * 3.5)
+        steps_box = BackgroundRectangle(steps, fill_opacity=0.85, buff=0.25)
+        self.fix_in_frame(steps_box, steps)
+        with self.voiceover(
+            "Pick one shadow. <bookmark mark='e'/>Its error, up to the sphere, is the long side of "
+            "a right triangle: bias straight up, and <bookmark mark='s'/>sampling error along the "
+            "floor. <bookmark mark='p'/>By Pythagoras, error squared equals bias squared plus "
+            "sampling error squared. <bookmark mark='a'/>Averaged over spotlights, that last term "
+            "is the variance."
+        ):
+            self.wait_until_bookmark("e")
+            self.heading(r"\textbf{Pythagoras}", WHITE, 80)
+            self.play(FadeOut(spread), Create(err_line), FadeIn(err_tag))
+            self.wait_until_bookmark("s")
+            self.play(Create(samp_line), Create(corner), FadeIn(samp_tag))
+            self.wait_until_bookmark("p")
+            self.play(FadeIn(steps_box), Write(steps[0]))
+            self.wait_until_bookmark("a")
+            self.play(Write(steps[1]))
+        self.play(FadeOut(err_line, samp_line, corner, err_tag, samp_tag, steps_box, steps), run_time=0.5)
+
         line_y = -1.0
         rail = Line([-4, line_y, 0], [4, line_y, 0], color=GREEN, stroke_width=7)
         best1 = np.array([SPHERE_CENTER[0], line_y, 0])
@@ -129,7 +171,7 @@ class SpotlightShort(SpotlightBase):
         ):
             self.wait_until_bookmark("few")
             self.heading(r"Too few dimensions:\\more bias, less spread", GREEN, 56)
-            self.play(Create(rail), FadeOut(spread))
+            self.play(Create(rail))
             self.play(Transform(best_dot, floor_dot(best1, WHITE, 0.17)),
                       Transform(bias_line, Line(best1, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=9)),
                       bias_tag.animate.move_to((best1 + SPHERE_CENTER) / 2 + np.array([0.6, 0.4, 0.4])),
@@ -151,7 +193,7 @@ class SpotlightShort(SpotlightBase):
                      T(r"Full video on the channel", 44, HIGHLIGHT)).arrange(DOWN, buff=0.25).move_to(DOWN * 3.2)
         end.add_to_back(BackgroundRectangle(end, fill_opacity=0.85, buff=0.3))
         self.fix_in_frame(end)
-        with self.voiceover("That's the bias-variance trade-off. The full video is on the channel."):
+        with self.voiceover("That's the bias-variance trade-off. Full video on the channel."):
             self.play(FadeOut(self._heading), FadeIn(end))
         self.wait(0.8)
         self.stop_ambient_camera_rotation()

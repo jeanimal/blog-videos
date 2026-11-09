@@ -1,60 +1,76 @@
 1
-00:00:00,000 --> 00:00:04,272
+00:00:00,000 --> 00:00:03,905
 Spotlight on the bias-variance trade-off. This picture of spotlights
 
 2
-00:00:04,372 --> 00:00:07,744
+00:00:04,005 --> 00:00:07,085
 and shadows will help us understand an equation that's
 
 3
-00:00:07,844 --> 00:00:10,702
+00:00:07,185 --> 00:00:09,795
 well known among ML engineers, but not so well
 
 4
-00:00:10,802 --> 00:00:15,332
+00:00:09,895 --> 00:00:14,036
 understood intuitively: error squared equals bias squared plus variance.
 
 5
-00:00:16,633 --> 00:00:20,470
+00:00:15,350 --> 00:00:18,783
 Picture the truth as a sphere floating in the air. Your model
 
 6
-00:00:20,570 --> 00:00:24,021
+00:00:18,883 --> 00:00:21,970
 can only describe the floor, so its answer is a shadow.
 
 7
-00:00:24,116 --> 00:00:28,408
+00:00:22,066 --> 00:00:25,979
 The best shadow sits right underneath. The sphere's height above it
 
 8
-00:00:28,508 --> 00:00:31,816
+00:00:26,079 --> 00:00:29,094
 is the bias: error even the best model can't remove.
 
 9
-00:00:32,433 --> 00:00:35,561
+00:00:29,700 --> 00:00:32,543
 But you never get that perfect light. Each sample
 
 10
-00:00:35,661 --> 00:00:38,855
+00:00:32,643 --> 00:00:35,547
 of data is a spotlight somewhere else, casting its
 
 11
-00:00:38,955 --> 00:00:42,149
+00:00:35,647 --> 00:00:38,552
 own shadow. Their spread is the sampling variance.
 
 12
-00:00:42,750 --> 00:00:44,918
-Give the model fewer dimensions, and
+00:00:39,166 --> 00:00:42,851
+Pick one shadow. Its error, up to the sphere, is the long
 
 13
-00:00:45,018 --> 00:00:47,186
-bias grows while the spread shrinks.
+00:00:42,951 --> 00:00:47,366
+side of a right triangle: bias straight up, and sampling error along
 
 14
-00:00:47,300 --> 00:00:52,168
-Give it more, and bias vanishes, but the estimates scatter everywhere.
+00:00:47,466 --> 00:00:52,612
+the floor. By Pythagoras, error squared equals bias squared plus sampling error
 
 15
-00:00:52,283 --> 00:00:56,743
-That's the bias-variance trade-off. The full video is on the channel.
+00:00:52,712 --> 00:00:56,994
+squared. Averaged over spotlights, that last term is the variance.
+
+16
+00:00:57,600 --> 00:00:59,528
+Give the model fewer dimensions, and
+
+17
+00:00:59,628 --> 00:01:01,556
+bias grows while the spread shrinks.
+
+18
+00:01:01,666 --> 00:01:06,078
+Give it more, and bias vanishes, but the estimates scatter everywhere.
+
+19
+00:01:06,183 --> 00:01:09,995
+That's the bias-variance trade-off. Full video on the channel.
 
