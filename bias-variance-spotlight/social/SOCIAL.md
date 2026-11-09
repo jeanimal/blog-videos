@@ -81,6 +81,23 @@ settings, link the full video as the "related video" so viewers can tap through 
 - **Description:** The bias-variance trade-off in 45 seconds, with spotlights and a floating
   sphere. Full video: [VIDEO]
 
+### How to post it
+
+**From your computer (YouTube Studio):** studio.youtube.com → Create → Upload videos → drag in the
+file. YouTube treats any vertical or square video under 3 minutes as a Short automatically. On
+Details: title and description (above), playlist "Spotlight on Machine Learning", "not made for
+kids", and "Related video" → the full video if the field is offered (otherwise set it later in the
+phone app). On the Subtitles step, add English and upload `short_spotlight_vertical.srt` "with
+timing". Then Public or Schedule.
+
+**From your phone (YouTube app):** AirDrop the file to the phone → tap + → Short → Upload → pick
+the video → Next → title, visibility, Related video → you choose the cover by picking a frame
+(custom thumbnail uploads are limited for Shorts).
+
+**When:** after the full video is public, since the Short ends with "Full video on the channel"
+and the related-video link needs a published video. Publish it Public (unlisted Shorts don't
+appear in the Shorts feed).
+
 Re-render: `PYTHONPATH=.. ../.venv/bin/manim --config_file shorts.cfg shorts.py SpotlightShort`
 (from `bias-variance-spotlight/`; `shorts.cfg` sets the 9:16 frame).
 
