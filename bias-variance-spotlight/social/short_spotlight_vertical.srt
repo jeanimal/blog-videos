@@ -1,48 +1,56 @@
 1
-00:00:00,500 --> 00:00:04,025
-Why isn't more data always better? Picture the truth as
+00:00:00,000 --> 00:00:03,412
+Are you an ML engineer who knows that error squared equals
 
 2
-00:00:04,125 --> 00:00:07,255
-a sphere floating in the air. Your model can only
+00:00:03,512 --> 00:00:07,045
+bias squared plus variance, but wants a better feel for why?
 
 3
-00:00:07,355 --> 00:00:10,288
-describe the floor, so its answer is a shadow.
+00:00:07,145 --> 00:00:10,436
+Here's a new way to picture the bias-variance trade-off.
 
 4
-00:00:10,383 --> 00:00:14,674
-The best shadow sits right underneath. The sphere's height above it
+00:00:11,533 --> 00:00:15,370
+Picture the truth as a sphere floating in the air. Your model
 
 5
-00:00:14,774 --> 00:00:18,083
-is the bias: error even the best model can't remove.
+00:00:15,470 --> 00:00:18,921
+can only describe the floor, so its answer is a shadow.
 
 6
-00:00:18,683 --> 00:00:21,811
-But you never get that perfect light. Each sample
+00:00:19,016 --> 00:00:23,308
+The best shadow sits right underneath. The sphere's height above it
 
 7
-00:00:21,911 --> 00:00:25,105
-of data is a spotlight somewhere else, casting its
+00:00:23,408 --> 00:00:26,716
+is the bias: error even the best model can't remove.
 
 8
-00:00:25,205 --> 00:00:28,399
-own shadow. Their spread is the sampling variance.
+00:00:27,333 --> 00:00:30,461
+But you never get that perfect light. Each sample
 
 9
-00:00:29,000 --> 00:00:31,168
-Give the model fewer dimensions, and
+00:00:30,561 --> 00:00:33,755
+of data is a spotlight somewhere else, casting its
 
 10
-00:00:31,268 --> 00:00:33,436
-bias grows while the spread shrinks.
+00:00:33,855 --> 00:00:37,049
+own shadow. Their spread is the sampling variance.
 
 11
-00:00:33,550 --> 00:00:38,418
-Give it more, and bias vanishes, but the estimates scatter everywhere.
+00:00:37,650 --> 00:00:39,818
+Give the model fewer dimensions, and
 
 12
-00:00:38,533 --> 00:00:42,993
+00:00:39,918 --> 00:00:42,086
+bias grows while the spread shrinks.
+
+13
+00:00:42,200 --> 00:00:47,068
+Give it more, and bias vanishes, but the estimates scatter everywhere.
+
+14
+00:00:47,183 --> 00:00:51,643
 That's the bias-variance trade-off. The full video is on the channel.
 

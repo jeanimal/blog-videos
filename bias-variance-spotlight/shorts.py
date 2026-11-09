@@ -32,13 +32,30 @@ class SpotlightShort(SpotlightBase):
     def build(self):
         floor, sphere = self.setup_world()
         self.set_camera_orientation(phi=64 * DEGREES, theta=-55 * DEGREES, zoom=1.3, frame_center=[0.3, 0.3, 1.7])
-        self.heading(r"Why isn't more data\\always better?")
+        # Hook for viewers who already know the formula but want the intuition.
+        formula = MathTex(r"\text{Error}^2 = \text{bias}^2 + \text{variance}", font_size=72)
+        formula.scale_to_fit_width(7.0).move_to(UP * 2.2)
+        why = T(r"\dots but \emph{why}?", 64, HIGHLIGHT).next_to(formula, DOWN, buff=0.6)
+        new_way = T(r"A new way to picture it", 56).next_to(why, DOWN, buff=0.9)
+        self.fix_in_frame(formula, why, new_way)
+        with self.voiceover(
+            "Are you an ML engineer who knows that error squared equals bias "
+            "squared plus variance, but <bookmark mark='w'/>wants a better feel for why? "
+            "<bookmark mark='n'/>Here's a new way to picture the bias-variance trade-off."
+        ):
+            self.play(Write(formula), run_time=2.0)  # on screen from the first second
+            self.wait_until_bookmark("w")
+            self.play(FadeIn(why, shift=UP * 0.2))
+            self.wait_until_bookmark("n")
+            self.play(FadeIn(new_way))
+        self.play(FadeOut(formula, why, new_way), run_time=0.5)
+
+        self.heading(r"The bias-variance\\trade-off")
         truth_tag = self.tag("the truth", SPHERE_CENTER + np.array([1.2, 0, 0.3]), TRUTH_COLOR, 44)
         floor_tag = self.tag(r"the model's world:\\the floor", np.array([0.6, -2.2, 0]), GREY_A, 40)
         with self.voiceover(
-            "Why isn't more data always better? Picture the truth as a <bookmark mark='s'/>sphere "
-            "floating in the air. Your model can only describe <bookmark mark='f'/>the floor, "
-            "so its answer is a shadow."
+            "Picture the truth as a <bookmark mark='s'/>sphere floating in the air. Your model "
+            "can only describe <bookmark mark='f'/>the floor, so its answer is a shadow."
         ):
             self.wait_until_bookmark("s")
             self.play(FadeIn(sphere), FadeIn(truth_tag))

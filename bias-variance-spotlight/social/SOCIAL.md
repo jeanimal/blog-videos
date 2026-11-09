@@ -11,7 +11,7 @@ Replace `[VIDEO]` with the YouTube link and `[POST]` with the Medium link
 | `landscape_1200x675.jpg` | X, Bluesky, Threads, Mastodon (16:9) |
 | `clip_spotlight.mp4` | 44-second clip of the spotlight analogy, for posting as native video (not in git: download it from the GitHub release, or re-cut it; see below) |
 | `clip_spotlight.srt` | Captions for the clip (LinkedIn and Facebook let you upload them) |
-| `short_spotlight_vertical.mp4` | 44-second vertical (1080×1920) YouTube Short, also fine for Instagram Reels and TikTok (not in git: on the GitHub release; source is `../shorts.py`) |
+| `short_spotlight_vertical.mp4` | 53-second vertical (1080×1920) YouTube Short, also fine for Instagram Reels and TikTok (not in git: on the GitHub release; source is `../shorts.py`) |
 | `short_spotlight_vertical.srt` | Captions for the Short |
 | `../youtube/thumbnail.jpg` | The YouTube thumbnail, if you prefer it |
 
@@ -77,9 +77,9 @@ Upload `short_spotlight_vertical.mp4` from the YouTube app or Studio; anything v
 3 minutes becomes a Short automatically. Add the captions file under Subtitles, and in the Short's
 settings, link the full video as the "related video" so viewers can tap through to it.
 
-- **Title:** Why isn't more data always better? #shorts
-- **Description:** The bias-variance trade-off in 45 seconds, with spotlights and a floating
-  sphere. Full video: [VIDEO]
+- **Title:** Error² = bias² + variance… but why? #shorts
+- **Description:** You know the bias-variance decomposition; here's a new way to picture it,
+  with spotlights and a floating sphere. Full video: [VIDEO]
 
 ### How to post it
 
