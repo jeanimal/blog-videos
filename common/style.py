@@ -20,6 +20,9 @@ TRAIN_COLOR = ORANGE
 HIGHLIGHT = YELLOW
 TITLE_SIZE = 46
 LABEL_SIZE = 30
+# Players and YouTube draw captions over roughly the bottom 15% of the frame. Keep slide text and
+# plots above this y-coordinate (the frame runs from y = -4 to y = 4).
+CAPTION_SAFE_BOTTOM = -2.7
 
 
 def T(text, size=LABEL_SIZE, color=WHITE):
@@ -59,7 +62,7 @@ class BlogScene(VoiceoverScene):
     def fix_in_frame(self, *mobjects):
         """No-op in 2D scenes; 3D scenes override to keep text flat on screen."""
 
-    def error_axes(self, x_max, y_max, x_step, y_step, x_length=10.5, y_length=4.6,
+    def error_axes(self, x_max, y_max, x_step, y_step, x_length=10.5, y_length=4.1,
                    x_title="Number of parameters", y_title="Error"):
         ax = Axes(
             x_range=[0, x_max, x_step],
@@ -71,7 +74,7 @@ class BlogScene(VoiceoverScene):
         )
         x_label = T(x_title).next_to(ax.x_axis, DOWN, buff=0.45)
         y_label = T(y_title).rotate(PI / 2).next_to(ax.y_axis, LEFT, buff=0.45)
-        return VGroup(ax, x_label, y_label).center().shift(DOWN * 0.35)
+        return VGroup(ax, x_label, y_label).center().shift(UP * 0.05)
 
     @staticmethod
     def dots(ax, xs, ys, color, y_cap=None, radius=0.08):

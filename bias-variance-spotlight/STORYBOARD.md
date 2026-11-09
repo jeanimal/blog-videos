@@ -71,3 +71,17 @@ The sweet spot is at 4 parameters, matching the blog.
 - **Regularization** isn't in this post, so it's not in this video. It belongs to video 2 or 3.
 - **Text size:** labels use larger minimum sizes than the first video. The font family is still
   Computer Modern; changing it is pending your pick from a comparison frame.
+
+## Draft 2 changes (2026-11-09, from the user's review)
+
+- **Caption-safe layout:** nothing in the bottom ~15% of the frame (`CAPTION_SAFE_BOTTOM`). The
+  captions the user saw ("sampling variants") were speech recognition from the player; the video
+  now embeds exact-text captions, and `media/bias_variance_draft_1080p60.srt` is for YouTube.
+- **Direct labels in the 3D scenes** (Tufte / 3Blue1Brown style): each label sits next to its
+  object in the object's color, faces the camera, and fades when the narration moves on. The
+  camera rotates more slowly.
+- **Wording:** "the best model with this many parameters" (not "of this size").
+- **Variance:** the triangle is now explained as Error² = bias² + (sampling error)², then
+  averaged over samples, with variance = (std. dev. of sampling error)².
+- **Credits:** the jsfiddle link is gone (the animation is Manim code in this repo, which is
+  private); the line now says "Animations made with Manim".

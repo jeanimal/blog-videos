@@ -13,13 +13,14 @@
 - BasicTeX (TeX Live 2026) plus the extra tlmgr packages Manim needs (list in README). MathTex + gTTS test render worked 2026-10-28.
 - Leave the old venv at `~/PycharmProjects/manimSphere/.venv` alone (it was painful to set up).
 
-## Status (2026-11-08)
+## Status (2026-11-09)
 Environment fully working (macOS 27, brew, ffmpeg, sox, BasicTeX + packages, venv). Repo created 2026-10-28.
 Series of three videos (see README):
-1. `bias-variance-spotlight/`: first draft rendered 2026-11-08 (from the Medium post "Spotlight on the bias-variance trade-off"; 3D spotlight analogy). Storyboard and errata in the folder.
-2. `millions-of-parameters-misspecified-features/`: first draft rendered 2026-11-08 (from the "Farewell to bias-variance" post). Its R code had a train/test leakage bug; the video uses a corrected re-run. Storyboard and errata in the folder.
-3. `double-descent-interpolation-threshold/`: draft 4 released on GitHub 2026-11-08. Open feedback in its VIDEO_PLAN.md.
-Videos 1 and 2 haven't been reviewed by the user yet. Upload drafts as new GitHub releases (no force-push; the permission system blocks moving tags). Push and upload only after the user has watched.
+1. `bias-variance-spotlight/`: draft 2 rendered 2026-11-09 after the user's review: caption-safe layout, labels drawn directly on the 3D picture (no corner legends), "best model with this many parameters", variance explained as (std. dev. of sampling error)², jsfiddle credit replaced with "Animations made with Manim". Not yet re-watched by the user; not pushed or released.
+2. `millions-of-parameters-misspecified-features/`: draft 1 rendered 2026-11-08, not yet reviewed. Still needs the same caption-safe pass (bottom text in Puzzle, TwoDatasets, PhoneLocation, GrabBag, Results, Why, WhatToDo, Credits) and direct labels where it uses legends. Its plots already use the new shared axes.
+3. `double-descent-interpolation-threshold/`: draft 4 released on GitHub 2026-11-08. Open feedback in its VIDEO_PLAN.md (font, visible shackles, ridge motivation, w1/w2 naming). Predates `common/`.
+Shared code in `common/`: voice (edge-tts, with a fix so cached audio uses the current text's bookmarks), style (titles, plots, caption-safe zone, pyramid), join (aligned audio plus merged exact-text .srt, embedded as a subtitle track; upload the .srt to YouTube).
+Upload drafts as new GitHub releases (no force-push; the permission system blocks moving tags). Push and upload only after the user has watched. Pending user decisions: font choice (show a comparison frame first), making the repo public so viewers can get the animation code, blog stills (recommended: dedicated Manim still scenes plus short GIFs).
 
 ## Errata in the double descent post (do NOT repeat these in the narration; full list in `double-descent-interpolation-threshold/blog-errata.md`)
 - The minimum-L2 solution of 10 = 2x + 4y is (1, 2), not "(x=2, y=4)" as the text says.

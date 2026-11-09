@@ -47,7 +47,7 @@ class Title(BlogScene):
 class MoreData(BlogScene):
     def build(self):
         self.slide_title("Is more data always better?")
-        cell = 0.42
+        cell = 0.34
 
         def grid(rows, cols):
             return VGroup(*[
@@ -56,7 +56,7 @@ class MoreData(BlogScene):
                 for r in range(rows) for c in range(cols)
             ])
 
-        data = grid(4, 4).move_to(DOWN * 0.3)
+        data = grid(4, 4).move_to(UP * 0.9 + LEFT * 1.4)
         anchor = data.get_corner(UL)
         rows_lab = T("examples (rows)", 34).rotate(PI / 2).next_to(data, LEFT, buff=0.3)
         cols_lab = T("parameters (columns)", 34).next_to(data, UP, buff=0.3)
@@ -76,7 +76,7 @@ class MoreData(BlogScene):
             wider = grid(8, 12).move_to(anchor, aligned_edge=UL)
             self.play(Transform(data, wider), cols_lab.animate.next_to(wider, UP, buff=0.3), run_time=1.2)
 
-        claim = T(r"Using \emph{every} parameter is usually not best.", 38, HIGHLIGHT).to_edge(DOWN, buff=0.5)
+        claim = T(r"Using \emph{every} parameter is usually not best.", 38, HIGHLIGHT).move_to(DOWN * 2.15)
         with self.voiceover(
             "And for decades, we've known that using every parameter you can get is usually not "
             "the best choice. There's a sweet spot somewhere in the middle. And it isn't just an "
@@ -262,6 +262,8 @@ def floor_dot(point, color, radius=0.13):
 
 
 class SpotlightBase(BlogScene3D):
+    ROTATION_RATE = 0.03  # slow, so labels stay readable
+
     def setup_world(self):
         self.set_camera_orientation(phi=62 * DEGREES, theta=-55 * DEGREES, zoom=1.05, frame_center=[0.3, 0.3, 1.3])
         floor = floor_grid()
@@ -270,8 +272,19 @@ class SpotlightBase(BlogScene3D):
         sphere.set_color(TRUTH_COLOR)
         return VGroup(floor_fill, floor), sphere
 
-    def caption(self, *lines, corner=DL):
-        group = VGroup(*lines).arrange(DOWN, aligned_edge=LEFT, buff=0.15).to_corner(corner, buff=0.45)
+    def tag(self, text, point, color=WHITE, size=32):
+        """A label placed in the 3D scene next to what it names, always facing the camera."""
+        label = T(text, size, color)
+        label.add_background_rectangle(opacity=0.55, buff=0.06)
+        label.move_to(point)
+        self.add_fixed_orientation_mobjects(label)
+        self.remove(label)  # added again by the FadeIn that shows it
+        return label
+
+    def note(self, *lines):
+        """Flat text under the title (above the caption-safe zone), for formulas and asides."""
+        group = VGroup(*lines).arrange(DOWN, aligned_edge=LEFT, buff=0.15).to_corner(UL, buff=0.4).shift(DOWN * 0.75)
+        group.add_to_back(BackgroundRectangle(group, fill_opacity=0.8, buff=0.15))
         self.fix_in_frame(group)
         return group
 
@@ -281,17 +294,17 @@ class Spotlight(SpotlightBase):
         floor, sphere = self.setup_world()
         title = self.slide_title("Two kinds of error")
         defs = VGroup(
-            T(r"\textbf{Bias}: the \emph{best} model of this size vs.\ the truth", 34, BIAS_COLOR),
+            T(r"\textbf{Bias}: the \emph{best} model with this many parameters\\vs.\ the truth", 34, BIAS_COLOR),
             T(r"\textbf{Sampling variance}: a model fit to \emph{one sample}\\"
               r"vs.\ that best model", 34, SHADOW_COLOR),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.5).next_to(title, DOWN, buff=0.8)
         self.fix_in_frame(defs)
         with self.voiceover(
             "Why does that happen? The classic explanation splits a model's error into two parts. "
-            "<bookmark mark='bias'/>Bias: how far even the best possible model of this size is "
-            "from the truth. And <bookmark mark='var'/>sampling variance: how far a model fit to "
-            "one particular sample lands from that best model. Sampling variance is the harder one "
-            "to picture, so here's an analogy."
+            "<bookmark mark='bias'/>Bias: how far even the best possible model, with this many "
+            "parameters, is from the truth. And <bookmark mark='var'/>sampling variance: how far a "
+            "model fit to one particular sample lands from that best model. Sampling variance is "
+            "the harder one to picture, so here's an analogy."
         ):
             self.wait_until_bookmark("bias")
             self.play(FadeIn(defs[0], shift=RIGHT * 0.2))
@@ -300,8 +313,8 @@ class Spotlight(SpotlightBase):
         self.play(FadeOut(defs))
 
         self.slide_title("A spotlight analogy")
-        truth_cap = self.caption(T("sphere: the truth (3D)", 32, TRUTH_COLOR),
-                                 T("floor: what the model can say (2D)", 32, GREY_A))
+        truth_tag = self.tag("the truth (3D)", SPHERE_CENTER + np.array([1.5, 0, 0.35]), TRUTH_COLOR)
+        floor_tag = self.tag("what the model can say (2D)", np.array([-2.0, -2.5, 0]), GREY_A)
         with self.voiceover(
             "Suppose we're trying to locate a <bookmark mark='sphere'/>sphere floating in the air. "
             "Its true location has three dimensions. But our model can only describe positions "
@@ -309,10 +322,10 @@ class Spotlight(SpotlightBase):
             "just a shadow of the sphere."
         ):
             self.wait_until_bookmark("sphere")
-            self.play(FadeIn(sphere), FadeIn(truth_cap[0]))
+            self.play(FadeIn(sphere), FadeIn(truth_tag))
             self.wait_until_bookmark("floor")
-            self.play(Create(floor), FadeIn(truth_cap[1]))
-        self.begin_ambient_camera_rotation(rate=0.06)
+            self.play(Create(floor), FadeIn(floor_tag))
+        self.begin_ambient_camera_rotation(rate=self.ROTATION_RATE)
 
         overhead = np.array([SPHERE_CENTER[0], SPHERE_CENTER[1], CEILING])
         best = shadow_of(overhead)
@@ -320,60 +333,85 @@ class Spotlight(SpotlightBase):
         beam = DashedLine(overhead, best, color=YELLOW, stroke_opacity=0.7)
         best_dot = floor_dot(best, WHITE, 0.15)
         bias_line = Line(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=7)
-        best_cap = self.caption(T("white: the best shadow (best model)", 32),
-                                T("red: its height = bias", 32, BIAS_COLOR), corner=DR)
+        best_tag = self.tag("best model", best + np.array([-1.3, -0.8, 0]))
+        bias_tag = self.tag("bias", (best + SPHERE_CENTER) / 2 + np.array([0.0, 0, 0.55]) + np.array([0.45, 0.45, 0]),
+                            BIAS_COLOR)
         with self.voiceover(
             "The best model in this class is the shadow <bookmark mark='under'/>directly under the "
             "sphere, where a light straight overhead would put it. Even this best shadow is off by "
             "the sphere's <bookmark mark='height'/>height above the floor. That's the bias."
         ):
             self.wait_until_bookmark("under")
-            self.play(FadeIn(lamp), Create(beam), FadeIn(best_dot), FadeIn(best_cap[0]))
+            self.play(FadeOut(floor_tag), FadeIn(lamp), Create(beam), FadeIn(best_dot), FadeIn(best_tag))
             self.wait_until_bookmark("height")
-            self.play(Create(bias_line), FadeIn(best_cap[1]))
-        self.play(FadeOut(beam), lamp.animate.set_opacity(0.3))
+            self.play(Create(bias_line), FadeIn(bias_tag))
+        self.play(FadeOut(beam, truth_tag), lamp.animate.set_opacity(0.3))
 
         spots = lights(12, seed=3)
         lamps = VGroup(*[Dot3D(L, radius=0.07, color=YELLOW) for L in spots])
         beams = VGroup(*[DashedLine(L, shadow_of(L), color=YELLOW, stroke_opacity=0.35, stroke_width=2) for L in spots])
         shadows = VGroup(*[floor_dot(shadow_of(L), SHADOW_COLOR, 0.1) for L in spots])
-        spread = Circle(radius=np.sqrt(np.mean([np.sum((shadow_of(L)[:2] - best[:2]) ** 2) for L in spots])),
-                        color=SHADOW_COLOR, stroke_width=3).move_to(best)
-        var_cap = self.caption(T("yellow: one sample of data = one spotlight", 32, YELLOW),
-                               T("orange: their shadows = fitted models", 32, SHADOW_COLOR))
+        radius = np.sqrt(np.mean([np.sum((shadow_of(L)[:2] - best[:2]) ** 2) for L in spots]))
+        spread = Circle(radius=radius, color=SHADOW_COLOR, stroke_width=3).move_to(best)
+        # Label the spotlight farthest from the overhead one, so its label stands clear of the rest.
+        k = int(np.argmax([np.linalg.norm(L[:2] - overhead[:2]) for L in spots]))
+        lamp_tag = self.tag("one data sample", spots[k] + np.array([0.0, 0, 0.45]), YELLOW)
+        fit_tag = self.tag("its fitted model", shadow_of(spots[k]) + 0.5 * (shadow_of(spots[k]) - best)
+                           + np.array([0, -0.3, 0]), SHADOW_COLOR)
+        spread_tag = self.tag("spread: sampling variance", best + np.array([radius + 0.2, -radius - 0.35, 0]),
+                              SHADOW_COLOR)
         with self.voiceover(
             "But we never get that perfect overhead light. Instead, <bookmark mark='spots'/>every "
             "sample of data is a spotlight mounted somewhere else on the ceiling, and each one casts "
-            "its own shadow: the model we'd fit to that sample. <bookmark mark='spread'/>The "
-            "spread of those shadows around the best one is the sampling variance."
+            "its own shadow: <bookmark mark='fit'/>the model we'd fit to that sample. "
+            "<bookmark mark='spread'/>The spread of those shadows around the best one is the "
+            "sampling variance."
         ):
-            self.play(FadeOut(truth_cap))
             self.wait_until_bookmark("spots")
-            self.play(FadeIn(var_cap))
             self.play(LaggedStart(*[AnimationGroup(FadeIn(l), Create(b), FadeIn(s))
-                                    for l, b, s in zip(lamps, beams, shadows)], lag_ratio=0.25), run_time=4)
+                                    for l, b, s in zip(lamps, beams, shadows)], lag_ratio=0.25), run_time=3.5)
+            self.play(FadeIn(lamp_tag))
+            self.wait_until_bookmark("fit")
+            self.play(FadeIn(fit_tag), Indicate(shadows[k], color=WHITE, scale_factor=2))
             self.wait_until_bookmark("spread")
-            self.play(Create(spread))
+            self.play(FadeOut(lamp_tag, fit_tag, best_tag), Create(spread), FadeIn(spread_tag))
 
-        one = shadow_of(spots[2])
+        # Use the shadow farthest from the best one, so the triangle's sides are easy to tell apart.
+        one = max((shadow_of(L) for L in spots), key=lambda q: np.linalg.norm(q - best))
+        away = (one - best) / np.linalg.norm(one - best)
         err_line = Line(one, SPHERE_CENTER, color=WHITE, stroke_width=5)
         var_line = Line(best, one, color=SHADOW_COLOR, stroke_width=7)
-        formula = MathTex(r"\text{Error}^2 = \text{bias}^2 + \text{variance}", font_size=52).to_edge(DOWN, buff=0.5)
-        self.fix_in_frame(formula)
+        err_tag = self.tag("total error", (one + SPHERE_CENTER) / 2 + 0.8 * away + np.array([0, 0, 0.2]))
+        samp_tag = self.tag("sampling error", (best + one) / 2 + np.array([-away[1], away[0], 0]) * 0.5,
+                            SHADOW_COLOR)
+        lines = self.note(
+            MathTex(r"\text{Error}^2 = \text{bias}^2 + (\text{sampling error})^2", font_size=44),
+            MathTex(r"\text{average over samples:}\;\; \overline{\text{Error}^2} = \text{bias}^2 + \text{variance}",
+                    font_size=40),
+            MathTex(r"\text{variance} = (\text{std.\ dev.\ of sampling error})^2", font_size=36, color=SHADOW_COLOR),
+        )
         with self.voiceover(
             "Take one fitted model. Its total error is the distance from <bookmark mark='err'/>its "
-            "shadow to the sphere. That's the hypotenuse of a right triangle: the bias straight up, "
-            "and the <bookmark mark='var'/>sampling error along the floor. So, by Pythagoras, "
-            "<bookmark mark='f'/>error squared equals bias squared plus variance. That ignores "
-            "noise in the new data itself, which adds one more term in the usual formula."
+            "shadow to the sphere: the long side of a right triangle. One short side is the bias, "
+            "straight up. The other is <bookmark mark='samp'/>this model's sampling error, along "
+            "the floor. By Pythagoras, <bookmark mark='f1'/>error squared equals bias squared plus "
+            "sampling error squared. Now average over all the spotlights. "
+            "<bookmark mark='f2'/>The typical length of that orange line is its standard deviation, "
+            "and variance is just that standard deviation, squared. <bookmark mark='f3'/>So on "
+            "average, error squared equals bias squared plus variance. That leaves out noise in the "
+            "new data itself, which adds one more term in the usual formula."
         ):
-            self.play(FadeOut(var_cap, best_cap), beams.animate.set_opacity(0.12))
+            self.play(FadeOut(spread_tag), beams.animate.set_opacity(0.12))
             self.wait_until_bookmark("err")
-            self.play(Create(err_line))
-            self.wait_until_bookmark("var")
-            self.play(Create(var_line))
-            self.wait_until_bookmark("f")
-            self.play(Write(formula))
+            self.play(Create(err_line), FadeIn(err_tag))
+            self.wait_until_bookmark("samp")
+            self.play(Create(var_line), FadeIn(samp_tag))
+            self.wait_until_bookmark("f1")
+            self.play(FadeIn(lines[0]), Write(lines[1]))
+            self.wait_until_bookmark("f2")
+            self.play(FadeIn(lines[3]))
+            self.wait_until_bookmark("f3")
+            self.play(FadeIn(lines[2]))
         self.wait(1)
         self.stop_ambient_camera_rotation()
 
@@ -390,15 +428,16 @@ class Dimensions(SpotlightBase):
         bias_line = Line(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=7)
         shadow_dots = VGroup(*[floor_dot(p, SHADOW_COLOR, 0.1) for p in shadows2d])
         self.add(floor, sphere, best_dot, bias_line, shadow_dots)
-        self.begin_ambient_camera_rotation(rate=0.05)
+        self.begin_ambient_camera_rotation(rate=self.ROTATION_RATE)
 
         self.slide_title("Too few dimensions")
         rail = Line([-4, self.LINE_Y, 0], [4, self.LINE_Y, 0], color=GREEN, stroke_width=6)
         best1 = np.array([SPHERE_CENTER[0], self.LINE_Y, 0])
         on_line = VGroup(*[floor_dot([p[0], self.LINE_Y, 0], SHADOW_COLOR, 0.1) for p in shadows2d])
         bias1 = Line(best1, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=7)
-        cap = self.caption(T("model: one dimension (a line)", 32, GREEN),
-                           T("bias: larger", 32, BIAS_COLOR), T("spread: smaller", 32, SHADOW_COLOR))
+        rail_tag = self.tag("model: one line (east-west only)", np.array([-2.4, self.LINE_Y - 0.55, 0]), GREEN)
+        bias_tag = self.tag("bias: larger", (best1 + SPHERE_CENTER) / 2 + np.array([1.1, 0.3, 0.4]), BIAS_COLOR)
+        spread_tag = self.tag("spread: smaller", np.array([2.6, self.LINE_Y + 0.45, 0]), SHADOW_COLOR)
         with self.voiceover(
             "Now restrict the model even more: <bookmark mark='line'/>it can only say where along "
             "one line the sphere is, east-west only. The best answer is now the closest point on "
@@ -408,12 +447,13 @@ class Dimensions(SpotlightBase):
             "effect is bigger."
         ):
             self.wait_until_bookmark("line")
-            self.play(Create(rail), FadeIn(cap[0]))
+            self.play(Create(rail), FadeIn(rail_tag))
             self.wait_until_bookmark("bias")
-            self.play(Transform(best_dot, floor_dot(best1, WHITE, 0.15)), Transform(bias_line, bias1), FadeIn(cap[1]))
+            self.play(Transform(best_dot, floor_dot(best1, WHITE, 0.15)), Transform(bias_line, bias1),
+                      FadeIn(bias_tag))
             self.wait_until_bookmark("snap")
-            self.play(Transform(shadow_dots, on_line), FadeIn(cap[2]), run_time=1.5)
-        self.play(FadeOut(cap))
+            self.play(Transform(shadow_dots, on_line), FadeIn(spread_tag), run_time=1.5)
+        self.play(FadeOut(rail_tag, bias_tag, spread_tag))
 
         self.slide_title("Too many dimensions")
         rng = np.random.default_rng(7)
@@ -423,11 +463,12 @@ class Dimensions(SpotlightBase):
             Dot3D(SPHERE_CENTER + rng.normal(0, [0.75, 0.75, 0.75]), radius=0.07, color=SHADOW_COLOR)
             for _ in range(24)
         ])
-        cap = self.caption(T("model: three dimensions", 32),
-                           T("bias: zero", 32, BIAS_COLOR), T("spread: larger", 32, SHADOW_COLOR))
-        extra = T(r"4 or 5 dimensions: still no bias,\\but noise casts shadows in the extra ones too",
-                  32, GREY_A).to_corner(DR, buff=0.45)
-        self.fix_in_frame(extra)
+        model_note = self.note(T("model: three dimensions (it can float)", 32, GREY_A))
+        zero_tag = self.tag("bias: zero", SPHERE_CENTER + np.array([0, 0, 0.75]), BIAS_COLOR)
+        cloud_tag = self.tag("spread: larger, in every direction", SPHERE_CENTER + np.array([1.9, 0, -0.9]),
+                             SHADOW_COLOR)
+        extra = self.note(T(r"4 or 5 dimensions: still no bias,\\but noise casts shadows in the extra ones too",
+                            32, GREY_A))
         with self.voiceover(
             "Go the other way. <bookmark mark='up'/>Let the model estimate height as well. Now the "
             "best model sits right on the sphere: <bookmark mark='zero'/>zero bias. But with three "
@@ -438,14 +479,14 @@ class Dimensions(SpotlightBase):
         ):
             self.play(FadeOut(rail), FadeOut(shadow_dots))
             self.wait_until_bookmark("up")
-            self.play(FadeIn(cap[0]))
+            self.play(FadeIn(model_note))
             self.wait_until_bookmark("zero")
-            self.play(FadeOut(bias_line), best_dot.animate.move_to(SPHERE_CENTER).set_opacity(0), FadeIn(cap[1]))
+            self.play(FadeOut(bias_line), best_dot.animate.move_to(SPHERE_CENTER).set_opacity(0), FadeIn(zero_tag))
             self.wait_until_bookmark("cloud")
-            self.play(LaggedStart(*[FadeIn(c, scale=0.5) for c in cloud], lag_ratio=0.08), FadeIn(cap[2]),
+            self.play(LaggedStart(*[FadeIn(c, scale=0.5) for c in cloud], lag_ratio=0.08), FadeIn(cloud_tag),
                       run_time=2.5)
             self.wait_until_bookmark("more")
-            self.play(FadeIn(extra))
+            self.play(FadeOut(model_note), FadeIn(extra))
         self.wait(1)
         self.stop_ambient_camera_rotation()
 
@@ -464,7 +505,7 @@ class Summary(BlogScene):
         right = T(r"too many:\\sampling variance", 34, SHADOW_COLOR).move_to(ax.c2p(7.6, 11))
         sweet = T("happy middle", 34, HIGHLIGHT).next_to(test[2], DOWN, buff=0.3)
         quote = T(r"``Samples of data are spotlights on reality,\\"
-                  r"and we interpret the shadows on our model parameters.''", 32, GREY_A).to_edge(DOWN, buff=0.15)
+                  r"and we interpret the shadows on our model parameters.''", 30, GREY_A).to_edge(UP, buff=1.05)
         self.play(FadeIn(plot), FadeIn(test), FadeIn(train))
         with self.voiceover(
             "So here's the trade-off. Samples of data are spotlights on reality, and we interpret "
@@ -474,9 +515,9 @@ class Summary(BlogScene):
             "confuse us: sampling variance. The best model uses exactly the parameters it needs. "
             "Strive for the <bookmark mark='m'/>happy middle."
         ):
-            self.play(plot.animate.shift(UP * 0.4), test.animate.shift(UP * 0.4), train.animate.shift(UP * 0.4))
+            self.play(VGroup(plot, test, train).animate.scale(0.9, about_point=UP * 0.05).shift(DOWN * 0.35))
             for m in (left, right, sweet):
-                m.shift(UP * 0.4)
+                m.scale(0.9, about_point=UP * 0.05).shift(DOWN * 0.35)
             self.play(FadeIn(quote))
             self.wait_until_bookmark("l")
             self.play(FadeIn(left))
@@ -514,14 +555,14 @@ class Beyond(BlogScene):
 
         self.play(FadeOut(plot, test, line, region, q, far))
         credits = VGroup(
-            T(r"Spotlight code: \texttt{jsfiddle.net/jeanimal/8b7txh40}", 34),
+            T(r"Animations made with Manim (\texttt{manim.community})", 34),
             T(r"Data experiments: \texttt{github.com/jeanimal/farewell\_bias\_variance}", 34),
             T(r"Hastie, Tibshirani \& Friedman, \emph{The Elements of Statistical Learning}", 30, GREY_A),
             T(r"Belkin, Hsu, Ma \& Mandal (2019), \emph{Reconciling modern machine learning}\\"
               r"\emph{practice and the bias-variance trade-off}", 30, GREY_A),
         ).arrange(DOWN, buff=0.45)
         with self.voiceover(
-            "The spotlight code and the data experiments are on my GitHub. The ideas come from "
+            "The data experiments are on my GitHub. The ideas come from "
             "Hastie, Tibshirani, and Friedman's Elements of Statistical Learning, and from Belkin "
             "and colleagues. Thanks for watching."
         ):

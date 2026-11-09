@@ -24,6 +24,9 @@ class EdgeTTSService(SpeechService):
                       "voice": self.voice, "rate": self.rate}
         cached = self.get_cached_result(input_data, cache_dir)
         if cached is not None:
+            # The cache key ignores bookmarks (same words, same audio), so take the bookmarks
+            # from the current text, not from whichever text produced the cached audio.
+            cached["input_text"] = text
             return cached
 
         audio_path = path_to_string(path) if path else self.get_audio_basename(input_data) + ".mp3"
