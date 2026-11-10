@@ -1,0 +1,63 @@
+# Setting up the channel for the series
+
+One-time setup on youtube.com/@jeanimality before posting the first video, then a routine for
+each video. (Upload details for this video are in `UPLOAD.md`; social posts in `../social/SOCIAL.md`.)
+
+## The channel today (checked 2026-11-09)
+
+Channel name "Jean Czerlinski Whitmore Ortega", 10 subscribers, no playlists, five videos:
+"How Millions of Parameters Avoid Overfitting" short (2022, 290 views) and long (2022), "Arms
+race of models" (2022, plus a 2021 version), and "Hindsight Accountability" (2025).
+
+## One-time setup
+
+1. **Keep the channel name; use "Spotlight on Machine Learning" as the series name.** The channel
+   also has non-ML talks, so a playlist (and a Home-tab section) for the series fits better than
+   renaming the whole channel. Renaming is possible later in YouTube Studio → Customization →
+   Basic info.
+2. **Create the playlist** (do this before the first upload, so you can pick it while
+   uploading): YouTube Studio → Content → Playlists → New playlist.
+   - Title: **Spotlight on Machine Learning**
+   - Description: "Visual explainers of machine learning and statistics, from the Medium
+     publication of the same name. Start with the bias-variance trade-off."
+   - Visibility: Public (the playlist can be public while videos in it are unlisted; unlisted
+     videos don't show to others).
+3. **Use your logo.**
+   - Profile picture: Studio → Customization → Branding → Picture.
+   - Banner: the same page; the logo plus "Spotlight on Machine Learning" on a dark background
+     matches the videos.
+   - Video watermark (optional, same page): a small logo in the corner of every video.
+   - Send me the logo file to add it to thumbnails and end cards.
+4. **Channel description:** Studio → Customization → Basic info. For example: "Visual,
+   intuition-first explainers of machine learning and statistics, made from my Medium
+   publication Spotlight on Machine Learning. Bluesky @jeanimal.bsky.social · X @TheJeanimal"
+5. **Home tab layout:** Studio → Customization → Layout → Featured sections → Add section →
+   Single playlist → "Spotlight on Machine Learning". Put it at the top.
+
+## For each video
+
+1. Upload as **Unlisted** with everything in `UPLOAD.md` (title, description with chapters,
+   tags, thumbnail, playlist, captions file).
+2. Watch it on your phone: thumbnail readable when small, captions on, chapters in the
+   progress bar.
+3. Make it **Public**, or schedule it (Studio → Visibility → Schedule).
+4. Pin a comment with the blog and code links.
+5. Post on social media (`../social/SOCIAL.md`). Post the Short after the full video is public.
+6. When the next part is up, add an end screen to the previous one pointing to it (Studio →
+   Content → the video → Editor → End screen).
+
+## Release plan for this series
+
+| # | Video | When |
+|---|---|---|
+| 1 | Spotlight on the bias-variance trade-off (+ its Short) | Ready now |
+| 2 | How millions of parameters can avoid overfitting | After your review |
+| 3 | How double descent breaks the shackles of the interpolation threshold | After its open items |
+
+Part 1 ends with "That's the next video". Either publish it now with "Part 2 coming soon" in the
+description, or hold it until Part 2 is close and release them about a week apart.
+
+**The 2022 videos:** they cover the same post as Part 2. When Part 2 is public, put "Updated
+version: [link]" at the top of their descriptions and add a card linking to it; keep them up
+(the short one is your most-viewed video), and add the long one to the playlist as an optional
+deep dive.

@@ -43,5 +43,13 @@ do. It would be a separate interactive page linked from the post.
 
 ## Status
 
-Not built yet. Say the word and the five stills above become a `blog_stills.py` here, rendered
-to `media/images/`.
+Built: `blog_stills.py` makes the five stills above; `./render_stills.sh` renders them as
+2400×1350 PNGs into `blog-images/` (committed, so they're on GitHub too):
+
+1. `1-BlogSpotlight.png`: the whole analogy, every label shown
+2. `2-BlogTriangle.png`: the right triangle, with the formula steps
+3. `3-BlogTooFew.png`: the one-line model
+4. `4-BlogTooMany.png`: the floating 3D estimates
+5. `5-BlogUCurve.png`: the mtcars U curve with "bias" and "sampling variance" sides
+
+Not built: a light-background variant and short GIFs. Ask if you want them.
