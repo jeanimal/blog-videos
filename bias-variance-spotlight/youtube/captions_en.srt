@@ -71,35 +71,35 @@ just like more pixels always make a photo more realistic.
 Four by four. Eight by eight. Thirty-two by thirty-two.
 
 19
-00:01:14,779 --> 00:01:18,398
+00:01:14,785 --> 00:01:18,403
 Here's the same thing with real data: predicting cars' fuel
 
 20
-00:01:18,498 --> 00:01:22,053
+00:01:18,503 --> 00:01:22,059
 efficiency from the classic mtcars data set, using 10 cars
 
 21
-00:01:22,153 --> 00:01:25,268
+00:01:22,159 --> 00:01:25,273
 to train. As we give the model more parameters, its
 
 22
-00:01:25,368 --> 00:01:28,167
+00:01:25,373 --> 00:01:28,173
 error on those 10 training cars keeps falling.
 
 23
-00:01:28,267 --> 00:01:32,033
+00:01:28,285 --> 00:01:32,051
 At 10 parameters, it hits zero. With as many parameters as
 
 24
-00:01:32,133 --> 00:01:36,432
+00:01:32,151 --> 00:01:36,450
 training examples, the model can pass exactly through every one of
 
 25
-00:01:36,532 --> 00:01:41,832
+00:01:36,550 --> 00:01:41,849
 them. That's called the interpolation threshold. Add more parameters, and there's
 
 26
-00:01:41,932 --> 00:01:45,231
+00:01:41,949 --> 00:01:45,249
 nothing left to improve: the error is already zero.
 
 27
@@ -175,83 +175,83 @@ model fit to one particular sample lands from that best model. Sampling
 variance is the harder one to picture, so here's an analogy.
 
 45
-00:03:03,795 --> 00:03:07,594
+00:03:03,801 --> 00:03:07,600
 Suppose we're trying to locate a sphere floating in the air.
 
 46
-00:03:07,694 --> 00:03:11,624
+00:03:07,700 --> 00:03:11,629
 Its true location has three dimensions. But our model can only
 
 47
-00:03:11,724 --> 00:03:15,913
+00:03:11,729 --> 00:03:15,919
 describe positions on the floor, in two dimensions. So any model's
 
 48
-00:03:16,013 --> 00:03:18,383
+00:03:16,019 --> 00:03:18,389
 answer is just a shadow of the sphere.
 
 49
-00:03:18,483 --> 00:03:22,436
+00:03:18,489 --> 00:03:22,441
 The best model in this class is the shadow directly under the sphere,
 
 50
-00:03:22,536 --> 00:03:26,547
+00:03:22,541 --> 00:03:26,552
 where a light straight overhead would put it. Even this best shadow is
 
 51
-00:03:26,647 --> 00:03:30,071
+00:03:26,652 --> 00:03:30,077
 off by the sphere's height above the floor. That's the bias.
 
 52
-00:03:31,183 --> 00:03:35,703
+00:03:31,180 --> 00:03:35,700
 But we never get that perfect overhead light. Instead, every sample of data
 
 53
-00:03:35,803 --> 00:03:40,138
+00:03:35,800 --> 00:03:40,135
 is a spotlight mounted somewhere else on the ceiling, and each one casts
 
 54
-00:03:40,238 --> 00:03:44,081
+00:03:40,235 --> 00:03:44,078
 its own shadow: the model we'd fit to that sample. The spread of
 
 55
-00:03:44,181 --> 00:03:47,715
+00:03:44,178 --> 00:03:47,712
 those shadows around the best one is the sampling variance.
 
 56
-00:03:47,816 --> 00:03:51,875
+00:03:47,814 --> 00:03:51,872
 Take one fitted model. Its total error is the distance from its
 
 57
-00:03:51,975 --> 00:03:55,836
+00:03:51,972 --> 00:03:55,833
 shadow to the sphere: the long side of a right triangle. One
 
 58
-00:03:55,936 --> 00:03:59,928
+00:03:55,933 --> 00:03:59,925
 short side is the bias, straight up. The other is this model's
 
 59
-00:04:00,028 --> 00:04:05,275
+00:04:00,025 --> 00:04:05,272
 sampling error, along the floor. By Pythagoras, error squared equals bias squared
 
 60
-00:04:05,375 --> 00:04:10,358
+00:04:05,372 --> 00:04:10,355
 plus sampling error squared. Now average over all the spotlights. The typical
 
 61
-00:04:10,458 --> 00:04:14,912
+00:04:10,455 --> 00:04:14,910
 length of that orange line is its standard deviation, and variance is
 
 62
-00:04:15,012 --> 00:04:20,127
+00:04:15,010 --> 00:04:20,124
 just that standard deviation, squared. So on average, error squared equals bias
 
 63
-00:04:20,227 --> 00:04:24,616
+00:04:20,224 --> 00:04:24,613
 squared plus variance. That leaves out noise in the new data itself,
 
 64
-00:04:24,716 --> 00:04:27,652
+00:04:24,713 --> 00:04:27,650
 which adds one more term in the usual formula.
 
 65
@@ -351,18 +351,6 @@ looked at what happens far past the interpolation threshold.
 That's the next video.
 
 89
-00:06:13,013 --> 00:06:15,900
-The data experiments are on the author's GitHub,
-
-90
-00:06:16,000 --> 00:06:18,763
-linked in the description. The ideas come from
-
-91
-00:06:18,863 --> 00:06:22,996
-Hastie, Tibshirani, and Friedman's Elements of Statistical Learning,
-
-92
-00:06:23,096 --> 00:06:26,233
-and from Belkin and colleagues. Thanks for watching.
+00:06:13,013 --> 00:06:17,161
+Code and references are in the description. Thanks for watching.
 

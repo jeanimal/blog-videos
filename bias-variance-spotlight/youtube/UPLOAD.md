@@ -6,7 +6,7 @@ Everything to paste into YouTube Studio (studio.youtube.com → Create → Uploa
 
 | What | File |
 |---|---|
-| Video | `../media/bias_variance_draft_1080p60.mp4` (6:38, 1080p60, ends with a 10-second series card) |
+| Video | `../media/bias_variance_draft_1080p60.mp4` (6:29, 1080p60, ends with a 10-second series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 

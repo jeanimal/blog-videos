@@ -58,8 +58,8 @@ class MoreData(BlogScene):
 
         data = grid(4, 4).move_to(UP * 0.9 + LEFT * 1.4)
         anchor = data.get_corner(UL)
-        rows_lab = T("examples (rows)", 34).rotate(PI / 2).next_to(data, LEFT, buff=0.3)
-        cols_lab = T("parameters (columns)", 34).next_to(data, UP, buff=0.3)
+        rows_lab = T("examples (rows)", 34).rotate(PI / 2).next_to(data, LEFT, buff=0.3, aligned_edge=UP)
+        cols_lab = T("parameters (columns)", 34).next_to(data, UP, buff=0.3, aligned_edge=LEFT)
         with self.voiceover(
             "It seems obvious that more data is better. A model trained on more data should "
             "predict better, right? But <bookmark mark='two'/>more data can mean two different "
@@ -71,10 +71,10 @@ class MoreData(BlogScene):
             self.play(FadeIn(rows_lab), FadeIn(cols_lab))
             self.wait_until_bookmark("rows")
             taller = grid(8, 4).move_to(anchor, aligned_edge=UL)
-            self.play(Transform(data, taller), rows_lab.animate.next_to(taller, LEFT, buff=0.3), run_time=1.2)
+            self.play(Transform(data, taller), rows_lab.animate.next_to(taller, LEFT, buff=0.3, aligned_edge=UP), run_time=1.2)
             self.wait_until_bookmark("cols")
             wider = grid(8, 12).move_to(anchor, aligned_edge=UL)
-            self.play(Transform(data, wider), cols_lab.animate.next_to(wider, UP, buff=0.3), run_time=1.2)
+            self.play(Transform(data, wider), cols_lab.animate.next_to(wider, UP, buff=0.3, aligned_edge=LEFT), run_time=1.2)
 
         claim = T(r"Using \emph{every} parameter is usually not best.", 38, HIGHLIGHT).move_to(DOWN * 2.15)
         with self.voiceover(
@@ -562,9 +562,7 @@ class Beyond(BlogScene):
               r"\emph{practice and the bias-variance trade-off}", 30, GREY_A),
         ).arrange(DOWN, buff=0.45)
         with self.voiceover(
-            "The data experiments are on the author's GitHub, linked in the description. The ideas come from "
-            "Hastie, Tibshirani, and Friedman's Elements of Statistical Learning, and from Belkin "
-            "and colleagues. Thanks for watching."
+            "Code and references are in the description. Thanks for watching."
         ):
             self.slide_title("Try it yourself")
             self.play(FadeIn(credits, lag_ratio=0.3))
