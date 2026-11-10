@@ -13,7 +13,7 @@ import numpy as np
 from manim import *
 
 from common.style import (BlogScene, BlogScene3D, HIGHLIGHT, TEST_COLOR, TITLE_SIZE, TRAIN_COLOR,
-                          T, load_csv, pyramid)
+                          T, end_card, load_csv, pyramid)
 
 DATA = Path(__file__).parent / "data"
 Y_CAP = 16          # test error axis cap (mpg); the threshold point goes off the chart
@@ -569,6 +569,12 @@ class Beyond(BlogScene):
             self.slide_title("Try it yourself")
             self.play(FadeIn(credits, lag_ratio=0.3))
         self.wait(1)
+
+        # Series end card. YouTube's end-screen elements (next video, subscribe) go over its empty
+        # right half; YouTube allows them in the last 5-20 seconds.
+        card = end_card("How millions of parameters can avoid overfitting")
+        self.play(FadeOut(credits), FadeOut(self._title), FadeIn(card), run_time=1)
+        self.wait(10)
 
 
 class Thumbnail(SpotlightBase):

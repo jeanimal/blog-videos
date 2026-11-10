@@ -6,7 +6,7 @@ Everything to paste into YouTube Studio (studio.youtube.com → Create → Uploa
 
 | What | File |
 |---|---|
-| Video | `../media/bias_variance_draft_1080p60.mp4` (6:26, 1080p60) |
+| Video | `../media/bias_variance_draft_1080p60.mp4` (6:38, 1080p60, ends with a 10-second series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -73,5 +73,7 @@ linear regression, sampling variance, model complexity, double descent, mtcars, 
   (YouTube builds chapters from them).
 - **Visibility:** consider Unlisted first to check it plays correctly with captions, then Public.
   You may also want to wait to make it public until Part 2 is ready, so the "Next" line works.
-- **End screen:** once Part 2 is up, add an end screen element linking to it (the last ~20
-  seconds of this video are the credits, which leaves room).
+- **End screen:** the video ends with a 10-second series card (logo and "Next: How millions of
+  parameters can avoid overfitting" on the left, the right half empty for this). In Studio →
+  the video → Editor → End screen, add elements in the last 10 seconds on the right half:
+  **Subscribe** and **Video** ("Best for viewer" for now; switch it to Part 2 once Part 2 is up).
