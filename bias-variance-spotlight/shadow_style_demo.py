@@ -40,6 +40,8 @@ def shadow_outline(light, center, radius, n=64):
     sil_center = center - (radius ** 2 / d) * u
     sil_radius = radius * np.sqrt(1 - radius ** 2 / d ** 2)
     e1 = np.cross(u, [0, 0, 1.0])
+    if np.linalg.norm(e1) < 1e-9:  # light straight overhead: any horizontal axis works
+        e1 = np.array([1.0, 0, 0])
     e1 /= np.linalg.norm(e1)
     e2 = np.cross(u, e1)
     pts = []
@@ -111,3 +113,56 @@ class RealOrangeShadows(ShadowDemo):
 class SmallerBall(RealOrangeShadows):
     LABEL = r"3. Same as 2, with a smaller ball"
     RADIUS = 0.18
+
+
+class Option3Preview(SpotlightBase):
+    """Option 3 as it would play in the video: smaller ball, orange real shadows, no center dots."""
+
+    RADIUS = 0.18
+
+    def construct(self):  # no narration in the demo
+        self.set_camera_orientation(phi=62 * DEGREES, theta=-55 * DEGREES, zoom=1.05, frame_center=[0.3, 0.3, 1.4])
+        grid = NumberPlane(x_range=[-4, 4, 1], y_range=[-3, 3, 1], x_length=8, y_length=6,
+                           background_line_style={"stroke_color": GREY_C, "stroke_opacity": 0.5},
+                           axis_config={"stroke_opacity": 0})
+        floor = Rectangle(width=8, height=6, stroke_width=0, fill_color=GREY_E, fill_opacity=0.6)
+        sphere = Sphere(center=SPHERE_CENTER, radius=self.RADIUS, resolution=(18, 18)).set_color(TRUTH_COLOR)
+        self.add(floor, grid, sphere)
+        self.begin_ambient_camera_rotation(rate=0.04)
+
+        def shadow(light, color, opacity):
+            return Polygon(*shadow_outline(light, SPHERE_CENTER, self.RADIUS), stroke_width=0,
+                           fill_color=color, fill_opacity=opacity)
+
+        overhead = np.array([SPHERE_CENTER[0], SPHERE_CENTER[1], CEILING])
+        best = shadow_center(overhead, SPHERE_CENTER)
+        best_lamp = lamp_cone(overhead, SPHERE_CENTER)
+        best_shadow = shadow(overhead, WHITE, 0.55)
+        bias = Line(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=7)
+        self.play(FadeIn(best_lamp), Create(DashedLine(overhead, best, color=YELLOW, stroke_opacity=0.5)),
+                  FadeIn(best_shadow), run_time=1.5)
+        self.play(Create(bias), run_time=1)
+
+        lamps = [lamp_cone(L, SPHERE_CENTER) for L in SPOTS]
+        beams = [DashedLine(L, shadow_center(L, SPHERE_CENTER), color=YELLOW, stroke_opacity=0.3, stroke_width=2)
+                 for L in SPOTS]
+        shadows = [shadow(L, SHADOW_COLOR, 0.22) for L in SPOTS]
+        self.play(best_lamp.animate.set_opacity(0.3),
+                  LaggedStart(*[AnimationGroup(FadeIn(l), Create(b), FadeIn(s))
+                                for l, b, s in zip(lamps, beams, shadows)], lag_ratio=0.25), run_time=4)
+
+        centers = [shadow_center(L, SPHERE_CENTER) for L in SPOTS]
+        radius = np.sqrt(np.mean([np.sum((c[:2] - best[:2]) ** 2) for c in centers]))
+        self.play(Create(Circle(radius=radius, color=SHADOW_COLOR, stroke_width=4).move_to(best)), run_time=1)
+
+        across = np.array([0.82, 0.57, 0])
+        one = max(centers, key=lambda q: abs((q - best) @ across))
+        away = (one - best) / np.linalg.norm(one - best)
+        up = np.array([0, 0, 1.0])
+        self.play(*[b.animate.set_opacity(0.1) for b in beams], Create(Line(one, SPHERE_CENTER, color=WHITE, stroke_width=6)),
+                  run_time=1)
+        self.play(Create(Line(best, one, color=SHADOW_COLOR, stroke_width=8)),
+                  Create(VMobject(color=WHITE, stroke_width=4).set_points_as_corners(
+                      [best + 0.3 * away, best + 0.3 * away + 0.3 * up, best + 0.3 * up])), run_time=1)
+        self.wait(4)
+        self.stop_ambient_camera_rotation()
