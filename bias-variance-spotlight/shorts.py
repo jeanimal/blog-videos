@@ -16,7 +16,7 @@ from manim import *
 from common.style import HIGHLIGHT, VOICE, T
 from common.voice import EdgeTTSService
 from scenes import (BIAS_COLOR, CEILING, SHADOW_COLOR, SPHERE_CENTER, TRUTH_COLOR, SpotlightBase,
-                    floor_dot, lights, shadow_of)
+                    best_cast, cast, floor_dot, lamp, lights, shadow_of)
 
 
 MAX_TEXT_WIDTH = 6.6  # the frame is 8 units wide; leave a margin on both sides
@@ -52,11 +52,11 @@ class SpotlightShort(SpotlightBase):
         best = shadow_of(np.array([SPHERE_CENTER[0], SPHERE_CENTER[1], CEILING]))
         radius = np.sqrt(np.mean([np.sum((shadow_of(L)[:2] - best[:2]) ** 2) for L in spots]))
         preview = VGroup(
-            *[Dot3D(L, radius=0.08, color=YELLOW) for L in spots],
+            *[lamp(L) for L in spots],
             *[DashedLine(L, shadow_of(L), color=YELLOW, stroke_opacity=0.35, stroke_width=2) for L in spots],
-            *[floor_dot(shadow_of(L), SHADOW_COLOR, 0.12) for L in spots],
+            *[cast(L) for L in spots],
             Circle(radius=radius, color=SHADOW_COLOR, stroke_width=4).move_to(best),
-            floor_dot(best, WHITE, 0.17), Line(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=9),
+            best_cast(), Line(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=9),
         )
         title = VGroup(T(r"\textbf{Spotlight on the}", 64), T(r"\textbf{bias-variance trade-off}", 64)
                        ).arrange(DOWN, buff=0.2)
@@ -96,9 +96,9 @@ class SpotlightShort(SpotlightBase):
 
         overhead = np.array([SPHERE_CENTER[0], SPHERE_CENTER[1], CEILING])
         best = shadow_of(overhead)
-        lamp = Dot3D(overhead, radius=0.12, color=YELLOW)
+        top_lamp = lamp(overhead)
         beam = DashedLine(overhead, best, color=YELLOW, stroke_opacity=0.7)
-        best_dot = floor_dot(best, WHITE, 0.17)
+        best_dot = best_cast()
         bias_line = Line(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=9)
         bias_tag = self.tag("bias", (best + SPHERE_CENTER) / 2 + np.array([0.5, 0.5, 0.4]), BIAS_COLOR, 48)
         with self.voiceover(
@@ -107,15 +107,15 @@ class SpotlightShort(SpotlightBase):
         ):
             self.wait_until_bookmark("u")
             self.heading(r"\textbf{Bias}", BIAS_COLOR, 80)
-            self.play(FadeOut(floor_tag), FadeIn(lamp), Create(beam), FadeIn(best_dot))
+            self.play(FadeOut(floor_tag), FadeIn(top_lamp), Create(beam), FadeIn(best_dot))
             self.wait_until_bookmark("h")
             self.play(Create(bias_line), FadeIn(bias_tag))
-        self.play(FadeOut(beam, truth_tag), lamp.animate.set_opacity(0.3), run_time=0.5)
+        self.play(FadeOut(beam, truth_tag), top_lamp.animate.set_opacity(0.3), run_time=0.5)
 
         spots = lights(12, seed=3)
-        lamps = VGroup(*[Dot3D(L, radius=0.08, color=YELLOW) for L in spots])
+        lamps = VGroup(*[lamp(L) for L in spots])
         beams = VGroup(*[DashedLine(L, shadow_of(L), color=YELLOW, stroke_opacity=0.35, stroke_width=2) for L in spots])
-        shadows = VGroup(*[floor_dot(shadow_of(L), SHADOW_COLOR, 0.12) for L in spots])
+        shadows = VGroup(*[cast(L) for L in spots])
         radius = np.sqrt(np.mean([np.sum((shadow_of(L)[:2] - best[:2]) ** 2) for L in spots]))
         spread = Circle(radius=radius, color=SHADOW_COLOR, stroke_width=4).move_to(best)
         # Label a lamp toward the left: the narrow frame clips labels on the right.
@@ -133,7 +133,7 @@ class SpotlightShort(SpotlightBase):
             self.wait_until_bookmark("v")
             self.heading(r"\textbf{Variance}", SHADOW_COLOR, 80)
             self.play(FadeOut(lamp_tag), Create(spread))
-        self.play(FadeOut(lamps, beams, lamp), run_time=0.5)
+        self.play(FadeOut(lamps, beams, top_lamp), run_time=0.5)
 
         # The triangle: one shadow's total error splits into bias (up) and sampling error (floor).
         one = max((shadow_of(L) for L in spots), key=lambda q: np.linalg.norm(q - best))
@@ -174,7 +174,7 @@ class SpotlightShort(SpotlightBase):
         line_y = -1.0
         rail = Line([-4, line_y, 0], [4, line_y, 0], color=GREEN, stroke_width=7)
         best1 = np.array([SPHERE_CENTER[0], line_y, 0])
-        on_line = VGroup(*[floor_dot([shadow_of(L)[0], line_y, 0], SHADOW_COLOR, 0.12) for L in spots])
+        on_line = VGroup(*[floor_dot([shadow_of(L)[0], line_y, 0], SHADOW_COLOR, 0.07) for L in spots])
         with self.voiceover(
             "Give the model <bookmark mark='few'/>fewer dimensions, and bias grows while the "
             "spread shrinks."
@@ -182,7 +182,7 @@ class SpotlightShort(SpotlightBase):
             self.wait_until_bookmark("few")
             self.heading(r"Too few dimensions:\\more bias, less spread", GREEN, 56)
             self.play(Create(rail))
-            self.play(Transform(best_dot, floor_dot(best1, WHITE, 0.17)),
+            self.play(Transform(best_dot, floor_dot(best1, WHITE, 0.09)),
                       Transform(bias_line, Line(best1, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=9)),
                       bias_tag.animate.move_to((best1 + SPHERE_CENTER) / 2 + np.array([0.6, 0.4, 0.4])),
                       Transform(shadows, on_line), run_time=1.5)

@@ -1,44 +1,44 @@
 1
-00:00:00,287 --> 00:00:04,086
+00:00:00,300 --> 00:00:04,099
 Suppose we're trying to locate a sphere floating in the air.
 
 2
-00:00:04,186 --> 00:00:08,116
+00:00:04,199 --> 00:00:08,128
 Its true location has three dimensions. But our model can only
 
 3
-00:00:08,216 --> 00:00:12,405
+00:00:08,228 --> 00:00:12,418
 describe positions on the floor, in two dimensions. So any model's
 
 4
-00:00:12,505 --> 00:00:14,875
+00:00:12,518 --> 00:00:14,888
 answer is just a shadow of the sphere.
 
 5
-00:00:14,970 --> 00:00:18,923
+00:00:14,983 --> 00:00:18,935
 The best model in this class is the shadow directly under the sphere,
 
 6
-00:00:19,023 --> 00:00:23,034
+00:00:19,035 --> 00:00:23,047
 where a light straight overhead would put it. Even this best shadow is
 
 7
-00:00:23,134 --> 00:00:26,558
+00:00:23,147 --> 00:00:26,571
 off by the sphere's height above the floor. That's the bias.
 
 8
-00:00:27,670 --> 00:00:32,190
+00:00:27,683 --> 00:00:32,203
 But we never get that perfect overhead light. Instead, every sample of data
 
 9
-00:00:32,290 --> 00:00:36,625
+00:00:32,303 --> 00:00:36,638
 is a spotlight mounted somewhere else on the ceiling, and each one casts
 
 10
-00:00:36,725 --> 00:00:40,568
+00:00:36,738 --> 00:00:40,580
 its own shadow: the model we'd fit to that sample. The spread of
 
 11
-00:00:40,668 --> 00:00:44,100
+00:00:40,680 --> 00:00:44,116
 those shadows around the best one is the sampling variance.
 

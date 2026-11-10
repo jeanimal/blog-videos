@@ -17,7 +17,7 @@ from manim import *
 
 from common.style import BlogScene, HIGHLIGHT, TEST_COLOR, TRAIN_COLOR, T, load_csv
 from scenes import (BIAS_COLOR, CEILING, DATA, SHADOW_COLOR, SPHERE_CENTER, THRESHOLD, TRUTH_COLOR,
-                    SpotlightBase, floor_dot, lights, shadow_of)
+                    SpotlightBase, best_cast, cast, floor_dot, lamp, lights, shadow_of)
 
 SPOTS = lights(12, seed=3)
 OVERHEAD = np.array([SPHERE_CENTER[0], SPHERE_CENTER[1], CEILING])
@@ -42,13 +42,13 @@ class StillBase(SpotlightBase):
         return lab
 
     def spotlights(self, beam_opacity=0.35):
-        self.add(*[Dot3D(L, radius=0.08, color=YELLOW) for L in SPOTS],
+        self.add(*[lamp(L) for L in SPOTS],
                  *[DashedLine(L, shadow_of(L), color=YELLOW, stroke_opacity=beam_opacity, stroke_width=2)
                    for L in SPOTS],
-                 *[floor_dot(shadow_of(L), SHADOW_COLOR, 0.11) for L in SPOTS])
+                 *[cast(L) for L in SPOTS])
 
     def best_and_bias(self):
-        self.add(floor_dot(BEST, WHITE, 0.15), Line(BEST, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=8))
+        self.add(best_cast(), Line(BEST, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=8))
 
 
 class BlogSpotlight(StillBase):
@@ -109,8 +109,8 @@ class BlogTooFew(StillBase):
         self.world()
         best1 = np.array([SPHERE_CENTER[0], self.LINE_Y, 0])
         self.add(Line([-4, self.LINE_Y, 0], [4, self.LINE_Y, 0], color=GREEN, stroke_width=6),
-                 *[floor_dot([shadow_of(L)[0], self.LINE_Y, 0], SHADOW_COLOR, 0.11) for L in SPOTS],
-                 floor_dot(best1, WHITE, 0.15), Line(best1, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=8),
+                 *[floor_dot([shadow_of(L)[0], self.LINE_Y, 0], SHADOW_COLOR, 0.07) for L in SPOTS],
+                 floor_dot(best1, WHITE, 0.09), Line(best1, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=8),
                  DashedLine(np.array([SPHERE_CENTER[0], SPHERE_CENTER[1], 0]), SPHERE_CENTER,
                             color=BIAS_COLOR, stroke_opacity=0.4))
         self.label("model: one line (east-west only)", np.array([-2.4, self.LINE_Y - 0.55, 0]), GREEN)
