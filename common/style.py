@@ -109,6 +109,24 @@ class BlogScene3D(BlogScene, ThreeDScene):
             self.remove(m)  # add_fixed_in_frame_mobjects also adds; let animations add them
 
 
+BRAND = Path(__file__).parent / "brand"
+
+
+def end_card(next_title=None):
+    """Series end card: the logo on the left, the right half left empty for YouTube's end-screen
+    elements (next video, subscribe), which YouTube overlays there. Hold it for 5-20 seconds.
+
+    Uses the PNG: Manim's SVG import drops the logo's color gradients. The PNG sits on the logo's
+    own charcoal (#151518), so it blends in when the video background is that color too."""
+    logo = ImageMobject(str(BRAND / "logo_full.png")).set_height(5.0).move_to(LEFT * 3.6 + UP * 0.5)
+    parts = [logo]
+    if next_title:
+        nxt = VGroup(T("Next:", 30, GREY_B), T(next_title, 32)).arrange(DOWN, buff=0.12)
+        nxt.scale_to_fit_width(min(nxt.width, 6.2)).next_to(logo, DOWN, buff=0.2)
+        parts.append(nxt)
+    return Group(*parts)
+
+
 def pyramid(top_text, branches, highlight_color=HIGHLIGHT):
     """A Minto-pyramid roadmap: governing thought on top, (heading, body) branches below."""
     top_box = RoundedRectangle(width=12.2, height=1.4, corner_radius=0.15, color=highlight_color)

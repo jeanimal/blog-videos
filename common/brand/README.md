@@ -5,7 +5,7 @@ Copies of the paid logo (originals, including print EPS/PDF versions, are in
 
 | File | What it is | Use it for |
 |---|---|---|
-| `logo_dark.svg` | Vector, light text, transparent background (the "_edit" version) | Video title cards and end cards in Manim (`SVGMobject`), anything that needs to scale |
+| `logo_dark.svg` | Vector, light text (the "_edit" version) | Anything outside Manim that needs to scale (web, print). Manim's SVG import drops its color gradients and includes extra elements, so the videos use `logo_full.png` |
 | `logo_full.png` | 1000×1000, on the logo's charcoal `#151518` | Quick previews, social posts |
 | `logo_icon.png` | 800×800 crop: spotlight and brain, no words | YouTube profile picture, watermark, small corner marks on thumbnails |
 | `logo_dark_transparent.png` | 4167×4167, light text, transparent (a slightly different gradient from the "_edit" version, with wide padding) | Large overlays on dark images |
