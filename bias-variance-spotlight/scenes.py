@@ -486,76 +486,131 @@ class Spotlight(SpotlightBase):
 
 class Dimensions(SpotlightBase):
     LINE_Y = -1.0  # the 1D model class: positions along this east-west line only
+    HOLD = 2.0     # seconds to hold each result so it sinks in
+
+    def readout(self, *parts):
+        """A colored summary like 'bias up, spread down', top right, flat on screen."""
+        tex = MathTex(*[p for p, _ in parts], font_size=50)
+        for i, (_, color) in enumerate(parts):
+            tex[i].set_color(color)
+        box = VGroup(BackgroundRectangle(tex, fill_opacity=0.8, buff=0.18), tex)
+        box.to_corner(UR, buff=0.4).shift(DOWN * 0.8)
+        self.fix_in_frame(box)
+        return box
 
     def build(self):
         floor, sphere = self.setup_world()
         spots = lights(12, seed=3)
-        shadows2d = [shadow_of(L) for L in spots]
+        centers = [shadow_of(L) for L in spots]
         best = np.array([SPHERE_CENTER[0], SPHERE_CENTER[1], 0])
-        best_dot = best_cast()
+        best_mark = best_cast()
         bias_line = Line(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=7)
-        shadow_dots = VGroup(*[cast(L) for L in spots])
-        self.add(floor, sphere, best_dot, bias_line, shadow_dots)
+        shadows = VGroup(*[cast(L) for L in spots])
+        self.add(floor, sphere, best_mark, bias_line, shadows)
         self.begin_ambient_camera_rotation(rate=self.ROTATION_RATE)
 
+        # Hand off from shadows to estimates: keep just each shadow's center.
+        self.slide_title("From shadows to estimates")
+        dots = VGroup(*[floor_dot(c, SHADOW_COLOR, ESTIMATE_RADIUS) for c in centers])
+        r2 = np.sqrt(np.mean([np.sum((c[:2] - best[:2]) ** 2) for c in centers]))
+        spread2 = Circle(radius=r2, color=SHADOW_COLOR, stroke_width=3).move_to(best)
+        with self.voiceover(
+            "To compare models, keep just the center of each shadow: <bookmark mark='dots'/>that "
+            "point is the model's estimate. <bookmark mark='circle'/>And this circle shows how far "
+            "the estimates typically spread."
+        ):
+            self.wait_until_bookmark("dots")
+            self.play(*[FadeTransform(sh, d) for sh, d in zip(shadows, dots)], run_time=1.5)
+            self.wait_until_bookmark("circle")
+            self.play(Create(spread2))
+        self.wait(0.5)
+
+        # Too few: a one-line model.
         self.slide_title("Too few dimensions")
         rail = Line([-4, self.LINE_Y, 0], [4, self.LINE_Y, 0], color=GREEN, stroke_width=6)
         best1 = np.array([SPHERE_CENTER[0], self.LINE_Y, 0])
-        on_line = VGroup(*[floor_dot([p[0], self.LINE_Y, 0], SHADOW_COLOR, ESTIMATE_RADIUS) for p in shadows2d])
-        bias1 = Line(best1, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=7)
+        on_line = [np.array([c[0], self.LINE_Y, 0]) for c in centers]
+        r1 = np.sqrt(np.mean([(c[0] - best1[0]) ** 2 for c in on_line]))
+        spread1 = Circle(radius=r1, color=SHADOW_COLOR, stroke_width=4).move_to(best1)
+        old_bias = DashedLine(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_opacity=0.45)
         rail_tag = self.tag("model: one line (east-west only)", np.array([-2.4, self.LINE_Y - 0.55, 0]), GREEN)
         bias_tag = self.tag("bias: larger", (best1 + SPHERE_CENTER) / 2 + np.array([1.1, 0.3, 0.4]), BIAS_COLOR)
-        spread_tag = self.tag("spread: smaller", np.array([2.6, self.LINE_Y + 0.45, 0]), SHADOW_COLOR)
+        spread_tag = self.tag("spread: smaller", best1 + np.array([r1 + 1.1, 0.35, 0]), SHADOW_COLOR)
+        few = self.readout((r"\text{bias}\uparrow", BIAS_COLOR), (r"\qquad", WHITE),
+                           (r"\text{spread}\downarrow", SHADOW_COLOR))
         with self.voiceover(
             "Now restrict the model even more: <bookmark mark='line'/>it can only say where along "
             "one line the sphere is, east-west only. The best answer is now the closest point on "
-            "the line, <bookmark mark='bias'/>farther from the sphere, so bias goes up. But "
-            "<bookmark mark='snap'/>every shadow is forced onto the same line, so they can't scatter "
-            "as much, and sampling variance goes down. Is that a better model? It depends on which "
-            "effect is bigger."
+            "the line, <bookmark mark='bias'/>farther from the sphere. So bias goes up. "
+            "<bookmark mark='snap'/>And every estimate is forced onto that line, so they can't "
+            "scatter as much. <bookmark mark='spread'/>Compare the spread before and after: it "
+            "shrinks. <bookmark mark='both'/>More bias, less variance. Is that a better model? It "
+            "depends on which effect is bigger."
         ):
             self.wait_until_bookmark("line")
             self.play(Create(rail), FadeIn(rail_tag))
             self.wait_until_bookmark("bias")
-            self.play(Transform(best_dot, floor_dot(best1, WHITE, 0.09)), Transform(bias_line, bias1),
-                      FadeIn(bias_tag))
+            self.add(old_bias)
+            self.play(Transform(best_mark, floor_dot(best1, WHITE, 0.09)),
+                      Transform(bias_line, Line(best1, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=7)),
+                      FadeIn(bias_tag), run_time=1.5)
             self.wait_until_bookmark("snap")
-            self.play(Transform(shadow_dots, on_line), FadeIn(spread_tag), run_time=1.5)
-        self.play(FadeOut(rail_tag, bias_tag, spread_tag))
+            self.play(*[d.animate.move_to(p) for d, p in zip(dots, on_line)], run_time=1.5)
+            self.wait_until_bookmark("spread")
+            self.play(spread2.animate.set_stroke(opacity=0.3), Create(spread1), FadeIn(spread_tag), run_time=1.5)
+            self.wait_until_bookmark("both")
+            self.play(FadeIn(few))
+        self.wait(self.HOLD)
+        self.play(FadeOut(rail_tag, bias_tag, spread_tag, few))
 
+        # Too many: back to the floor, then let the model estimate height too.
         self.slide_title("Too many dimensions")
         rng = np.random.default_rng(7)
         # A 3D model can put its estimate anywhere, so the best model sits on the sphere itself
         # (no bias), but the estimates scatter in height too, and more widely.
-        cloud = VGroup(*[
-            Dot3D(SPHERE_CENTER + rng.normal(0, [0.75, 0.75, 0.75]), radius=0.07, color=SHADOW_COLOR)
-            for _ in range(24)
-        ])
+        cloud_pts = [SPHERE_CENTER + d for d in rng.normal(0, 1.0, (12, 3))]
+        cloud_pts = [np.array([p[0], p[1], max(p[2], 0.25)]) for p in cloud_pts]
+        r3 = np.sqrt(np.mean([np.sum((p - SPHERE_CENTER) ** 2) for p in cloud_pts]))
+        shell = Sphere(center=SPHERE_CENTER, radius=r3, resolution=(18, 18))
+        shell.set_color(SHADOW_COLOR).set_opacity(0.07)
+        cloud = VGroup(*[Dot3D(p, radius=0.07, color=SHADOW_COLOR) for p in cloud_pts])
         model_note = self.note(T("model: three dimensions (it can float)", 32, GREY_A))
         zero_tag = self.tag("bias: zero", SPHERE_CENTER + np.array([0, 0, 0.75]), BIAS_COLOR)
-        cloud_tag = self.tag("spread: larger, in every direction", SPHERE_CENTER + np.array([1.9, 0, -0.9]),
+        cloud_tag = self.tag("spread: larger, in every direction", SPHERE_CENTER + np.array([2.1, 0, -1.0]),
                              SHADOW_COLOR)
+        many = self.readout((r"\text{bias} = 0", BIAS_COLOR), (r"\qquad", WHITE),
+                            (r"\text{spread}\uparrow", SHADOW_COLOR))
         extra = self.note(T(r"4 or 5 dimensions: still no bias,\\but noise casts shadows in the extra ones too",
                             32, GREY_A))
+        self.play(FadeOut(rail, spread1, old_bias),
+                  Transform(best_mark, floor_dot(best, WHITE, 0.09)),
+                  Transform(bias_line, Line(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=7)),
+                  *[d.animate.move_to(c) for d, c in zip(dots, centers)],
+                  spread2.animate.set_stroke(opacity=1), run_time=1.5)
         with self.voiceover(
-            "Go the other way. <bookmark mark='up'/>Let the model estimate height as well. Now the "
-            "best model sits right on the sphere: <bookmark mark='zero'/>zero bias. But with three "
-            "numbers to estimate from noisy data, <bookmark mark='cloud'/>the estimates scatter in "
-            "every direction, including up and down. More variance. "
-            "<bookmark mark='more'/>Add a fourth or fifth dimension, and bias stays at zero, but "
-            "noisy data casts shadows in those extra dimensions too, and the variance keeps growing."
+            "Now go the other way, starting again from the floor. <bookmark mark='up'/>Let the "
+            "model estimate height as well. <bookmark mark='zero'/>The best model is now the truth "
+            "itself, so the bias shrinks to zero. <bookmark mark='cloud'/>But with three numbers to "
+            "estimate from noisy data, the estimates scatter in every direction, including up and "
+            "down. <bookmark mark='spread'/>The spread grows. <bookmark mark='both'/>No bias, more "
+            "variance. <bookmark mark='more'/>Add a fourth or fifth dimension, and bias stays at "
+            "zero, but noise casts shadows in those extra dimensions too, and the variance keeps "
+            "growing."
         ):
-            self.play(FadeOut(rail), FadeOut(shadow_dots))
             self.wait_until_bookmark("up")
             self.play(FadeIn(model_note))
             self.wait_until_bookmark("zero")
-            self.play(FadeOut(bias_line), best_dot.animate.move_to(SPHERE_CENTER).set_opacity(0), FadeIn(zero_tag))
+            self.play(bias_line.animate.put_start_and_end_on(SPHERE_CENTER + np.array([0, 0, -0.02]), SPHERE_CENTER),
+                      best_mark.animate.move_to(SPHERE_CENTER).set_opacity(0), FadeIn(zero_tag), run_time=1.5)
             self.wait_until_bookmark("cloud")
-            self.play(LaggedStart(*[FadeIn(c, scale=0.5) for c in cloud], lag_ratio=0.08), FadeIn(cloud_tag),
-                      run_time=2.5)
+            self.play(*[ReplacementTransform(d, c) for d, c in zip(dots, cloud)], FadeIn(cloud_tag), run_time=2.5)
+            self.wait_until_bookmark("spread")
+            self.play(spread2.animate.set_stroke(opacity=0.3), FadeIn(shell), run_time=1.5)
+            self.wait_until_bookmark("both")
+            self.play(FadeIn(many))
             self.wait_until_bookmark("more")
             self.play(FadeOut(model_note), FadeIn(extra))
-        self.wait(1)
+        self.wait(self.HOLD)
         self.stop_ambient_camera_rotation()
 
 
