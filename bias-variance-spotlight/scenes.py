@@ -714,10 +714,10 @@ class Title(SpotlightBase):
         self.add(floor, sphere)
         self.begin_ambient_camera_rotation(rate=0.05)
         with self.voiceover(
-            "Spotlight on the bias-variance trade-off. <bookmark mark='p'/>By the end of this video, "
-            "this picture of spotlights and shadows will explain an equation that's famous in "
-            "machine learning, but rarely understood intuitively: <bookmark mark='eq'/>error squared "
-            "equals bias squared plus variance."
+            "Spotlight on the bias-variance trade-off. <bookmark mark='p'/>At its heart is an "
+            "equation that's famous in machine learning, but rarely understood intuitively: "
+            "<bookmark mark='eq'/>error squared equals bias squared plus variance. By the end of "
+            "this video, this picture of spotlights and shadows will explain it."
         ):
             self.play(FadeIn(title_box), FadeIn(title), FadeIn(byline),
                       LaggedStart(*[FadeIn(m) for m in preview], lag_ratio=0.03), run_time=1.5)
