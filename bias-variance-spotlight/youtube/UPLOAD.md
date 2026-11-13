@@ -6,7 +6,7 @@ Everything to paste into YouTube Studio (studio.youtube.com → Create → Uploa
 
 | What | File |
 |---|---|
-| Video | `../media/bias_variance_draft_1080p60.mp4` (6:29, 1080p60, ends with a 10-second series card) |
+| Video | `../media/bias_variance_draft_1080p60.mp4` (6:54, 1080p60, ends with a 10-second series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -27,15 +27,16 @@ Next: How millions of parameters can avoid overfitting (double descent).
 Chapters
 0:00 Is more data always better?
 0:35 The plan
-1:01 Fitting: more parameters always help
+1:00 Fitting: more parameters always help
 1:45 Predicting: the U-shaped curve
 2:39 Two kinds of error: bias and variance
 3:03 The spotlight analogy
-3:47 Error² = bias² + variance
-4:28 Too few dimensions
-4:55 Too many dimensions
-5:22 The bias-variance trade-off
-5:52 Beyond bias-variance
+3:50 Error² = bias² + variance
+4:30 From shadows to estimates
+4:42 Too few dimensions
+5:15 Too many dimensions
+5:46 The bias-variance trade-off
+6:16 Beyond bias-variance
 
 Blog post: https://medium.com/spotlight-on-machine-learning/the-bias-variance-trade-off-6e23ba19c92c
 Data experiments (R): https://github.com/jeanimal/farewell_bias_variance

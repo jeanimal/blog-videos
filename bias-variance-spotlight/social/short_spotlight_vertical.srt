@@ -31,46 +31,54 @@ The best shadow sits right underneath. The sphere's height above it
 is the bias: error even the best model can't remove.
 
 9
-00:00:29,695 --> 00:00:32,539
-But you never get that perfect light. Each sample
+00:00:29,695 --> 00:00:33,022
+But you never get that perfect light. Each sample of data is
 
 10
-00:00:32,639 --> 00:00:35,543
-of data is a spotlight somewhere else, casting its
+00:00:33,122 --> 00:00:37,306
+a spotlight somewhere else, casting its own shadow. Each shadow's center is
 
 11
-00:00:35,643 --> 00:00:38,547
-own shadow. Their spread is the sampling variance.
+00:00:37,406 --> 00:00:41,019
+that model's estimate, and their spread is the sampling variance.
 
 12
-00:00:39,162 --> 00:00:42,846
-Pick one shadow. Its error, up to the sphere, is the long
+00:00:41,628 --> 00:00:45,349
+Pick one estimate. Its error, up to the sphere, is the long
 
 13
-00:00:42,946 --> 00:00:47,362
+00:00:45,449 --> 00:00:49,753
 side of a right triangle: bias straight up, and sampling error along
 
 14
-00:00:47,462 --> 00:00:52,607
+00:00:49,853 --> 00:00:54,870
 the floor. By Pythagoras, error squared equals bias squared plus sampling error
 
 15
-00:00:52,707 --> 00:00:56,990
+00:00:54,970 --> 00:00:59,144
 squared. Averaged over spotlights, that last term is the variance.
 
 16
-00:00:57,595 --> 00:00:59,523
-Give the model fewer dimensions, and
+00:00:59,745 --> 00:01:03,173
+Now give the model fewer dimensions: just one line. The
 
 17
-00:00:59,623 --> 00:01:01,551
-bias grows while the spread shrinks.
+00:01:03,273 --> 00:01:06,445
+best point moves away from the ball: more bias. But
 
 18
-00:01:01,662 --> 00:01:06,074
-Give it more, and bias vanishes, but the estimates scatter everywhere.
+00:01:06,545 --> 00:01:10,037
+every estimate lands on the line, so the spread shrinks.
 
 19
-00:01:06,178 --> 00:01:09,990
+00:01:13,145 --> 00:01:17,062
+Now give it more: let it estimate height too. The bias vanishes.
+
+20
+00:01:17,162 --> 00:01:21,205
+But the estimates scatter in every direction, so the spread grows.
+
+21
+00:01:23,312 --> 00:01:27,124
 That's the bias-variance trade-off. Full video on the channel.
 

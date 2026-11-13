@@ -9,9 +9,9 @@ Replace `[VIDEO]` with the YouTube link and `[POST]` with the Medium link
 |---|---|
 | `square_1080.jpg` | LinkedIn, Facebook and Instagram feeds (1:1) |
 | `landscape_1200x675.jpg` | X, Bluesky, Threads, Mastodon (16:9) |
-| `clip_spotlight.mp4` | 44-second clip of the spotlight analogy, for posting as native video (not in git: download it from the GitHub release, or re-cut it; see below) |
+| `clip_spotlight.mp4` | 46-second clip of the spotlight analogy, for posting as native video (not in git: download it from the GitHub release, or re-cut it; see below) |
 | `clip_spotlight.srt` | Captions for the clip (LinkedIn and Facebook let you upload them) |
-| `short_spotlight_vertical.mp4` | 71-second vertical (1080×1920) YouTube Short, also fine for Instagram Reels and TikTok (not in git: on the GitHub release; source is `../shorts.py`) |
+| `short_spotlight_vertical.mp4` | 88-second vertical (1080×1920) YouTube Short, also fine for Instagram Reels and TikTok (not in git: on the GitHub release; source is `../shorts.py`) |
 | `short_spotlight_vertical.srt` | Captions for the Short |
 | `../youtube/thumbnail.jpg` | The YouTube thumbnail, if you prefer it |
 
