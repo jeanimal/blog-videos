@@ -301,15 +301,29 @@ def shadow_outline(light, center=SPHERE_CENTER, radius=SPHERE_RADIUS, n=64):
     return pts
 
 
-def cast(light, color=SHADOW_COLOR, opacity=SHADOW_OPACITY, dot=ESTIMATE_RADIUS):
-    """A lamp's shadow of the ball, plus a solid dot at its center (the estimate)."""
+def cast(light, color=SHADOW_COLOR, opacity=SHADOW_OPACITY, show_dot=False):
+    """A lamp's shadow of the ball, as VGroup(patch, dot). The dot marks the shadow's center (the
+    model's estimate). It's hidden unless show_dot: it only appears when something is measured."""
     patch = Polygon(*shadow_outline(light), stroke_width=0, fill_color=color, fill_opacity=opacity)
-    return VGroup(patch, floor_dot(shadow_of(light), color, dot))
+    dot = floor_dot(shadow_of(light), color, ESTIMATE_RADIUS)
+    if not show_dot:
+        dot.set_fill(opacity=0)
+    return VGroup(patch, dot)
+
+
+def show_dots(*casts):
+    """Animations that reveal the center dots of the given casts."""
+    return [c[1].animate.set_fill(opacity=0.95) for c in casts]
+
+
+def hide_dots(*casts):
+    return [c[1].animate.set_fill(opacity=0) for c in casts]
 
 
 def best_cast():
-    """The shadow straight under the ball: the best model in the class."""
-    return cast(OVERHEAD, WHITE, 0.45, 0.09)
+    """The shadow straight under the ball: the best model in the class. No dot: the red bias line
+    starts at its center."""
+    return cast(OVERHEAD, WHITE, 0.45)
 
 
 class SpotlightBase(BlogScene3D):
