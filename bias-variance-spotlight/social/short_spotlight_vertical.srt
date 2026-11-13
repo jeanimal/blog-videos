@@ -23,62 +23,62 @@ Picture the truth as a sphere floating in the air. Your model
 can only describe the floor, so its answer is a shadow.
 
 7
-00:00:22,062 --> 00:00:25,975
+00:00:22,066 --> 00:00:25,979
 The best shadow sits right underneath. The sphere's height above it
 
 8
-00:00:26,075 --> 00:00:29,090
+00:00:26,079 --> 00:00:29,094
 is the bias: error even the best model can't remove.
 
 9
-00:00:29,695 --> 00:00:33,022
+00:00:29,700 --> 00:00:33,027
 But you never get that perfect light. Each sample of data is
 
 10
-00:00:33,122 --> 00:00:37,306
+00:00:33,127 --> 00:00:37,311
 a spotlight somewhere else, casting its own shadow. Each shadow's center is
 
 11
-00:00:37,406 --> 00:00:41,019
+00:00:37,411 --> 00:00:41,024
 that model's estimate, and their spread is the sampling variance.
 
 12
-00:00:41,628 --> 00:00:45,349
+00:00:41,633 --> 00:00:45,354
 Pick one estimate. Its error, up to the sphere, is the long
 
 13
-00:00:45,449 --> 00:00:49,753
+00:00:45,454 --> 00:00:49,758
 side of a right triangle: bias straight up, and sampling error along
 
 14
-00:00:49,853 --> 00:00:54,870
+00:00:49,858 --> 00:00:54,874
 the floor. By Pythagoras, error squared equals bias squared plus sampling error
 
 15
-00:00:54,970 --> 00:00:59,144
+00:00:54,974 --> 00:00:59,149
 squared. Averaged over spotlights, that last term is the variance.
 
 16
-00:00:59,745 --> 00:01:03,173
+00:00:59,750 --> 00:01:03,178
 Now give the model fewer dimensions: just one line. The
 
 17
-00:01:03,273 --> 00:01:06,445
+00:01:03,278 --> 00:01:06,449
 best point moves away from the ball: more bias. But
 
 18
-00:01:06,545 --> 00:01:10,037
+00:01:06,549 --> 00:01:10,042
 every estimate lands on the line, so the spread shrinks.
 
 19
-00:01:13,145 --> 00:01:17,062
+00:01:13,150 --> 00:01:17,067
 Now give it more: let it estimate height too. The bias vanishes.
 
 20
-00:01:17,162 --> 00:01:21,205
+00:01:17,167 --> 00:01:21,210
 But the estimates scatter in every direction, so the spread grows.
 
 21
-00:01:23,312 --> 00:01:27,124
+00:01:23,316 --> 00:01:27,128
 That's the bias-variance trade-off. Full video on the channel.
 

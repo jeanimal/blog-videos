@@ -46,7 +46,7 @@ class SpotlightShort(SpotlightBase):
 
     def build(self):
         floor, sphere = self.setup_world()
-        self.set_camera_orientation(phi=64 * DEGREES, theta=-55 * DEGREES, zoom=1.3, frame_center=[0.3, 0.3, 1.7])
+        self.set_camera_orientation(phi=64 * DEGREES, theta=-55 * DEGREES, zoom=1.05, frame_center=[0.3, 0.3, 1.6])
         # Opening: the title over a preview of the finished picture, then the equation it explains.
         spots = lights(12, seed=3)
         best = shadow_of(np.array([SPHERE_CENTER[0], SPHERE_CENTER[1], CEILING]))
@@ -79,7 +79,7 @@ class SpotlightShort(SpotlightBase):
         self.play(FadeOut(preview, title, formula_box, formula, floor, sphere), run_time=0.7)
         self.stop_ambient_camera_rotation()
         floor, sphere = self.setup_world()  # fresh objects for the step-by-step build
-        self.set_camera_orientation(phi=64 * DEGREES, theta=-55 * DEGREES, zoom=1.3, frame_center=[0.3, 0.3, 1.7])
+        self.set_camera_orientation(phi=64 * DEGREES, theta=-55 * DEGREES, zoom=1.05, frame_center=[0.3, 0.3, 1.6])
 
         self.heading(r"Let's build it up")
         truth_tag = self.tag("the truth", SPHERE_CENTER + np.array([1.2, 0, 0.3]), TRUTH_COLOR, 44)
