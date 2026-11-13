@@ -13,10 +13,10 @@
 - BasicTeX (TeX Live 2026) plus the extra tlmgr packages Manim needs (list in README). MathTex + gTTS test render worked 2026-10-28.
 - Leave the old venv at `~/PycharmProjects/manimSphere/.venv` alone (it was painful to set up).
 
-## Status (2026-11-09)
+## Status (2026-11-13)
 Environment fully working (macOS 27, brew, ffmpeg, sox, BasicTeX + packages, venv). Repo created 2026-10-28.
 Series of three videos (see README):
-1. `bias-variance-spotlight/`: draft 2 rendered 2026-11-09 after the user's review: caption-safe layout, labels drawn directly on the 3D picture (no corner legends), "best model with this many parameters", variance explained as (std. dev. of sampling error)², jsfiddle credit replaced with "Animations made with Manim". Not yet re-watched by the user; not pushed or released.
+1. `bias-variance-spotlight/`: draft 2, approved for YouTube but not uploaded yet (as of 2026-11-13). Latest render (6:54) has cone lamps, true computed shadows on a smaller ball, center dots only when measuring (spread circle, triangle), a "From shadows to estimates" handoff, slower too-few/too-many beats with readouts, the series end card (black logo), and third-person narration. Also: an 88 s vertical Short (`shorts.py`), a 46 s social clip, thumbnail, social images, blog stills, upload kit (`youtube/`), channel setup and social kit. The user is reviewing the slower dimension beats. Everything is on GitHub release `bias-variance-draft-2`. Folder guide: `bias-variance-spotlight/README.md`.
 2. `millions-of-parameters-misspecified-features/`: draft 1 rendered 2026-11-08, not yet reviewed. Still needs the same caption-safe pass (bottom text in Puzzle, TwoDatasets, PhoneLocation, GrabBag, Results, Why, WhatToDo, Credits) and direct labels where it uses legends. Its plots already use the new shared axes.
 3. `double-descent-interpolation-threshold/`: draft 4 released on GitHub 2026-11-08. Open feedback in its VIDEO_PLAN.md (font, visible shackles, ridge motivation, w1/w2 naming). Predates `common/`.
 Shared code in `common/`: voice (edge-tts, with a fix so cached audio uses the current text's bookmarks), style (titles, plots, caption-safe zone, pyramid), join (aligned audio plus merged exact-text .srt, embedded as a subtitle track; upload the .srt to YouTube).
