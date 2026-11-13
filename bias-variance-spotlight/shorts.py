@@ -113,30 +113,35 @@ class SpotlightShort(SpotlightBase):
         self.play(FadeOut(beam, truth_tag), top_lamp.animate.set_opacity(0.3), run_time=0.5)
 
         spots = lights(12, seed=3)
+        centers = [shadow_of(L) for L in spots]
         lamps = VGroup(*[lamp(L) for L in spots])
         beams = VGroup(*[DashedLine(L, shadow_of(L), color=YELLOW, stroke_opacity=0.35, stroke_width=2) for L in spots])
         shadows = VGroup(*[cast(L) for L in spots])
-        radius = np.sqrt(np.mean([np.sum((shadow_of(L)[:2] - best[:2]) ** 2) for L in spots]))
+        dots = VGroup(*[floor_dot(c, SHADOW_COLOR, 0.08) for c in centers])
+        radius = np.sqrt(np.mean([np.sum((c[:2] - best[:2]) ** 2) for c in centers]))
         spread = Circle(radius=radius, color=SHADOW_COLOR, stroke_width=4).move_to(best)
         # Label a lamp toward the left: the narrow frame clips labels on the right.
         k = int(np.argmin([L[0] - L[1] for L in spots]))
         lamp_tag = self.tag(r"one data\\sample", spots[k] + np.array([0.3, 0, 0.6]), YELLOW, 40)
         with self.voiceover(
             "But you never get that perfect light. <bookmark mark='l'/>Each sample of data is a "
-            "spotlight somewhere else, casting its own shadow. <bookmark mark='v'/>Their spread "
-            "is the sampling variance."
+            "spotlight somewhere else, casting its own shadow. <bookmark mark='c'/>Each shadow's "
+            "center is that model's estimate, <bookmark mark='v'/>and their spread is the sampling "
+            "variance."
         ):
             self.wait_until_bookmark("l")
             self.play(LaggedStart(*[AnimationGroup(FadeIn(l), Create(b), FadeIn(s))
                                     for l, b, s in zip(lamps, beams, shadows)], lag_ratio=0.2),
                       FadeIn(lamp_tag), run_time=2.5)
+            self.wait_until_bookmark("c")
+            self.play(FadeOut(lamp_tag), *[FadeTransform(sh, d) for sh, d in zip(shadows, dots)], run_time=1.2)
             self.wait_until_bookmark("v")
             self.heading(r"\textbf{Variance}", SHADOW_COLOR, 80)
-            self.play(FadeOut(lamp_tag), Create(spread))
+            self.play(Create(spread))
         self.play(FadeOut(lamps, beams, top_lamp), run_time=0.5)
 
-        # The triangle: one shadow's total error splits into bias (up) and sampling error (floor).
-        one = max((shadow_of(L) for L in spots), key=lambda q: np.linalg.norm(q - best))
+        # The triangle: one estimate's total error splits into bias (up) and sampling error (floor).
+        one = max(centers, key=lambda q: np.linalg.norm(q - best))
         away = (one - best) / np.linalg.norm(one - best)
         up = np.array([0, 0, 1.0])
         err_line = Line(one, SPHERE_CENTER, color=WHITE, stroke_width=7)
@@ -154,7 +159,7 @@ class SpotlightShort(SpotlightBase):
         steps_box = BackgroundRectangle(steps, fill_opacity=0.85, buff=0.25)
         self.fix_in_frame(steps_box, steps)
         with self.voiceover(
-            "Pick one shadow. <bookmark mark='e'/>Its error, up to the sphere, is the long side of "
+            "Pick one estimate. <bookmark mark='e'/>Its error, up to the sphere, is the long side of "
             "a right triangle: bias straight up, and <bookmark mark='s'/>sampling error along the "
             "floor. <bookmark mark='p'/>By Pythagoras, error squared equals bias squared plus "
             "sampling error squared. <bookmark mark='a'/>Averaged over spotlights, that last term "
@@ -162,42 +167,76 @@ class SpotlightShort(SpotlightBase):
         ):
             self.wait_until_bookmark("e")
             self.heading(r"\textbf{Pythagoras}", WHITE, 80)
-            self.play(FadeOut(spread), Create(err_line), FadeIn(err_tag))
+            self.play(spread.animate.set_stroke(opacity=0.3), Create(err_line), FadeIn(err_tag))
             self.wait_until_bookmark("s")
             self.play(Create(samp_line), Create(corner), FadeIn(samp_tag))
             self.wait_until_bookmark("p")
             self.play(FadeIn(steps_box), Write(steps[0]))
             self.wait_until_bookmark("a")
             self.play(Write(steps[1]))
-        self.play(FadeOut(err_line, samp_line, corner, err_tag, samp_tag, steps_box, steps), run_time=0.5)
+        self.play(FadeOut(err_line, samp_line, corner, err_tag, samp_tag, steps_box, steps),
+                  spread.animate.set_stroke(opacity=1), run_time=0.5)
 
+        # Too few dimensions: a one-line model.
         line_y = -1.0
         rail = Line([-4, line_y, 0], [4, line_y, 0], color=GREEN, stroke_width=7)
         best1 = np.array([SPHERE_CENTER[0], line_y, 0])
-        on_line = VGroup(*[floor_dot([shadow_of(L)[0], line_y, 0], SHADOW_COLOR, 0.07) for L in spots])
+        on_line = [np.array([c[0], line_y, 0]) for c in centers]
+        r1 = np.sqrt(np.mean([(c[0] - best1[0]) ** 2 for c in on_line]))
+        spread1 = Circle(radius=r1, color=SHADOW_COLOR, stroke_width=5).move_to(best1)
+        old_bias = DashedLine(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_opacity=0.45)
         with self.voiceover(
-            "Give the model <bookmark mark='few'/>fewer dimensions, and bias grows while the "
+            "Now give the model <bookmark mark='few'/>fewer dimensions: just one line. "
+            "<bookmark mark='b'/>The best point moves away from the ball: more bias. "
+            "<bookmark mark='s'/>But every estimate lands on the line, <bookmark mark='sp'/>so the "
             "spread shrinks."
         ):
             self.wait_until_bookmark("few")
-            self.heading(r"Too few dimensions:\\more bias, less spread", GREEN, 56)
+            self.heading(r"Too few dimensions", GREEN, 64)
             self.play(Create(rail))
+            self.wait_until_bookmark("b")
+            self.add(old_bias)
             self.play(Transform(best_dot, floor_dot(best1, WHITE, 0.09)),
                       Transform(bias_line, Line(best1, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=9)),
                       bias_tag.animate.move_to((best1 + SPHERE_CENTER) / 2 + np.array([0.6, 0.4, 0.4])),
-                      Transform(shadows, on_line), run_time=1.5)
+                      run_time=1.2)
+            self.wait_until_bookmark("s")
+            self.play(*[d.animate.move_to(p) for d, p in zip(dots, on_line)], run_time=1.2)
+            self.wait_until_bookmark("sp")
+            self.play(spread.animate.set_stroke(opacity=0.3), Create(spread1))
+        self.heading(r"Too few dimensions:\\more bias, less spread", GREEN, 56)
+        self.wait(1.5)
 
+        # Too many dimensions: back to the floor, then let the model estimate height too.
         rng = np.random.default_rng(7)
-        cloud = VGroup(*[Dot3D(SPHERE_CENTER + rng.normal(0, 0.75, 3), radius=0.08, color=SHADOW_COLOR)
-                         for _ in range(24)])
+        cloud_pts = [SPHERE_CENTER + d for d in rng.normal(0, 1.0, (12, 3))]
+        cloud_pts = [np.array([p[0], p[1], max(p[2], 0.25)]) for p in cloud_pts]
+        r3 = np.sqrt(np.mean([np.sum((p - SPHERE_CENTER) ** 2) for p in cloud_pts]))
+        shell = Sphere(center=SPHERE_CENTER, radius=r3, resolution=(18, 18))
+        shell.set_color(SHADOW_COLOR).set_opacity(0.07)
+        cloud = VGroup(*[Dot3D(p, radius=0.08, color=SHADOW_COLOR) for p in cloud_pts])
+        self.play(FadeOut(rail, spread1, old_bias),
+                  Transform(best_dot, floor_dot(best, WHITE, 0.09)),
+                  Transform(bias_line, Line(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=9)),
+                  bias_tag.animate.move_to((best + SPHERE_CENTER) / 2 + np.array([0.5, 0.5, 0.4])),
+                  *[d.animate.move_to(c) for d, c in zip(dots, centers)],
+                  spread.animate.set_stroke(opacity=1), run_time=1)
         with self.voiceover(
-            "Give it <bookmark mark='more'/>more, and bias vanishes, but the estimates scatter "
-            "everywhere."
+            "Now give it <bookmark mark='more'/>more: let it estimate height too. "
+            "<bookmark mark='z'/>The bias vanishes. <bookmark mark='c'/>But the estimates scatter "
+            "in every direction, <bookmark mark='sp'/>so the spread grows."
         ):
             self.wait_until_bookmark("more")
-            self.heading(r"Too many dimensions:\\no bias, more spread", SHADOW_COLOR, 56)
-            self.play(FadeOut(rail, shadows, bias_line, bias_tag, best_dot))
-            self.play(LaggedStart(*[FadeIn(c, scale=0.5) for c in cloud], lag_ratio=0.06), run_time=1.5)
+            self.heading(r"Too many dimensions", SHADOW_COLOR, 64)
+            self.wait_until_bookmark("z")
+            self.play(bias_line.animate.put_start_and_end_on(SPHERE_CENTER + np.array([0, 0, -0.02]), SPHERE_CENTER),
+                      best_dot.animate.move_to(SPHERE_CENTER).set_opacity(0), FadeOut(bias_tag), run_time=1.2)
+            self.wait_until_bookmark("c")
+            self.play(*[ReplacementTransform(d, c) for d, c in zip(dots, cloud)], run_time=1.8)
+            self.wait_until_bookmark("sp")
+            self.play(spread.animate.set_stroke(opacity=0.3), FadeIn(shell))
+        self.heading(r"Too many dimensions:\\no bias, more spread", SHADOW_COLOR, 56)
+        self.wait(1.5)
 
         end = VGroup(T(r"\textbf{The bias-variance}", 64), T(r"\textbf{trade-off}", 64),
                      T(r"Full video on the channel", 44, HIGHLIGHT)).arrange(DOWN, buff=0.25)
