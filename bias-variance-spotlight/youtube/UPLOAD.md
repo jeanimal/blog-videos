@@ -6,7 +6,7 @@ Everything to paste into YouTube Studio (studio.youtube.com → Create → Uploa
 
 | What | File |
 |---|---|
-| Video | `../media/bias_variance_draft_1080p60.mp4` (6:54, 1080p60, ends with a 10-second series card) |
+| Video | `../media/bias_variance_draft_1080p60.mp4` (7:06, 1080p60, ends with a 10-second series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -25,18 +25,19 @@ Part 1 of a series on why huge models (like deep neural nets) can avoid overfitt
 Next: How millions of parameters can avoid overfitting (double descent).
 
 Chapters
-0:00 Is more data always better?
-0:35 The plan
-1:00 Fitting: more parameters always help
-1:45 Predicting: the U-shaped curve
-2:39 Two kinds of error: bias and variance
-3:03 The spotlight analogy
-3:50 Error² = bias² + variance
-4:30 From shadows to estimates
-4:42 Too few dimensions
-5:15 Too many dimensions
-5:46 The bias-variance trade-off
-6:16 Beyond bias-variance
+0:00 The equation at the heart of the bias-variance trade-off
+0:18 Is more data always better?
+0:47 The plan
+1:12 Fitting: more parameters always help
+1:57 Predicting: the U-shaped curve
+2:51 Two kinds of error: bias and variance
+3:15 The spotlight analogy
+4:02 Error² = bias² + variance
+4:42 From shadows to estimates
+4:54 Too few dimensions
+5:27 Too many dimensions
+5:58 The bias-variance trade-off
+6:28 Beyond bias-variance
 
 Blog post: https://medium.com/spotlight-on-machine-learning/the-bias-variance-trade-off-6e23ba19c92c
 Data experiments (R): https://github.com/jeanimal/farewell_bias_variance

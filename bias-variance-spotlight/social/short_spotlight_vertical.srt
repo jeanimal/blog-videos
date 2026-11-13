@@ -1,84 +1,84 @@
 1
-00:00:00,000 --> 00:00:03,905
-Spotlight on the bias-variance trade-off. This picture of spotlights
+00:00:00,000 --> 00:00:03,579
+Spotlight on the bias-variance trade-off. At its heart is an
 
 2
-00:00:04,005 --> 00:00:07,085
-and shadows will help us understand an equation that's
+00:00:03,679 --> 00:00:06,952
+equation well known among ML engineers, but not so well
 
 3
-00:00:07,185 --> 00:00:09,795
-well known among ML engineers, but not so well
+00:00:07,052 --> 00:00:11,673
+understood intuitively: error squared equals bias squared plus variance. This
 
 4
-00:00:09,895 --> 00:00:14,036
-understood intuitively: error squared equals bias squared plus variance.
+00:00:11,773 --> 00:00:14,372
+picture of spotlights and shadows will help.
 
 5
-00:00:15,350 --> 00:00:18,783
+00:00:15,683 --> 00:00:19,117
 Picture the truth as a sphere floating in the air. Your model
 
 6
-00:00:18,883 --> 00:00:21,970
+00:00:19,217 --> 00:00:22,303
 can only describe the floor, so its answer is a shadow.
 
 7
-00:00:22,066 --> 00:00:25,979
+00:00:22,395 --> 00:00:26,308
 The best shadow sits right underneath. The sphere's height above it
 
 8
-00:00:26,079 --> 00:00:29,094
+00:00:26,408 --> 00:00:29,423
 is the bias: error even the best model can't remove.
 
 9
-00:00:29,700 --> 00:00:33,027
+00:00:30,028 --> 00:00:33,355
 But you never get that perfect light. Each sample of data is
 
 10
-00:00:33,127 --> 00:00:37,311
+00:00:33,455 --> 00:00:37,639
 a spotlight somewhere else, casting its own shadow. Each shadow's center is
 
 11
-00:00:37,411 --> 00:00:41,024
+00:00:37,739 --> 00:00:41,352
 that model's estimate, and their spread is the sampling variance.
 
 12
-00:00:41,633 --> 00:00:45,354
+00:00:41,962 --> 00:00:45,683
 Pick one estimate. Its error, up to the sphere, is the long
 
 13
-00:00:45,454 --> 00:00:49,758
+00:00:45,783 --> 00:00:50,087
 side of a right triangle: bias straight up, and sampling error along
 
 14
-00:00:49,858 --> 00:00:54,874
+00:00:50,187 --> 00:00:55,203
 the floor. By Pythagoras, error squared equals bias squared plus sampling error
 
 15
-00:00:54,974 --> 00:00:59,149
+00:00:55,303 --> 00:00:59,478
 squared. Averaged over spotlights, that last term is the variance.
 
 16
-00:00:59,750 --> 00:01:03,178
+00:01:00,078 --> 00:01:03,506
 Now give the model fewer dimensions: just one line. The
 
 17
-00:01:03,278 --> 00:01:06,449
+00:01:03,606 --> 00:01:06,778
 best point moves away from the ball: more bias. But
 
 18
-00:01:06,549 --> 00:01:10,042
+00:01:06,878 --> 00:01:10,370
 every estimate lands on the line, so the spread shrinks.
 
 19
-00:01:13,150 --> 00:01:17,067
+00:01:13,478 --> 00:01:17,396
 Now give it more: let it estimate height too. The bias vanishes.
 
 20
-00:01:17,167 --> 00:01:21,210
+00:01:17,496 --> 00:01:21,538
 But the estimates scatter in every direction, so the spread grows.
 
 21
-00:01:23,316 --> 00:01:27,128
+00:01:23,645 --> 00:01:27,457
 That's the bias-variance trade-off. Full video on the channel.
 

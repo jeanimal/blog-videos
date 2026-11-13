@@ -15,34 +15,34 @@ describe positions on the floor, in two dimensions. So any model's
 answer is just a shadow of the sphere.
 
 5
-00:00:14,979 --> 00:00:18,931
+00:00:14,988 --> 00:00:18,940
 The best model in this class is the shadow directly under the sphere,
 
 6
-00:00:19,031 --> 00:00:23,043
+00:00:19,040 --> 00:00:23,051
 where a light straight overhead would put it. Even this best shadow is
 
 7
-00:00:23,143 --> 00:00:26,567
+00:00:23,151 --> 00:00:26,576
 off by the sphere's height above the floor. That's the bias.
 
 8
-00:00:27,679 --> 00:00:31,772
+00:00:27,679 --> 00:00:31,773
 But we never get that perfect overhead light. Instead, every sample
 
 9
-00:00:31,872 --> 00:00:35,590
+00:00:31,873 --> 00:00:35,591
 of data is a spotlight mounted somewhere else on the ceiling,
 
 10
-00:00:35,690 --> 00:00:38,908
+00:00:35,691 --> 00:00:38,908
 and each one casts its own shadow: the model we'd fit
 
 11
-00:00:39,008 --> 00:00:42,538
+00:00:39,008 --> 00:00:42,539
 to that sample. Mark each shadow by its center. The spread
 
 12
-00:00:42,638 --> 00:00:46,329
+00:00:42,639 --> 00:00:46,329
 of those centers around the best one is the sampling variance.
 

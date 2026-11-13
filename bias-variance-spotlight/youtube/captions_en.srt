@@ -1,376 +1,384 @@
 1
-00:00:00,000 --> 00:00:03,182
-Spotlight on the bias-variance trade-off. Why
+00:00:00,000 --> 00:00:04,272
+Spotlight on the bias-variance trade-off. At its heart is an equation
 
 2
-00:00:03,282 --> 00:00:05,444
-more data is not always better.
+00:00:04,372 --> 00:00:09,532
+that's famous in machine learning, but rarely understood intuitively: error squared
 
 3
-00:00:07,133 --> 00:00:11,166
-It seems obvious that more data is better. A model trained on
+00:00:09,632 --> 00:00:13,334
+equals bias squared plus variance. By the end of this video,
 
 4
-00:00:11,266 --> 00:00:15,639
-more data should predict better, right? But more data can mean two
+00:00:13,434 --> 00:00:16,820
+this picture of spotlights and shadows will explain it.
 
 5
-00:00:15,739 --> 00:00:20,857
-different things. More examples: more rows. Or more parameters: more columns.
+00:00:19,133 --> 00:00:23,166
+It seems obvious that more data is better. A model trained on
 
 6
-00:00:20,957 --> 00:00:24,467
-And for decades, we've known that using every parameter you
+00:00:23,266 --> 00:00:27,639
+more data should predict better, right? But more data can mean two
 
 7
-00:00:24,567 --> 00:00:27,465
-can get is usually not the best choice. There's a
+00:00:27,739 --> 00:00:32,857
+different things. More examples: more rows. Or more parameters: more columns.
 
 8
-00:00:27,565 --> 00:00:30,708
-sweet spot somewhere in the middle. And it isn't just
+00:00:32,957 --> 00:00:36,467
+And for decades, we've known that using every parameter you
 
 9
-00:00:30,808 --> 00:00:34,441
-an empirical observation: there's a theory that explains why.
+00:00:36,567 --> 00:00:39,465
+can get is usually not the best choice. There's a
 
 10
-00:00:35,617 --> 00:00:40,341
-Here's the punchline first. To predict new data, a model should use
+00:00:39,565 --> 00:00:42,708
+sweet spot somewhere in the middle. And it isn't just
 
 11
-00:00:40,441 --> 00:00:45,021
-only the parameters it needs. Too few, and it's biased. Too many,
+00:00:42,808 --> 00:00:46,441
+an empirical observation: there's a theory that explains why.
 
 12
-00:00:45,121 --> 00:00:50,493
-and it chases the quirks of its particular sample. That's sampling variance.
+00:00:47,617 --> 00:00:52,341
+Here's the punchline first. To predict new data, a model should use
 
 13
-00:00:50,593 --> 00:00:54,342
-We'll get there in four steps. Fitting versus predicting.
+00:00:52,441 --> 00:00:57,021
+only the parameters it needs. Too few, and it's biased. Too many,
 
 14
-00:00:54,442 --> 00:00:57,449
-The two kinds of error. A spotlight that shows
+00:00:57,121 --> 00:01:02,493
+and it chases the quirks of its particular sample. That's sampling variance.
 
 15
-00:00:57,549 --> 00:00:59,949
-both. And the puzzle that comes next.
+00:01:02,593 --> 00:01:06,342
+We'll get there in four steps. Fitting versus predicting.
 
 16
-00:01:01,600 --> 00:01:05,790
-First, fitting. More parameters always fit a data set better,
+00:01:06,442 --> 00:01:09,449
+The two kinds of error. A spotlight that shows
 
 17
-00:01:05,890 --> 00:01:09,799
-just like more pixels always make a photo more realistic.
+00:01:09,549 --> 00:01:11,949
+both. And the puzzle that comes next.
 
 18
-00:01:09,899 --> 00:01:13,668
-Four by four. Eight by eight. Thirty-two by thirty-two.
+00:01:13,600 --> 00:01:17,790
+First, fitting. More parameters always fit a data set better,
 
 19
-00:01:14,768 --> 00:01:18,386
-Here's the same thing with real data: predicting cars' fuel
+00:01:17,890 --> 00:01:21,799
+just like more pixels always make a photo more realistic.
 
 20
-00:01:18,486 --> 00:01:22,042
-efficiency from the classic mtcars data set, using 10 cars
+00:01:21,899 --> 00:01:25,668
+Four by four. Eight by eight. Thirty-two by thirty-two.
 
 21
-00:01:22,142 --> 00:01:25,256
-to train. As we give the model more parameters, its
+00:01:26,768 --> 00:01:30,386
+Here's the same thing with real data: predicting cars' fuel
 
 22
-00:01:25,356 --> 00:01:28,156
-error on those 10 training cars keeps falling.
+00:01:30,486 --> 00:01:34,042
+efficiency from the classic mtcars data set, using 10 cars
 
 23
-00:01:28,256 --> 00:01:32,022
-At 10 parameters, it hits zero. With as many parameters as
+00:01:34,142 --> 00:01:37,256
+to train. As we give the model more parameters, its
 
 24
-00:01:32,122 --> 00:01:36,421
-training examples, the model can pass exactly through every one of
+00:01:37,356 --> 00:01:40,156
+error on those 10 training cars keeps falling.
 
 25
-00:01:36,521 --> 00:01:41,820
-them. That's called the interpolation threshold. Add more parameters, and there's
+00:01:40,256 --> 00:01:44,022
+At 10 parameters, it hits zero. With as many parameters as
 
 26
-00:01:41,920 --> 00:01:45,220
-nothing left to improve: the error is already zero.
+00:01:44,122 --> 00:01:48,421
+training examples, the model can pass exactly through every one of
 
 27
-00:01:46,400 --> 00:01:50,261
-But we don't build models to fit cars we already know. We
+00:01:48,521 --> 00:01:53,820
+them. That's called the interpolation threshold. Add more parameters, and there's
 
 28
-00:01:50,361 --> 00:01:54,223
-want to predict new ones. So test each model on the other
+00:01:53,920 --> 00:01:57,220
+nothing left to improve: the error is already zero.
 
 29
-00:01:54,323 --> 00:01:58,740
-22 cars. Test error falls at first, then turns around and climbs,
+00:01:58,400 --> 00:02:02,261
+But we don't build models to fit cars we already know. We
 
 30
-00:01:58,840 --> 00:02:02,980
-faster and faster as we approach the interpolation threshold.
+00:02:02,361 --> 00:02:06,223
+want to predict new ones. So test each model on the other
 
 31
-00:02:03,080 --> 00:02:05,868
-The best prediction is at four parameters, the
+00:02:06,323 --> 00:02:10,740
+22 cars. Test error falls at first, then turns around and climbs,
 
 32
-00:02:05,968 --> 00:02:09,008
-sweet spot, well short of using everything. That's
+00:02:10,840 --> 00:02:14,980
+faster and faster as we approach the interpolation threshold.
 
 33
-00:02:09,108 --> 00:02:12,148
-the U-shaped curve of the bias-variance trade-off.
+00:02:15,080 --> 00:02:17,868
+The best prediction is at four parameters, the
 
 34
-00:02:12,248 --> 00:02:16,077
-Where does the climb come from? Each test-error dot is an
+00:02:17,968 --> 00:02:21,008
+sweet spot, well short of using everything. That's
 
 35
-00:02:16,177 --> 00:02:20,489
-average over a thousand random samples of 10 training cars. Here
+00:02:21,108 --> 00:02:24,148
+the U-shaped curve of the bias-variance trade-off.
 
 36
-00:02:20,589 --> 00:02:24,005
-are forty of those samples at each size. With a few
+00:02:24,248 --> 00:02:28,077
+Where does the climb come from? Each test-error dot is an
 
 37
-00:02:24,105 --> 00:02:28,761
-parameters, it hardly matters which cars we drew. Near the threshold,
+00:02:28,177 --> 00:02:32,489
+average over a thousand random samples of 10 training cars. Here
 
 38
-00:02:28,861 --> 00:02:33,242
-it matters enormously: the same model, fit to a different sample,
+00:02:32,589 --> 00:02:36,005
+are forty of those samples at each size. With a few
 
 39
-00:02:33,342 --> 00:02:38,620
-makes wildly different predictions. That spread has a name: sampling variance.
+00:02:36,105 --> 00:02:40,761
+parameters, it hardly matters which cars we drew. Near the threshold,
 
 40
-00:02:39,817 --> 00:02:44,576
-Why does that happen? The classic explanation splits a model's error into
+00:02:40,861 --> 00:02:45,242
+it matters enormously: the same model, fit to a different sample,
 
 41
-00:02:44,676 --> 00:02:48,837
-two parts. Bias: how far even the best possible model, with this
+00:02:45,342 --> 00:02:50,620
+makes wildly different predictions. That spread has a name: sampling variance.
 
 42
-00:02:48,937 --> 00:02:53,364
-many parameters, is from the truth. And sampling variance: how far a
+00:02:51,817 --> 00:02:56,576
+Why does that happen? The classic explanation splits a model's error into
 
 43
-00:02:53,464 --> 00:02:58,090
-model fit to one particular sample lands from that best model. Sampling
+00:02:56,676 --> 00:03:00,837
+two parts. Bias: how far even the best possible model, with this
 
 44
-00:02:58,190 --> 00:03:02,085
-variance is the harder one to picture, so here's an analogy.
+00:03:00,937 --> 00:03:05,364
+many parameters, is from the truth. And sampling variance: how far a
 
 45
-00:03:03,785 --> 00:03:07,584
-Suppose we're trying to locate a sphere floating in the air.
+00:03:05,464 --> 00:03:10,090
+model fit to one particular sample lands from that best model. Sampling
 
 46
-00:03:07,684 --> 00:03:11,613
-Its true location has three dimensions. But our model can only
+00:03:10,190 --> 00:03:14,085
+variance is the harder one to picture, so here's an analogy.
 
 47
-00:03:11,713 --> 00:03:15,903
-describe positions on the floor, in two dimensions. So any model's
+00:03:15,785 --> 00:03:19,584
+Suppose we're trying to locate a sphere floating in the air.
 
 48
-00:03:16,003 --> 00:03:18,373
-answer is just a shadow of the sphere.
+00:03:19,684 --> 00:03:23,613
+Its true location has three dimensions. But our model can only
 
 49
-00:03:18,464 --> 00:03:22,416
-The best model in this class is the shadow directly under the sphere,
+00:03:23,713 --> 00:03:27,903
+describe positions on the floor, in two dimensions. So any model's
 
 50
-00:03:22,516 --> 00:03:26,528
-where a light straight overhead would put it. Even this best shadow is
+00:03:28,003 --> 00:03:30,373
+answer is just a shadow of the sphere.
 
 51
-00:03:26,628 --> 00:03:30,052
-off by the sphere's height above the floor. That's the bias.
+00:03:30,473 --> 00:03:34,425
+The best model in this class is the shadow directly under the sphere,
 
 52
-00:03:31,164 --> 00:03:35,257
-But we never get that perfect overhead light. Instead, every sample
+00:03:34,525 --> 00:03:38,536
+where a light straight overhead would put it. Even this best shadow is
 
 53
-00:03:35,357 --> 00:03:39,075
-of data is a spotlight mounted somewhere else on the ceiling,
+00:03:38,636 --> 00:03:42,061
+off by the sphere's height above the floor. That's the bias.
 
 54
-00:03:39,175 --> 00:03:42,393
-and each one casts its own shadow: the model we'd fit
+00:03:43,164 --> 00:03:47,258
+But we never get that perfect overhead light. Instead, every sample
 
 55
-00:03:42,493 --> 00:03:46,023
-to that sample. Mark each shadow by its center. The spread
+00:03:47,358 --> 00:03:51,076
+of data is a spotlight mounted somewhere else on the ceiling,
 
 56
-00:03:46,123 --> 00:03:49,904
-of those centers around the best one is the sampling variance.
+00:03:51,176 --> 00:03:54,393
+and each one casts its own shadow: the model we'd fit
 
 57
-00:03:50,014 --> 00:03:54,072
-Take one fitted model. Its total error is the distance from its
+00:03:54,493 --> 00:03:58,024
+to that sample. Mark each shadow by its center. The spread
 
 58
-00:03:54,172 --> 00:03:58,033
-shadow to the sphere: the long side of a right triangle. One
+00:03:58,124 --> 00:04:01,904
+of those centers around the best one is the sampling variance.
 
 59
-00:03:58,133 --> 00:04:02,126
-short side is the bias, straight up. The other is this model's
+00:04:02,014 --> 00:04:06,073
+Take one fitted model. Its total error is the distance from its
 
 60
-00:04:02,226 --> 00:04:07,472
-sampling error, along the floor. By Pythagoras, error squared equals bias squared
+00:04:06,173 --> 00:04:10,033
+shadow to the sphere: the long side of a right triangle. One
 
 61
-00:04:07,572 --> 00:04:12,555
-plus sampling error squared. Now average over all the spotlights. The typical
+00:04:10,133 --> 00:04:14,126
+short side is the bias, straight up. The other is this model's
 
 62
-00:04:12,655 --> 00:04:17,110
-length of that orange line is its standard deviation, and variance is
+00:04:14,226 --> 00:04:19,473
+sampling error, along the floor. By Pythagoras, error squared equals bias squared
 
 63
-00:04:17,210 --> 00:04:22,325
-just that standard deviation, squared. So on average, error squared equals bias
+00:04:19,573 --> 00:04:24,556
+plus sampling error squared. Now average over all the spotlights. The typical
 
 64
-00:04:22,425 --> 00:04:26,813
-squared plus variance. That leaves out noise in the new data itself,
+00:04:24,656 --> 00:04:29,110
+length of that orange line is its standard deviation, and variance is
 
 65
-00:04:26,913 --> 00:04:29,850
-which adds one more term in the usual formula.
+00:04:29,210 --> 00:04:34,325
+just that standard deviation, squared. So on average, error squared equals bias
 
 66
-00:04:31,517 --> 00:04:34,427
-To compare models, keep just the center of each
+00:04:34,425 --> 00:04:38,814
+squared plus variance. That leaves out noise in the new data itself,
 
 67
-00:04:34,527 --> 00:04:37,758
-shadow: that point is the model's estimate. And this
+00:04:38,914 --> 00:04:41,850
+which adds one more term in the usual formula.
 
 68
-00:04:37,858 --> 00:04:41,089
-circle shows how far the estimates typically spread.
+00:04:43,517 --> 00:04:46,427
+To compare models, keep just the center of each
 
 69
-00:04:42,300 --> 00:04:46,707
-Now restrict the model even more: it can only say where along one
+00:04:46,527 --> 00:04:49,758
+shadow: that point is the model's estimate. And this
 
 70
-00:04:46,807 --> 00:04:51,560
-line the sphere is, east-west only. The best answer is now the closest
+00:04:49,858 --> 00:04:53,089
+circle shows how far the estimates typically spread.
 
 71
-00:04:51,660 --> 00:04:55,997
-point on the line, farther from the sphere. So bias goes up. And
+00:04:54,304 --> 00:04:58,711
+Now restrict the model even more: it can only say where along one
 
 72
-00:04:56,097 --> 00:05:00,920
-every estimate is forced onto that line, so they can't scatter as much.
+00:04:58,811 --> 00:05:03,564
+line the sphere is, east-west only. The best answer is now the closest
 
 73
-00:05:01,020 --> 00:05:06,259
-Compare the spread before and after: it shrinks. More bias, less variance. Is
+00:05:03,664 --> 00:05:08,001
+point on the line, farther from the sphere. So bias goes up. And
 
 74
-00:05:06,359 --> 00:05:10,280
-that a better model? It depends on which effect is bigger.
+00:05:08,101 --> 00:05:12,924
+every estimate is forced onto that line, so they can't scatter as much.
 
 75
-00:05:15,483 --> 00:05:19,240
-Now go the other way, starting again from the floor. Let the
+00:05:13,024 --> 00:05:18,263
+Compare the spread before and after: it shrinks. More bias, less variance. Is
 
 76
-00:05:19,340 --> 00:05:23,225
-model estimate height as well. The best model is now the truth
+00:05:18,363 --> 00:05:22,284
+that a better model? It depends on which effect is bigger.
 
 77
-00:05:23,325 --> 00:05:27,211
-itself, so the bias shrinks to zero. But with three numbers to
+00:05:27,487 --> 00:05:31,244
+Now go the other way, starting again from the floor. Let the
 
 78
-00:05:27,311 --> 00:05:32,353
-estimate from noisy data, the estimates scatter in every direction, including up
+00:05:31,344 --> 00:05:35,230
+model estimate height as well. The best model is now the truth
 
 79
-00:05:32,453 --> 00:05:36,467
-and down. The spread grows. No bias, more variance. Add a fourth
+00:05:35,330 --> 00:05:39,215
+itself, so the bias shrinks to zero. But with three numbers to
 
 80
-00:05:36,567 --> 00:05:40,774
-or fifth dimension, and bias stays at zero, but noise casts shadows
+00:05:39,315 --> 00:05:44,357
+estimate from noisy data, the estimates scatter in every direction, including up
 
 81
-00:05:40,874 --> 00:05:44,759
-in those extra dimensions too, and the variance keeps growing.
+00:05:44,457 --> 00:05:48,471
+and down. The spread grows. No bias, more variance. Add a fourth
 
 82
-00:05:48,467 --> 00:05:53,032
-So here's the trade-off. Samples of data are spotlights on reality,
+00:05:48,571 --> 00:05:52,778
+or fifth dimension, and bias stays at zero, but noise casts shadows
 
 83
-00:05:53,132 --> 00:05:57,767
-and we interpret their shadows with our model's parameters. With too
+00:05:52,878 --> 00:05:56,763
+in those extra dimensions too, and the variance keeps growing.
 
 84
-00:05:57,867 --> 00:06:01,736
-few parameters, even the best model with the best data is
+00:06:00,483 --> 00:06:05,048
+So here's the trade-off. Samples of data are spotlights on reality,
 
 85
-00:06:01,836 --> 00:06:06,331
-far from reality: bias. With too many, the many-sided shadows from
+00:06:05,148 --> 00:06:09,783
+and we interpret their shadows with our model's parameters. With too
 
 86
-00:06:06,431 --> 00:06:11,623
-different spotlights just confuse us: sampling variance. The best model uses
+00:06:09,883 --> 00:06:13,752
+few parameters, even the best model with the best data is
 
 87
-00:06:11,723 --> 00:06:15,871
-exactly the parameters it needs. Strive for the happy middle.
+00:06:13,852 --> 00:06:18,347
+far from reality: bias. With too many, the many-sided shadows from
 
 88
-00:06:17,033 --> 00:06:20,454
-But here's the puzzle. Deep learning models have millions
+00:06:18,447 --> 00:06:23,639
+different spotlights just confuse us: sampling variance. The best model uses
 
 89
-00:06:20,554 --> 00:06:23,976
-of parameters, far more than their training examples, and
+00:06:23,739 --> 00:06:27,887
+exactly the parameters it needs. Strive for the happy middle.
 
 90
-00:06:24,076 --> 00:06:26,880
-yet they predict well. How is that possible? It
+00:06:29,050 --> 00:06:32,471
+But here's the puzzle. Deep learning models have millions
 
 91
-00:06:26,980 --> 00:06:30,649
-turns out the bias-variance trade-off is incomplete. It never
+00:06:32,571 --> 00:06:35,993
+of parameters, far more than their training examples, and
 
 92
-00:06:30,749 --> 00:06:34,357
-looked at what happens far past the interpolation threshold.
+00:06:36,093 --> 00:06:38,897
+yet they predict well. How is that possible? It
 
 93
-00:06:34,457 --> 00:06:36,229
-That's the next video.
+00:06:38,997 --> 00:06:42,666
+turns out the bias-variance trade-off is incomplete. It never
 
 94
-00:06:37,329 --> 00:06:41,477
+00:06:42,766 --> 00:06:46,374
+looked at what happens far past the interpolation threshold.
+
+95
+00:06:46,474 --> 00:06:48,246
+That's the next video.
+
+96
+00:06:49,346 --> 00:06:53,494
 Code and references are in the description. Thanks for watching.
 
