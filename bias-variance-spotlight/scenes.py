@@ -429,8 +429,8 @@ class Spotlight(SpotlightBase):
             "But we never get that perfect overhead light. Instead, <bookmark mark='spots'/>every "
             "sample of data is a spotlight mounted somewhere else on the ceiling, and each one casts "
             "its own shadow: <bookmark mark='fit'/>the model we'd fit to that sample. "
-            "<bookmark mark='spread'/>The spread of those shadows around the best one is the "
-            "sampling variance."
+            "<bookmark mark='spread'/>Mark each shadow by its center. The spread of those centers "
+            "around the best one is the sampling variance."
         ):
             self.wait_until_bookmark("spots")
             self.play(LaggedStart(*[AnimationGroup(FadeIn(l), Create(b), FadeIn(s))
@@ -439,10 +439,12 @@ class Spotlight(SpotlightBase):
             self.wait_until_bookmark("fit")
             self.play(FadeIn(fit_tag), Indicate(shadows[k], color=WHITE, scale_factor=2))
             self.wait_until_bookmark("spread")
-            self.play(FadeOut(lamp_tag, fit_tag, best_tag), Create(spread), FadeIn(spread_tag))
+            self.play(FadeOut(lamp_tag, fit_tag, best_tag), *show_dots(*shadows))
+            self.play(Create(spread), FadeIn(spread_tag))
 
         # Use the shadow farthest from the best one, so the triangle's sides are easy to tell apart.
-        one = max((shadow_of(L) for L in spots), key=lambda q: np.linalg.norm(q - best))
+        j = int(np.argmax([np.linalg.norm(shadow_of(L) - best) for L in spots]))
+        one = shadow_of(spots[j])
         away = (one - best) / np.linalg.norm(one - best)
         err_line = Line(one, SPHERE_CENTER, color=WHITE, stroke_width=5)
         var_line = Line(best, one, color=SHADOW_COLOR, stroke_width=7)
@@ -466,7 +468,8 @@ class Spotlight(SpotlightBase):
             "average, error squared equals bias squared plus variance. That leaves out noise in the "
             "new data itself, which adds one more term in the usual formula."
         ):
-            self.play(FadeOut(spread_tag), beams.animate.set_opacity(0.12))
+            others = [c for i, c in enumerate(shadows) if i != j]
+            self.play(FadeOut(spread_tag), beams.animate.set_opacity(0.12), *hide_dots(*others))
             self.wait_until_bookmark("err")
             self.play(Create(err_line), FadeIn(err_tag))
             self.wait_until_bookmark("samp")
