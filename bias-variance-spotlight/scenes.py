@@ -32,18 +32,6 @@ def error_plot(scene, y_max=Y_CAP, x_max=10.8):
 # ---------------------------------------------------------------------------
 # 1-3. Title, the question, and the roadmap
 # ---------------------------------------------------------------------------
-class Title(BlogScene):
-    def build(self):
-        title = T(r"Spotlight on the bias-variance trade-off", 60).shift(UP * 0.8)
-        subtitle = T(r"Why more data is not always better", 40, GREY_A).next_to(title, DOWN, buff=0.4)
-        byline = T(r"From the blog post by Jean Czerlinski Whitmore Ortega", 32, GREY_B).next_to(
-            subtitle, DOWN, buff=0.9)
-        with self.voiceover("Spotlight on the bias-variance trade-off. Why more data is not always better."):
-            self.play(Write(title), run_time=2)
-            self.play(FadeIn(subtitle), FadeIn(byline))
-        self.wait(1)
-
-
 class MoreData(BlogScene):
     def build(self):
         self.slide_title("Is more data always better?")
@@ -696,6 +684,45 @@ class Beyond(BlogScene):
         card = end_card("How millions of parameters can avoid overfitting")
         self.play(FadeOut(credits), FadeOut(self._title), FadeIn(card), run_time=1)
         self.wait(10)
+
+
+class Title(SpotlightBase):
+    """Cold open: the title over a preview of the finished spotlight picture, then the equation it
+    explains (the same hook as the Short)."""
+
+    def build(self):
+        floor, sphere = self.setup_world()
+        spots = lights(12, seed=3)
+        best = shadow_of(OVERHEAD)
+        radius = np.sqrt(np.mean([np.sum((shadow_of(L)[:2] - best[:2]) ** 2) for L in spots]))
+        preview = VGroup(
+            *[lamp(L) for L in spots],
+            *[DashedLine(L, shadow_of(L), color=YELLOW, stroke_opacity=0.35, stroke_width=2) for L in spots],
+            *[cast(L) for L in spots],
+            Circle(radius=radius, color=SHADOW_COLOR, stroke_width=4).move_to(best),
+            best_cast(), Line(best, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=8),
+        )
+        title = T(r"\textbf{Spotlight on the bias-variance trade-off}", 54).to_edge(UP, buff=0.35)
+        byline = T(r"From the blog post by Jean Czerlinski Whitmore Ortega", 28, GREY_B).next_to(title, DOWN, buff=0.15)
+        formula = MathTex(r"\text{Error}^2 = \text{bias}^2 + \text{variance}", font_size=64)
+        formula.move_to(DOWN * 2.2)
+        formula_box = BackgroundRectangle(formula, fill_opacity=0.85, buff=0.25)
+        self.fix_in_frame(title, byline, formula_box, formula)
+        self.add(floor, sphere)
+        self.begin_ambient_camera_rotation(rate=0.05)
+        with self.voiceover(
+            "Spotlight on the bias-variance trade-off. <bookmark mark='p'/>By the end of this video, "
+            "this picture of spotlights and shadows will explain an equation that's famous in "
+            "machine learning, but rarely understood intuitively: <bookmark mark='eq'/>error squared "
+            "equals bias squared plus variance."
+        ):
+            self.play(FadeIn(title), FadeIn(byline),
+                      LaggedStart(*[FadeIn(m) for m in preview], lag_ratio=0.03), run_time=1.5)
+            self.wait_until_bookmark("eq")
+            self.play(FadeIn(formula_box), Write(formula), run_time=1.5)
+        self.wait(0.8)
+        self.play(FadeOut(preview, title, byline, formula_box, formula, floor, sphere), run_time=0.8)
+        self.stop_ambient_camera_rotation()
 
 
 class Thumbnail(SpotlightBase):
