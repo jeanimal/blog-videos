@@ -707,7 +707,10 @@ class Title(SpotlightBase):
         formula = MathTex(r"\text{Error}^2 = \text{bias}^2 + \text{variance}", font_size=64)
         formula.move_to(DOWN * 2.2)
         formula_box = BackgroundRectangle(formula, fill_opacity=0.85, buff=0.25)
-        self.fix_in_frame(title, byline, formula_box, formula)
+        title_box = BackgroundRectangle(VGroup(title, byline), fill_opacity=0.85, buff=0.15)
+        self.fix_in_frame(title_box, title, byline, formula_box, formula)
+        # Pull back and lower the scene so the lamps sit below the title.
+        self.set_camera_orientation(phi=62 * DEGREES, theta=-55 * DEGREES, zoom=0.88, frame_center=[0.3, 0.3, 2.4])
         self.add(floor, sphere)
         self.begin_ambient_camera_rotation(rate=0.05)
         with self.voiceover(
@@ -716,12 +719,12 @@ class Title(SpotlightBase):
             "machine learning, but rarely understood intuitively: <bookmark mark='eq'/>error squared "
             "equals bias squared plus variance."
         ):
-            self.play(FadeIn(title), FadeIn(byline),
+            self.play(FadeIn(title_box), FadeIn(title), FadeIn(byline),
                       LaggedStart(*[FadeIn(m) for m in preview], lag_ratio=0.03), run_time=1.5)
             self.wait_until_bookmark("eq")
             self.play(FadeIn(formula_box), Write(formula), run_time=1.5)
         self.wait(0.8)
-        self.play(FadeOut(preview, title, byline, formula_box, formula, floor, sphere), run_time=0.8)
+        self.play(FadeOut(preview, title_box, title, byline, formula_box, formula, floor, sphere), run_time=0.8)
         self.stop_ambient_camera_rotation()
 
 

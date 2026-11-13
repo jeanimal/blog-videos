@@ -68,10 +68,10 @@ class SpotlightShort(SpotlightBase):
         self.add(floor, sphere)
         self.begin_ambient_camera_rotation(rate=0.05)
         with self.voiceover(
-            "Spotlight on the bias-variance trade-off. <bookmark mark='p'/>This picture of "
-            "spotlights and shadows will help us understand an equation that's well known among "
-            "ML engineers, but not so well understood intuitively: <bookmark mark='eq'/>error "
-            "squared equals bias squared plus variance."
+            "Spotlight on the bias-variance trade-off. <bookmark mark='p'/>At its heart is an "
+            "equation well known among ML engineers, but not so well understood intuitively: "
+            "<bookmark mark='eq'/>error squared equals bias squared plus variance. This picture of "
+            "spotlights and shadows will help."
         ):
             self.play(FadeIn(title), LaggedStart(*[FadeIn(m) for m in preview], lag_ratio=0.03), run_time=1.5)
             self.wait_until_bookmark("eq")
