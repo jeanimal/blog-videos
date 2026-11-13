@@ -82,6 +82,7 @@ class BlogTriangle(StillBase):
         across = np.array([0.82, 0.57, 0])  # roughly screen-right for this camera angle
         one = max((shadow_of(L) for L in SPOTS), key=lambda q: abs((q - BEST) @ across))
         away = (one - BEST) / np.linalg.norm(one - BEST)
+        self.add(floor_dot(one, SHADOW_COLOR, 0.07))  # the measured estimate
         up = np.array([0, 0, 1.0])
         self.add(Line(one, SPHERE_CENTER, color=WHITE, stroke_width=6),
                  Line(BEST, one, color=SHADOW_COLOR, stroke_width=8),
