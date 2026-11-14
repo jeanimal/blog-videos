@@ -9,8 +9,10 @@
   cloud blowing up. "People need to FEEL the problem."
 - **Proposed trims to pay for it** (awaiting the user's OK): cut `PhoneLocation` (~40 s, same point
   as `TwoDatasets`); cut the "When is a huge model harmless?" conditions half of `Why` (~20 s, move
-  to the blog/description); shorten `Misspecified` (quote on screen, short paraphrase spoken,
-  ~10 s); tighten `Roadmap` (~8 s). Net: about 7:00 total, vs. 7:20 now.
+  to the blog/description); shorten `Misspecified`: replace the Dar et al. quote with a paraphrase,
+  both on screen and spoken, word for word the same, given prominence as a key takeaway: "When the
+  features are poorly chosen, overparameterization helps even more, because the small models are
+  so badly mis-specified." (decided 2026-11-14; ~10 s); tighten `Roadmap` (~8 s). Net: about 7:00 total, vs. 7:20 now.
 
 From the user's review on 2026-11-14: the video jumps into regularization without establishing the
 problem; it needs a beat on the surprise that deep nets fit training data perfectly (noise
