@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import numpy as np
 from manim import *
 
-from common.style import (BlogScene, HIGHLIGHT, TEST_COLOR, TITLE_SIZE, TRAIN_COLOR, T, load_csv,
+from common.style import (BlogScene, BlogScene3D, end_card, HIGHLIGHT, TEST_COLOR, TITLE_SIZE, TRAIN_COLOR, T, load_csv,
                           pyramid)
 
 DATA = Path(__file__).parent / "data"
@@ -32,65 +32,262 @@ def schematic_dd(ax, color=PURPLE_B):
 
 
 # ---------------------------------------------------------------------------
-# 1-3. Title, the puzzle, the roadmap
+# 1-7. Title, the problem (felt twice), the surprise, the twist
 # ---------------------------------------------------------------------------
+BV_INSETS = Path(__file__).parent.parent / "bias-variance-spotlight" / "insets"
+
+
 class Title(BlogScene):
     def build(self):
-        title = T(r"How millions of parameters\\can avoid overfitting", 60).shift(UP * 1.0)
-        subtitle = T(r"Both linear regression and deep learning can leverage\\"
-                     r"a massive number of mis-specified features", 36, GREY_A).next_to(title, DOWN, buff=0.4)
-        byline = T(r"From the blog post by Jean Czerlinski Whitmore Ortega", 32, GREY_B).next_to(
-            subtitle, DOWN, buff=0.8)
+        title = T(r"How millions of parameters\\can avoid overfitting", 64).shift(UP * 0.6)
+        byline = T(r"From the blog post by Jean Czerlinski Whitmore Ortega", 32, GREY_B).next_to(title, DOWN, buff=0.8)
         with self.voiceover("How millions of parameters can avoid overfitting."):
             self.play(Write(title), run_time=2)
-            self.play(FadeIn(subtitle), FadeIn(byline))
+            self.play(FadeIn(byline))
+        self.wait(1.5)
+
+
+class Mystery(BlogScene):
+    """Cold open from video 1's ending."""
+
+    def build(self):
+        self.slide_title("Last time: a mystery")
+        img = ImageMobject(str(BV_INSETS / "InsetTooMany.png")).set_width(6.4).move_to(UP * 0.35)
+        frame = SurroundingRectangle(img, buff=0, color=GREY_B, stroke_width=2)
+        cap = MathTex(r"\text{bias} = 0", r"\qquad", r"\text{variance}\uparrow", font_size=44)
+        cap[0].set_color(RED)
+        cap[2].set_color(ORANGE)
+        cap.next_to(img, DOWN, buff=0.2)
+        with self.voiceover(
+            "Last time, we ended on a mystery. Once a model has enough parameters to reach the "
+            "truth, its bias is zero. <bookmark mark='v'/>Every parameter after that only adds "
+            "sampling variance: more ways to chase the noise in its particular sample of data. "
+            "So a model with millions of parameters should be hopeless. Let's feel that problem "
+            "first."
+        ):
+            self.play(FadeIn(img), Create(frame))
+            self.wait_until_bookmark("v")
+            self.play(FadeIn(cap))
+        self.wait(0.5)
+
+
+class Overfit(BlogScene):
+    """Overfitting as fitting noise: a curve threading every noisy point misses new ones."""
+
+    def build(self):
+        rng = np.random.default_rng(6)
+        x = np.linspace(0.3, 9.7, 9)
+        y = 2 + 0.35 * x + rng.normal(0, 0.9, 9)
+        wiggly = np.polyfit(x, y, 8)
+        line = np.polyfit(x, y, 1)
+        x_new = np.linspace(0.8, 9.2, 6)
+        y_new = 2 + 0.35 * x_new + rng.normal(0, 0.9, 6)
+
+        self.slide_title("Overfitting means fitting the noise")
+        ax = Axes(x_range=[0, 10, 1], y_range=[-1, 10, 1], x_length=10, y_length=4.4, tips=False,
+                  axis_config={"include_ticks": False}).move_to(DOWN * 0.15)
+        train = VGroup(*[Dot(ax.c2p(a, b), radius=0.09, color=TRAIN_COLOR) for a, b in zip(x, y)])
+        train_lab = T("9 training points (true trend + noise)", 30, TRAIN_COLOR).next_to(ax, UP, buff=0.05).to_edge(LEFT, buff=0.8)
+        curve = ax.plot(lambda t: np.clip(np.polyval(wiggly, t), -0.9, 9.9), x_range=[0.3, 9.7, 0.01],
+                        color=PURPLE_B, stroke_width=5)
+        straight = ax.plot(lambda t: np.polyval(line, t), x_range=[0.3, 9.7], color=TEST_COLOR, stroke_width=5)
+        curve_lab = T(r"9 parameters: passes through every point", 30, PURPLE_B).next_to(train_lab, DOWN, aligned_edge=LEFT, buff=0.1)
+        new = VGroup(*[Dot(ax.c2p(a, b), radius=0.09, color=WHITE) for a, b in zip(x_new, y_new)])
+        misses = VGroup(*[DashedLine(ax.c2p(a, b), ax.c2p(a, np.clip(np.polyval(wiggly, a), -0.9, 9.9)),
+                                     color=RED, stroke_width=3) for a, b in zip(x_new, y_new)])
+        straight_lab = T(r"2 parameters: a straight line", 30, TEST_COLOR).next_to(curve_lab, DOWN, aligned_edge=LEFT, buff=0.1)
+        with self.voiceover(
+            "Here are <bookmark mark='pts'/>nine training points: a simple upward trend, plus "
+            "noise. Give a model <bookmark mark='fit'/>nine parameters, and it can pass exactly "
+            "through every one of them. Training error: zero. But to do that, it has to "
+            "<bookmark mark='w'/>bend and twist to fit every bit of noise. Now bring in "
+            "<bookmark mark='new'/>new data from the same source. <bookmark mark='miss'/>The "
+            "wiggly model misses badly. <bookmark mark='line'/>A plain straight line, with just "
+            "two parameters, does far better. That's overfitting: memorizing the noise instead "
+            "of learning the trend."
+        ):
+            self.play(Create(ax))
+            self.wait_until_bookmark("pts")
+            self.play(LaggedStart(*[GrowFromCenter(d) for d in train], lag_ratio=0.15), FadeIn(train_lab))
+            self.wait_until_bookmark("fit")
+            self.play(Create(curve), FadeIn(curve_lab), run_time=2)
+            self.wait_until_bookmark("w")
+            self.play(Indicate(curve, color=WHITE, scale_factor=1.02), run_time=1.2)
+            self.wait_until_bookmark("new")
+            self.play(LaggedStart(*[GrowFromCenter(d) for d in new], lag_ratio=0.15))
+            self.wait_until_bookmark("miss")
+            self.play(LaggedStart(*[Create(m) for m in misses], lag_ratio=0.1))
+            self.wait_until_bookmark("line")
+            self.play(Create(straight), FadeIn(straight_lab), curve.animate.set_stroke(opacity=0.35))
         self.wait(1)
 
 
-class Puzzle(BlogScene):
+class VarianceBlowup(BlogScene3D):
+    """The same problem in the spotlight picture: more dimensions, wider scatter."""
+
     def build(self):
-        self.slide_title("An ``impossible'' result")
-        d = load_csv(BV_DATA / "u_curve.csv")
-        plot = self.error_axes(10.8, 16, 1, 4, x_length=6.2, y_length=3.8, y_title="Error (mpg)")
-        plot.to_edge(LEFT, buff=0.6).shift(UP * 0.35)
-        ax = plot[0]
-        test = self.dots(ax, d["params"], d["test"], TEST_COLOR, y_cap=16, radius=0.07)
-        recap = T(r"Last time: the bias-variance U", 32, GREY_A).next_to(plot, UP, buff=0.1)
-        with self.voiceover(
-            "Last time, we saw the bias-variance trade-off: as a model gets more parameters, its "
-            "error on new data falls, then climbs, so the best model sits somewhere in the middle."
-        ):
-            self.play(FadeIn(plot), FadeIn(recap), LaggedStart(*[GrowFromCenter(p) for p in test], lag_ratio=0.2))
+        self.set_camera_orientation(phi=62 * DEGREES, theta=-55 * DEGREES, zoom=1.0, frame_center=[0.3, 0.3, 1.6])
+        floor = NumberPlane(x_range=[-4, 4, 1], y_range=[-3, 3, 1], x_length=8, y_length=6,
+                            background_line_style={"stroke_color": GREY_C, "stroke_opacity": 0.5},
+                            axis_config={"stroke_opacity": 0})
+        fill = Rectangle(width=8, height=6, stroke_width=0, fill_color=GREY_E, fill_opacity=0.6)
+        center = np.array([0.4, 0.5, 2.2])
+        ball = Sphere(center=center, radius=0.18, resolution=(18, 18)).set_color(BLUE)
+        rng = np.random.default_rng(7)
+        dirs = rng.normal(0, 1.0, (16, 3))
+        title = self.slide_title("In the spotlight picture")
 
-        bars_ax = Axes(x_range=[0, 2, 1], y_range=[0, 10, 10], x_length=3.4, y_length=3.8, tips=False,
-                       axis_config={"include_ticks": False}).to_edge(RIGHT, buff=1.4).shift(UP * 0.15)
-        examples = Rectangle(width=0.9, height=bars_ax.y_length * 0.25, stroke_width=0, fill_color=GREEN,
+        def cloud(scale):
+            pts = [center + scale * d for d in dirs]
+            pts = [np.array([p[0], p[1], max(p[2], 0.15)]) for p in pts]
+            return VGroup(*[Dot3D(p, radius=0.08, color=ORANGE) for p in pts])
+
+        def shell(scale):
+            r = scale * np.sqrt(np.mean(np.sum(dirs ** 2, axis=1)))
+            return Sphere(center=center, radius=r, resolution=(18, 18)).set_color(ORANGE).set_opacity(0.07)
+
+        dims = Integer(3, font_size=56, color=HIGHLIGHT)
+        dims_lab = VGroup(T("dimensions:", 36), dims).arrange(RIGHT, buff=0.2).to_corner(UL, buff=0.45).shift(DOWN * 0.8)
+        self.fix_in_frame(dims_lab)
+        many = T(r"$\dots$ a million", 40, HIGHLIGHT).next_to(dims_lab, DOWN, aligned_edge=LEFT)
+        self.fix_in_frame(many)
+        self.add(fill, floor, ball)
+        current, current_shell = cloud(0.7), shell(0.7)
+        self.begin_ambient_camera_rotation(rate=0.04)
+        with self.voiceover(
+            "Here's the same problem in the spotlight picture. The truth is the blue ball, and each "
+            "orange dot is a model fit to one sample of data. With <bookmark mark='d3'/>three "
+            "dimensions, the estimates already scatter. <bookmark mark='d10'/>Give the model more "
+            "dimensions to estimate, and each one adds its own noise, <bookmark mark='d100'/>so "
+            "the cloud of estimates spreads wider and wider. <bookmark mark='dm'/>With a million "
+            "dimensions, the estimates should be all over the place."
+        ):
+            self.wait_until_bookmark("d3")
+            self.play(FadeIn(dims_lab), LaggedStart(*[FadeIn(c) for c in current], lag_ratio=0.05), FadeIn(current_shell))
+            for mark, n, scale in (("d10", 10, 1.15), ("d100", 100, 1.7)):
+                self.wait_until_bookmark(mark)
+                self.play(Transform(current, cloud(scale)), Transform(current_shell, shell(scale)),
+                          dims.animate.set_value(n), run_time=1.5)
+            self.wait_until_bookmark("dm")
+            self.play(Transform(current, cloud(2.6)), Transform(current_shell, shell(2.6)), FadeIn(many), run_time=2)
+        self.wait(1)
+        self.stop_ambient_camera_rotation()
+
+
+def headline(title, who, year, venue=""):
+    """A paper title as a 'clipping': title in quotes, authors and year below."""
+    t = T(r"``" + title + r"''", 32)
+    meta = T(who + f" ({year})" + (f", \\emph{{{venue}}}" if venue else ""), 24, GREY_B)
+    group = VGroup(t, meta).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
+    box = SurroundingRectangle(group, buff=0.2, color=GREY_B, stroke_width=2, fill_color=GREY_E, fill_opacity=0.6)
+    return VGroup(box, group)
+
+
+class Surprise(BlogScene):
+    def build(self):
+        self.slide_title("Then deep learning happened")
+        bars_ax = Axes(x_range=[0, 2, 1], y_range=[0, 10, 10], x_length=3.0, y_length=3.4, tips=False,
+                       axis_config={"include_ticks": False}).to_edge(LEFT, buff=1.0).shift(DOWN * 0.1)
+        examples = Rectangle(width=0.8, height=bars_ax.y_length * 0.22, stroke_width=0, fill_color=GREEN,
                              fill_opacity=0.85).move_to(bars_ax.c2p(0.55, 0), aligned_edge=DOWN)
-        params = Rectangle(width=0.9, height=bars_ax.y_length, stroke_width=0, fill_color=HIGHLIGHT,
+        params = Rectangle(width=0.8, height=bars_ax.y_length, stroke_width=0, fill_color=HIGHLIGHT,
                            fill_opacity=0.85).move_to(bars_ax.c2p(1.45, 0), aligned_edge=DOWN)
-        ex_lab = T(r"training\\examples", 30, GREEN).next_to(examples, DOWN)
-        par_lab = T(r"parameters", 30, HIGHLIGHT).next_to(params, DOWN).align_to(ex_lab, UP)
-        net_lab = T("a deep neural net", 32, GREY_A).next_to(bars_ax, UP, buff=0.1)
+        ex_lab = T(r"training\\examples", 28, GREEN).next_to(examples, DOWN)
+        par_lab = T(r"parameters", 28, HIGHLIGHT).next_to(params, DOWN).align_to(ex_lab, UP)
+        stats = VGroup(
+            T(r"training error: $\approx 0$ (noise included)", 32, TRAIN_COLOR),
+            T(r"test error: \textbf{low}", 32, TEST_COLOR),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).next_to(bars_ax, RIGHT, buff=1.0).shift(UP * 0.6)
         with self.voiceover(
-            "But deep neural networks are trained on millions of examples with "
-            "<bookmark mark='more'/>far more parameters than that. By the bias-variance trade-off, "
-            "they should be like a student who memorized the answers to last year's exam and "
-            "flunks when the questions change. Classical theory says results like theirs shouldn't "
-            "be possible."
+            "Then deep learning happened. Neural networks with <bookmark mark='p'/>far more "
+            "parameters than training examples. They <bookmark mark='tr'/>fit their training data "
+            "perfectly, noise and all. By everything we just saw, they should be the wiggly "
+            "curve. <bookmark mark='te'/>Instead, they predicted new data remarkably well."
         ):
-            self.play(Create(bars_ax.x_axis), FadeIn(net_lab), GrowFromEdge(examples, DOWN), FadeIn(ex_lab))
-            self.wait_until_bookmark("more")
+            self.play(Create(bars_ax.x_axis), GrowFromEdge(examples, DOWN), FadeIn(ex_lab))
+            self.wait_until_bookmark("p")
             self.play(GrowFromEdge(params, DOWN), FadeIn(par_lab), run_time=1.5)
+            self.wait_until_bookmark("tr")
+            self.play(FadeIn(stats[0], shift=RIGHT * 0.2))
+            self.wait_until_bookmark("te")
+            self.play(FadeIn(stats[1], shift=RIGHT * 0.2))
+        self.play(FadeOut(bars_ax.x_axis, examples, params, ex_lab, par_lab, stats))
 
-        where = T(r"Seen in deep nets, wide nets, kernel methods\dots\\"
-                  r"\textbf{and even linear regression}", 36, HIGHLIGHT).to_edge(DOWN, buff=0.12)
+        self.slide_title("Researchers were surprised")
+        clips = VGroup(
+            headline(r"Understanding deep learning requires\\rethinking generalization",
+                     "Zhang, Bengio, Hardt, Recht \\& Vinyals", 2017, "ICLR"),
+            headline(r"The unreasonable effectiveness of deep learning\\in artificial intelligence",
+                     "Sejnowski", 2020, "PNAS"),
+            headline(r"Reconciling modern machine learning practice\\and the bias-variance trade-off",
+                     "Belkin, Hsu, Ma \\& Mandal", 2019, "PNAS"),
+        )
+        clips[0].move_to(UP * 1.2 + LEFT * 2.2)
+        clips[1].move_to(DOWN * 0.15 + RIGHT * 2.0)
+        clips[2].move_to(DOWN * 1.5 + LEFT * 1.6)
         with self.voiceover(
-            "And yet they work. Stranger still, the same thing shows up in much simpler models: "
-            "wide neural networks, kernel methods, and even plain linear regression. Linear "
-            "regression is simple enough that we can actually understand why."
+            "Researchers were surprised. One famous study showed that these networks can "
+            "<bookmark mark='z'/>memorize even randomly scrambled labels, so their capacity alone "
+            "can't explain why they work. <bookmark mark='s'/>Others called the results "
+            "unreasonably effective. <bookmark mark='b'/>And the bias-variance trade-off itself "
+            "needed reconciling with practice."
         ):
-            self.play(Write(where))
+            for mark, c in zip("zsb", clips):
+                self.wait_until_bookmark(mark)
+                self.play(FadeIn(c, shift=UP * 0.2, scale=0.95), run_time=0.8)
+        self.wait(1)
+
+
+class SpecialNets(BlogScene):
+    def build(self):
+        self.slide_title("Something special about neural nets?")
+        # A small neural-net diagram: layers of nodes, fully connected.
+        layers = [3, 5, 5, 2]
+        cols = VGroup()
+        for i, n in enumerate(layers):
+            col = VGroup(*[Circle(radius=0.16, color=TEST_COLOR, fill_opacity=0.3) for _ in range(n)]).arrange(DOWN, buff=0.25)
+            cols.add(col)
+        cols.arrange(RIGHT, buff=1.1).move_to(LEFT * 3.2 + DOWN * 0.1)
+        edges = VGroup(*[Line(a.get_center(), b.get_center(), stroke_width=1.2, color=GREY_B, stroke_opacity=0.6)
+                         for c1, c2 in zip(cols[:-1], cols[1:]) for a in c1 for b in c2])
+        guesses = VGroup(
+            T(r"their layered architecture?", 34),
+            T(r"the way they're trained?", 34),
+            T(r"regularization? \emph{no:} it worked without it", 34, GREY_A),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).next_to(cols, RIGHT, buff=1.0)
+        with self.voiceover(
+            "So was it something special about neural networks? Many people thought so: "
+            "<bookmark mark='a'/>something about their layered architecture, <bookmark mark='t'/>or "
+            "about the way they're trained. <bookmark mark='r'/>And it wasn't the classic fix for "
+            "overfitting, regularization: these models did well even without it."
+        ):
+            self.play(Create(edges), LaggedStart(*[FadeIn(c) for c in cols], lag_ratio=0.2), run_time=1.5)
+            for mark, g in zip("atr", guesses):
+                self.wait_until_bookmark(mark)
+                self.play(FadeIn(g, shift=RIGHT * 0.2))
         self.wait(0.5)
+
+
+class Twist(BlogScene):
+    def build(self):
+        self.slide_title("The twist: even linear regression")
+        clip = headline(r"Surprises in high-dimensional\\ridgeless least squares interpolation",
+                        "Hastie, Montanari, Rosset \\& Tibshirani", 2019).move_to(UP * 0.9)
+        note = T(r"``ridgeless'' $=$ no regularization", 32, GREY_A).next_to(clip, DOWN, buff=0.35)
+        punch = T(r"Simple enough to see \emph{how}.", 44, HIGHLIGHT).next_to(note, DOWN, buff=0.6)
+        with self.voiceover(
+            "Then came an even bigger surprise. <bookmark mark='c'/>The same thing happens in plain "
+            "linear regression, with no regularization at all. <bookmark mark='r'/>Ridgeless, as "
+            "the statisticians put it. So it isn't magic in neural networks. <bookmark mark='p'/>And "
+            "linear regression is simple enough that we can see exactly how it works. Let's find out."
+        ):
+            self.wait_until_bookmark("c")
+            self.play(FadeIn(clip, shift=UP * 0.2))
+            self.wait_until_bookmark("r")
+            self.play(FadeIn(note))
+            self.wait_until_bookmark("p")
+            self.play(Write(punch))
+        self.wait(1)
 
 
 class Roadmap(BlogScene):
@@ -126,31 +323,6 @@ class Roadmap(BlogScene):
 # ---------------------------------------------------------------------------
 class DoubleDescent(BlogScene):
     def build(self):
-        title = self.slide_title("The old workaround: regularization")
-        loss = MathTex(r"\text{loss}", r"=", r"\text{error}", r"+", r"\text{penalty for big or many weights}",
-                       font_size=48).next_to(title, DOWN, buff=1.0)
-        loss[2].set_color(TEST_COLOR)
-        loss[4].set_color(HIGHLIGHT)
-        examples = T(r"$\ell_1$ penalty: lasso \qquad $\ell_2$ penalty: ridge", 36, GREY_A).next_to(loss, DOWN, buff=0.6)
-        point = T(r"Keeps variance in check, so it fits the bias-variance story.\\"
-                  r"The surprise: big models do well \emph{without} it.", 36).next_to(examples, DOWN, buff=0.8)
-        with self.voiceover(
-            "There was one known workaround. Instead of minimizing error alone, add a "
-            "<bookmark mark='pen'/>penalty for exploring too much of the parameter space. An "
-            "<bookmark mark='ex'/>l-one penalty gives lasso regression, and an l-two penalty gives "
-            "ridge. Regularization keeps the variance from exploding, which fits the bias-variance "
-            "story. <bookmark mark='surprise'/>The surprise is that huge models can do well even "
-            "without it."
-        ):
-            self.play(Write(loss[:3]))
-            self.wait_until_bookmark("pen")
-            self.play(Write(loss[3:]))
-            self.wait_until_bookmark("ex")
-            self.play(FadeIn(examples))
-            self.wait_until_bookmark("surprise")
-            self.play(FadeIn(point))
-        self.play(FadeOut(loss, examples, point))
-
         self.slide_title("Double descent")
         ax = Axes(x_range=[0, 8.5, 1], y_range=[0, 7, 1], x_length=10, y_length=4.6, tips=True,
                   axis_config={"include_ticks": False}).shift(DOWN * 0.5)
@@ -163,7 +335,7 @@ class DoubleDescent(BlogScene):
         over = T("overparameterized", 32, RED_B).move_to(ax.c2p(5.8, 4.9))
         source = T(r"schematic after Dar, Muthukumar \& Baraniuk (2021), Fig.~1", 26, GREY_B).to_corner(UR, buff=0.3).shift(DOWN * 0.75)
         with self.voiceover(
-            "In 2018, Belkin and colleagues proposed a curve that reconciles the two. "
+            "In 2018, Belkin and colleagues proposed a curve that reconciles theory and practice. "
             "<bookmark mark='u'/>To the left of the interpolation threshold, the familiar "
             "bias-variance U: the first descent. Then a spike. And then, "
             "<bookmark mark='over'/>in the overparameterized regime, test error can fall again: "
@@ -212,7 +384,7 @@ class TwoDatasets(BlogScene):
         social_box = VGroup(T(r"``Social media logs''", 36, MIS_COLOR),
                             T(r"posts, likes, follows, chat rooms\dots", 30, GREY_A), social).arrange(DOWN, buff=0.25)
         panels = VGroup(exam_box, social_box).arrange(RIGHT, buff=1.4, aligned_edge=DOWN).shift(DOWN * 0.6)
-        axis_note = T(r"bar height $=$ how much each feature tells us (illustration)", 28, GREY_B).to_edge(DOWN, buff=0.3)
+        axis_note = T(r"bar height $=$ how much each feature tells us (illustration)", 28, GREY_B).move_to(DOWN * 2.45)
         with self.voiceover(
             "Here's an example from the post. Suppose we want to predict a student's university "
             "entrance exam score, and we have one of two data sets. <bookmark mark='exam'/>The "
@@ -268,7 +440,7 @@ class PhoneLocation(BlogScene):
         grid = NumberPlane(x_range=[-6, 6, 1], y_range=[-3.2, 2.6, 1],
                            background_line_style={"stroke_opacity": 0.18}, axis_config={"stroke_opacity": 0})
         caveat = T(r"In theory, if authorization were granted:\\cell towers, wifi, bluetooth, check-ins, cameras\dots",
-                   30, GREY_A).to_corner(DL, buff=0.35)
+                   30, GREY_A).to_corner(UL, buff=0.35).shift(DOWN * 0.8)
         names = ["tower", "wifi", "bluetooth"]
         guesses = [truth + np.append(rng.normal(0, 0.9, 2), 0) for _ in range(100)]
 
@@ -342,20 +514,23 @@ class Misspecified(BlogScene):
             self.wait_until_bookmark("m")
             self.play(FadeIn(bottom), LaggedStart(*[Create(l) for l in links], lag_ratio=0.05), run_time=2)
 
-        quote = T(r"``The amplified misspecification due to a poor selection of feature space\\"
-                  r"actually promotes increased benefits from overparameterization\\"
-                  r"(compared to underparameterized solutions, which are extremely misspecified).''",
-                  32, HIGHLIGHT).to_edge(DOWN, buff=0.8)
-        cite = T(r"--- Dar, Muthukumar \& Baraniuk (2021), Section 2.4", 28, GREY_B).next_to(quote, DOWN, buff=0.15)
+        takeaway = T(r"When the features are poorly chosen,\\overparameterization helps \\emph{even more},\\"
+                     r"because the small models are so badly mis-specified.", 40, HIGHLIGHT)
+        cite = T(r"after Dar, Muthukumar \& Baraniuk (2021)", 26, GREY_B)
+        card = VGroup(takeaway, cite).arrange(DOWN, buff=0.2)
+        card.add_to_back(SurroundingRectangle(card, buff=0.3, color=HIGHLIGHT, stroke_width=3,
+                                              fill_color=BLACK, fill_opacity=0.9))
+        card.move_to(DOWN * 0.3)
         with self.voiceover(
-            "As Dar, Muthukumar, and Baraniuk put it: the amplified misspecification due to a poor "
-            "selection of feature space actually promotes increased benefits from "
-            "overparameterization, compared to underparameterized solutions, which are extremely "
-            "misspecified."
+            "As Dar and colleagues put it: <bookmark mark='k'/>when the features are poorly chosen, "
+            "overparameterization helps even more, because the small models are so badly "
+            "mis-specified."
         ):
-            self.play(top.animate.shift(UP * 0.2), bottom.animate.shift(UP * 0.5), links.animate.shift(UP * 0.35))
-            self.play(FadeIn(quote), FadeIn(cite))
-        self.wait(0.5)
+            self.play(top.animate.set_opacity(0.25), bottom.animate.set_opacity(0.25), links.animate.set_opacity(0.15))
+            self.wait_until_bookmark("k")
+            self.play(FadeIn(card, scale=0.95))
+        self.wait(2)
+
 
 
 # ---------------------------------------------------------------------------
@@ -394,7 +569,7 @@ class GrabBag(BlogScene):
                          )
         VGroup(counter[0], counter[1]).arrange(RIGHT, buff=0.18)
         VGroup(counter[2], counter[3]).arrange(RIGHT, buff=0.18)
-        VGroup(VGroup(counter[0], counter[1]), VGroup(counter[2], counter[3])).arrange(RIGHT, buff=1.2).to_edge(DOWN, buff=0.3)
+        VGroup(VGroup(counter[0], counter[1]), VGroup(counter[2], counter[3])).arrange(RIGHT, buff=1.2).move_to(DOWN * 2.45)
 
         def draw(k):
             chosen = set(rng.choice(30, k, replace=False))
@@ -423,7 +598,7 @@ class Results(BlogScene):
         self.slide_title("Well-specified vs. mis-specified")
         plot = self.error_axes(32, self.Y_CAP, 5, 2, y_title="Test error (RMSE, mpg)")
         ax = plot[0]
-        setup = T(r"10 training cars, test on the other 22, 1000 resamples", 30, GREY_A).to_edge(DOWN, buff=0.1)
+        setup = T(r"10 training cars, test on the other 22, 1000 resamples", 30, GREY_A).to_corner(UR, buff=0.35).shift(DOWN * 0.75)
         well = self.dots(ax, d["params"], d["test_well"], WELL_COLOR, y_cap=self.Y_CAP)
         mis = self.dots(ax, d["params"], d["test_mis"], MIS_COLOR, y_cap=self.Y_CAP)
         line = DashedLine(ax.c2p(THRESHOLD, 0), ax.c2p(THRESHOLD, self.Y_CAP), color=WHITE, stroke_opacity=0.7)
@@ -523,7 +698,7 @@ class Why(BlogScene):
             T(r"2. the data has low effective dimension", 36),
             T(r"3. plus lots of weak (but not zero) directions to spread the noise over", 36),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.45).shift(UP * 0.2)
-        note = T(r"Dar et al.\ (2021), Section 3.1.3. Misspecification adds a further push.", 30, GREY_B).to_edge(DOWN, buff=0.5)
+        note = T(r"Dar et al.\ (2021), Section 3.1.3. Misspecification adds a further push.", 30, GREY_B).move_to(DOWN * 2.45)
         with self.voiceover(
             "The paper also spells out when fitting a huge model exactly is harmless. Roughly: the "
             "signal lives in a few strong directions of the data, the data has a low effective "
@@ -561,7 +736,7 @@ class WhatToDo(BlogScene):
                 self.wait_until_bookmark(mark)
                 self.play(FadeIn(cards[i], shift=UP * 0.2))
         why_now = T(r"Why now? Our digital world produces a flood of low-signal data,\\"
-                    r"and only a trickle of carefully curated data.", 34, HIGHLIGHT).to_edge(DOWN, buff=0.35)
+                    r"and only a trickle of carefully curated data.", 34, HIGHLIGHT).move_to(DOWN * 2.2)
         with self.voiceover(
             "That may also be why we're noticing all this now. Our digital world produces a flood "
             "of massive, low-signal data sets, and only a trickle of carefully curated ones."
@@ -583,7 +758,7 @@ class Credits(BlogScene):
             T(r"Hastie, Montanari, Rosset \& Tibshirani (2019), \emph{Surprises in}\\"
               r"\emph{high-dimensional ridgeless least squares interpolation}", 30, GREY_A),
         ).arrange(DOWN, buff=0.35).shift(DOWN * 0.1)
-        nxt = T(r"Next: \emph{why} the spike happens, and how to escape it", 36, HIGHLIGHT).to_edge(DOWN, buff=0.3)
+        nxt = T(r"Next: \emph{why} the spike happens, and how to escape it", 36, HIGHLIGHT).next_to(lines, DOWN, buff=0.5)
         with self.voiceover(
             "The code for these experiments is on the author's GitHub, linked in the description. The ideas come from Dar, "
             "Muthukumar, and Baraniuk, from Belkin and colleagues, and from Hastie and colleagues. "
@@ -595,6 +770,10 @@ class Credits(BlogScene):
             self.play(Write(nxt))
         self.wait(1)
 
+        card = end_card("How double descent breaks the shackles of the interpolation threshold")
+        self.play(FadeOut(lines, nxt), FadeOut(self._title), FadeIn(card), run_time=1)
+        self.wait(10)
 
-SCENE_ORDER = [Title, Puzzle, Roadmap, DoubleDescent, TwoDatasets, PhoneLocation, Misspecified, GrabBag,
-               Results, Why, WhatToDo, Credits]
+
+SCENE_ORDER = [Title, Mystery, Overfit, VarianceBlowup, Surprise, SpecialNets, Twist, Roadmap, DoubleDescent,
+               TwoDatasets, PhoneLocation, Misspecified, GrabBag, Results, Why, WhatToDo, Credits]
