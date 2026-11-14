@@ -11,6 +11,7 @@ Writes data/u_curve.csv (means) and data/u_curve_samples.csv (individual resampl
 """
 from pathlib import Path
 import csv
+import sys
 
 import numpy as np
 
@@ -59,6 +60,48 @@ def main():
         print("params %2d  train %6.2f  test %7.2f" % row)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--decomposition" not in sys.argv:
     main()
 
+
+def decomposition():
+    """Bias-variance decomposition on simulated data with a known truth.
+
+    Real data can't be decomposed cleanly (the truth is unknown, so "bias" absorbs the noise), so
+    this uses y = X beta + noise with 12 standard-normal features of decreasing importance,
+    sigma = 1.5, and 14 training rows (interpolation threshold at 14 parameters). A model with p
+    parameters uses the intercept plus the p - 1 most important features. Over many training sets:
+      bias^2   = mean over test points of (average prediction - true f)^2
+      variance = mean over test points of the variance of the prediction
+      test MSE = bias^2 + variance + sigma^2
+    Writes data/decomposition.csv.
+    """
+    rng = np.random.default_rng(0)
+    beta = np.array([3, 2.2, 1.6, 1.2, 0.9, 0.7, 0.5, 0.35, 0.25, 0.15, 0.1, 0.05])
+    sigma, n_train, draws = 1.5, 14, 4000
+    X_test = rng.standard_normal((400, len(beta)))
+    f_test = X_test @ beta
+    rows = []
+    for k in range(len(beta) + 1):
+        preds = []
+        for _ in range(draws):
+            X = rng.standard_normal((n_train, len(beta)))
+            yv = X @ beta + sigma * rng.standard_normal(n_train)
+            A = np.column_stack([np.ones(n_train), X[:, :k]])
+            b = np.linalg.pinv(A) @ yv
+            preds.append(np.column_stack([np.ones(len(f_test)), X_test[:, :k]]) @ b)
+        preds = np.array(preds)
+        bias2 = float(np.mean((preds.mean(0) - f_test) ** 2))
+        var = float(np.mean(preds.var(0)))
+        rows.append((k + 1, bias2, var, sigma ** 2, bias2 + var + sigma ** 2))
+    with open(DATA / "decomposition.csv", "w", newline="") as f:
+        out = csv.writer(f)
+        out.writerow(["params", "bias2", "variance", "noise", "test_mse"])
+        out.writerows([(p, f"{b:.4f}", f"{v:.4f}", f"{s:.4f}", f"{t:.4f}") for p, b, v, s, t in rows])
+    for r in rows:
+        print("params %2d  bias2 %7.3f  variance %7.3f  noise %.2f  total %7.3f" % r)
+
+
+
+if __name__ == "__main__" and "--decomposition" in sys.argv:
+    decomposition()

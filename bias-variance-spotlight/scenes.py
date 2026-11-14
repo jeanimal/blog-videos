@@ -616,47 +616,88 @@ def inset(name, width=3.4, border=GREY_B):
 
 
 class Summary(BlogScene):
+    """The U, split into bias^2 + variance + noise (a known-truth simulation; real data can't be
+    split cleanly), with the two spotlight pictures pointing at its two ends."""
+
+    CAP = 30
+
     def build(self):
-        d = load_csv(DATA / "u_curve.csv")
-        self.slide_title("The bias-variance trade-off")
-        plot, ax = error_plot(self)
-        test = self.dots(ax, d["params"], d["test"], TEST_COLOR, y_cap=Y_CAP)
-        train = self.dots(ax, d["params"], d["train"], TRAIN_COLOR)
+        d = load_csv(DATA / "decomposition.csv")
+        title = self.slide_title("The bias-variance trade-off")
         quote = T(r"``Samples of data are spotlights on reality,\\"
-                  r"and we interpret the shadows on our model parameters.''", 30, GREY_A).to_edge(UP, buff=1.05)
-        self.play(FadeIn(plot), FadeIn(test), FadeIn(train))
+                  r"and we interpret the shadows on our model parameters.''", 30, GREY_A).next_to(title, DOWN, buff=0.3)
         with self.voiceover(
             "So here's the trade-off. Samples of data are spotlights on reality, and we interpret "
             "their shadows with our model's parameters."
         ):
             self.play(FadeIn(quote))
+        self.play(FadeOut(quote))
 
-        # Shrink the U into the middle, with the two spotlight pictures on either side.
-        chart = VGroup(plot, test, train)
-        self.play(FadeOut(quote), FadeOut(train), FadeOut(plot[2]), chart.animate.scale(0.5).move_to(DOWN * 0.1))
-        few = inset("InsetTooFew", width=3.3).to_edge(LEFT, buff=0.25).shift(UP * 0.6)
-        many = inset("InsetTooMany", width=3.3).to_edge(RIGHT, buff=0.25).shift(UP * 0.6)
+        plot = self.error_axes(12.8, self.CAP, 1, 10, x_length=5.4, y_length=3.5, y_title="Squared error")
+        plot.remove(plot[2])  # no y-axis title: it would sit under the left arrow
+        plot.move_to(DOWN * 0.05)
+        ax = plot[0]
+        note = T(r"simulation with a known truth", 24, GREY_B).next_to(plot, DOWN, buff=0.1)
+        params = [int(p) for p in d["params"] if p <= 12]
+        bar_w = 0.6 * (ax.c2p(1, 0)[0] - ax.c2p(0, 0)[0])
+
+        def seg(p, lo, hi, color):
+            lo, hi = min(lo, self.CAP), min(hi, self.CAP)
+            r = Rectangle(width=bar_w, height=max(ax.c2p(0, hi)[1] - ax.c2p(0, lo)[1], 1e-3), stroke_width=0,
+                          fill_color=color, fill_opacity=0.9)
+            return r.move_to(ax.c2p(p, (lo + hi) / 2))
+
+        noise = VGroup(); bias = VGroup(); var = VGroup()
+        for i, p in enumerate(params):
+            n, b, v = d["noise"][i], d["bias2"][i], d["variance"][i]
+            noise.add(seg(p, 0, n, GREY_C))
+            bias.add(seg(p, n, n + b, BIAS_COLOR))
+            var.add(seg(p, n + b, n + b + v, SHADOW_COLOR))
+        bias_lab = T(r"bias$^2$", 30, BIAS_COLOR).move_to(ax.c2p(3.3, 13))
+        var_lab = T(r"variance", 30, SHADOW_COLOR).move_to(ax.c2p(9.2, 20))
+        noise_lab = T(r"noise", 26, GREY_B).next_to(noise[-1], RIGHT, buff=0.12).shift(UP * 0.22)
+        with self.voiceover(
+            "To see both parts at once, here's a simulation where we know the truth, so each model's "
+            "test error can be split in pieces. <bookmark mark='b'/>Red is bias squared. "
+            "<bookmark mark='v'/>Orange is variance. <bookmark mark='n'/>And grey is noise that no "
+            "model can remove. Stacked up, they make the familiar U."
+        ):
+            self.play(Create(plot), FadeIn(note), run_time=1)
+            self.wait_until_bookmark("b")
+            self.play(LaggedStart(*[GrowFromEdge(r, DOWN) for r in noise], lag_ratio=0.05),
+                      LaggedStart(*[GrowFromEdge(r, DOWN) for r in bias], lag_ratio=0.05), FadeIn(bias_lab), run_time=1.5)
+            self.wait_until_bookmark("v")
+            self.play(LaggedStart(*[GrowFromEdge(r, DOWN) for r in var], lag_ratio=0.05), FadeIn(var_lab), run_time=1.5)
+            self.wait_until_bookmark("n")
+            self.play(FadeIn(noise_lab), Indicate(noise, color=WHITE, scale_factor=1.0))
+
+        few = inset("InsetTooFew", width=3.1).to_edge(LEFT, buff=0.25).shift(UP * 0.6)
+        many = inset("InsetTooMany", width=3.1).to_edge(RIGHT, buff=0.25).shift(UP * 0.6)
         few_cap = T(r"too few parameters:\\\textbf{high bias}, low variance", 28, BIAS_COLOR).next_to(few, DOWN, buff=0.15)
         many_cap = T(r"too many:\\zero bias, \textbf{high variance}", 28, SHADOW_COLOR).next_to(many, DOWN, buff=0.15)
-        few_arrow = Arrow(few.get_right(), test[0].get_center() + LEFT * 0.1, buff=0.15, color=BIAS_COLOR,
-                          stroke_width=4, max_tip_length_to_length_ratio=0.12)
-        many_arrow = Arrow(many.get_left(), test[-2].get_center() + RIGHT * 0.1, buff=0.15, color=SHADOW_COLOR,
-                           stroke_width=4, max_tip_length_to_length_ratio=0.12)
-        sweet = T("happy middle", 30, HIGHLIGHT).next_to(test[2], UP, buff=0.3)
+        few_arrow = Arrow(few.get_right(), bias[0].get_left() + LEFT * 0.05, buff=0.12, color=BIAS_COLOR,
+                          stroke_width=4, max_tip_length_to_length_ratio=0.15)
+        many_arrow = Arrow(many.get_corner(UL) + DOWN * 0.3, var[-1].get_top() + UP * 0.05, buff=0.12,
+                           color=SHADOW_COLOR, stroke_width=4, max_tip_length_to_length_ratio=0.15)
+        best = int(np.argmin([d["test_mse"][i] for i in range(len(params))]))
+        best_bar = VGroup(noise[best], bias[best], var[best])
+        best_box = SurroundingRectangle(best_bar, color=HIGHLIGHT, buff=0.06)
+        sweet = T("happy middle", 30, HIGHLIGHT).next_to(best_box, UP, buff=0.15)
         with self.voiceover(
             "With <bookmark mark='l'/>too few parameters, we're the model stuck on the east-west "
-            "line. Even the best model, with the best data, is far from reality: high bias. But "
-            "its estimates can't wander far: low variance. With <bookmark mark='r'/>too many, "
-            "we're the model floating in 3D. It can reach the truth, so its bias is zero, but its "
-            "estimates scatter in every direction: high variance. The best model uses exactly the "
-            "parameters it needs. Strive for the <bookmark mark='m'/>happy middle."
+            "line. Even the best model, with the best data, is far from reality, so the error is "
+            "mostly bias. But its estimates can't wander far: low variance. With "
+            "<bookmark mark='r'/>too many, we're the model floating in 3D. It can reach the truth, "
+            "so its bias is zero, but its estimates scatter in every direction, and the error is "
+            "mostly variance. The best model uses exactly the parameters it needs. Strive for the "
+            "<bookmark mark='m'/>happy middle."
         ):
             self.wait_until_bookmark("l")
             self.play(FadeIn(few, shift=RIGHT * 0.2), FadeIn(few_cap), GrowArrow(few_arrow))
             self.wait_until_bookmark("r")
             self.play(FadeIn(many, shift=LEFT * 0.2), FadeIn(many_cap), GrowArrow(many_arrow))
             self.wait_until_bookmark("m")
-            self.play(FadeIn(sweet), Indicate(test[2], color=HIGHLIGHT, scale_factor=2))
+            self.play(Create(best_box), FadeIn(sweet))
         self.wait(1)
 
 
