@@ -19,7 +19,11 @@ Spotlight on the bias-variance trade-off (Part 1: why big models shouldn't work)
 ## Description
 
 ```
-Why isn't more data always better? A short, visual explanation of the bias-variance trade-off, using real data (the classic mtcars data set) and a 3D spotlight analogy: the truth is a sphere floating in the air, your model can only report a shadow on the floor, and every sample of data is a spotlight casting its own shadow.
+At the heart of the bias-variance trade-off is the equation Error² = bias² + variance. Most of us have seen it; few of us can picture why it's true. This short video builds one 3D picture to explain it: the truth is a sphere floating in the air, and a model that can only see two dimensions is its shadow on the floor. Every sample of data is a spotlight, casting a slightly different shadow.
+
+In that picture, the equation falls straight out of the Pythagorean theorem. Then I change the number of parameters, from too few dimensions to too many, and show what happens to bias and variance, both in the spotlights and in real test error on the classic mtcars data set.
+
+The result is an intuition for the bias-variance trade-off, and for why the success of hugely overparameterized models like deep neural nets was so surprising at first.
 
 Part 1 of a series on why huge models (like deep neural nets) can avoid overfitting.
 Next: How millions of parameters can avoid overfitting (double descent).
