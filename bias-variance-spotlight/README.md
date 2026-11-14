@@ -5,7 +5,7 @@ Video 1 of the series (see the repo README). Where everything is:
 | You want… | Look in |
 |---|---|
 | **Corrections for the blog post** | `blog-errata.md` |
-| **Images for the blog post** | `blog-images/` (five 2400×1350 PNGs); advice in `BLOG_IMAGES.md` |
+| **Images for the blog post** | `blog-images/` (six 2400×1350 PNGs); advice in `BLOG_IMAGES.md` |
 | **To upload to YouTube** | `youtube/UPLOAD.md` (title, description, chapters, settings), `youtube/thumbnail.jpg`, `youtube/captions_en.srt` |
 | **To set up the channel and playlist** | `youtube/CHANNEL_SETUP.md` |
 | **To post on social media** | `social/SOCIAL.md` (post text, alt text, how to post the Short), `social/*.jpg` |

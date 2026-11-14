@@ -639,20 +639,32 @@ class Summary(BlogScene):
         self.wait(0.5)
 
 
-D_CAP = 26          # squared-error axis cap; variance and total shoot past it at 13 parameters
+D_CAP = 30          # squared-error axis cap; variance and total shoot past it at 13 parameters
 D_THRESHOLD = 14    # the simulation trains on 14 rows
 
 
 def decomposition_plot(scene, x_length=10.5, y_length=4.1):
     """Axes and curves for the simulated bias-variance decomposition (see simulate.py)."""
     d = load_csv(DATA / "decomposition.csv")
-    plot = scene.error_axes(14.5, D_CAP, 1, 5, x_length=x_length, y_length=y_length,
+    plot = scene.error_axes(14.5, D_CAP, 1, 10, x_length=x_length, y_length=y_length,
                             y_title="Squared error")
     ax = plot[0]
 
     def curve(key, color, width=6):
-        xs, ys = d["params"], [min(v, D_CAP) for v in d[key]]
-        return ax.plot_line_graph(xs, ys, line_color=color, add_vertex_dots=False, stroke_width=width)
+        """Draw up to the last point under the cap; a point past it gets an off-chart arrow."""
+        pts = [(x, v) for x, v in zip(d["params"], d[key])]
+        shown = [(x, v) for x, v in pts if v <= D_CAP]
+        line = VGroup(ax.plot_line_graph([x for x, _ in shown], [v for _, v in shown], line_color=color,
+                                         add_vertex_dots=False, stroke_width=width)["line_graph"])
+        over = [(x, v) for x, v in pts if v > D_CAP]
+        if over:
+            x = over[0][0]
+            last = shown[-1]
+            top = ax.c2p(last[0] + (x - last[0]) * (D_CAP - last[1]) / (over[0][1] - last[1]), D_CAP)
+            line.add(Line(ax.c2p(*last), top, color=color, stroke_width=width),
+                     Arrow(top + DOWN * 0.05, top + UP * 0.5, buff=0, color=color, stroke_width=width,
+                           max_tip_length_to_length_ratio=0.45))
+        return line
 
     total = curve("test_mse", TEST_COLOR, 8)
     bias = curve("bias2", BIAS_COLOR)
@@ -662,10 +674,10 @@ def decomposition_plot(scene, x_length=10.5, y_length=4.1):
     best = int(np.argmin(d["test_mse"]))
     labels = {
         "total": T(r"total test error", 32, TEST_COLOR).next_to(ax.c2p(3.2, d["test_mse"][2]), UR, buff=0.1),
-        "bias": T(r"bias$^2$", 34, BIAS_COLOR).next_to(ax.c2p(2.2, d["bias2"][1]), RIGHT, buff=0.15),
+        "bias": T(r"bias$^2$", 34, BIAS_COLOR).next_to(ax.c2p(2.0, d["bias2"][1]), LEFT, buff=0.2),
         "var": T(r"variance", 34, SHADOW_COLOR).next_to(ax.c2p(11, d["variance"][10]), LEFT, buff=0.2),
-        "noise": T(r"noise (no model can remove it)", 28, GREY_B).next_to(ax.c2p(4.5, d["noise"][0]), DOWN, buff=0.1),
-        "threshold": T(r"interpolation\\threshold", 28, RED).next_to(ax.c2p(D_THRESHOLD, D_CAP * 0.6), LEFT, buff=0.15),
+        "noise": T(r"noise", 28, GREY_B).next_to(ax.c2p(14.2, d["noise"][0]), RIGHT, buff=0.15),
+        "threshold": T(r"interpolation\\threshold", 26, RED).next_to(ax.c2p(D_THRESHOLD, D_CAP * 0.33), LEFT, buff=0.15),
         "sweet": Arrow(ax.c2p(d["params"][best], d["test_mse"][best] + 7), ax.c2p(d["params"][best], d["test_mse"][best] + 0.6),
                        buff=0, color=HIGHLIGHT, stroke_width=6),
     }
@@ -684,7 +696,8 @@ class Decomposition(BlogScene):
             "U shape. <bookmark mark='bias'/>Bias squared starts high, and falls to zero as the model "
             "gets the features it needs. <bookmark mark='var'/>Variance starts low and climbs, faster "
             "and faster as we approach <bookmark mark='th'/>the interpolation threshold. "
-            "<bookmark mark='noise'/>And underneath is a floor of noise that no model can remove. "
+            "<bookmark mark='noise'/>And underneath is a floor of noise in the data that no model "
+            "can remove. "
             "<bookmark mark='sum'/>Add the three up, and you get the U. The sweet spot is where "
             "falling bias stops paying for rising variance."
         ):
