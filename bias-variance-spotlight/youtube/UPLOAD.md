@@ -37,8 +37,7 @@ Chapters
 4:54 Too few dimensions
 5:27 Too many dimensions
 5:58 The bias-variance trade-off
-6:28 Inside the U: bias² + variance + noise
-7:04 Beyond bias-variance
+6:28 Beyond bias-variance
 
 Blog post: https://medium.com/spotlight-on-machine-learning/the-bias-variance-trade-off-6e23ba19c92c
 Data experiments (R): https://github.com/jeanimal/farewell_bias_variance

@@ -51,7 +51,5 @@ Built: `blog_stills.py` makes the stills below; `./render_stills.sh` renders the
 3. `3-BlogTooFew.png`: the one-line model
 4. `4-BlogTooMany.png`: the floating 3D estimates
 5. `5-BlogUCurve.png`: the mtcars U curve with "bias" and "sampling variance" sides
-6. `6-BlogDecomposition.png`: test error = bias² + variance + noise, on a simulation with a known
-   truth (real data can't be split this way, since its truth is unknown)
 
 Not built: a light-background variant and short GIFs. Ask if you want them.

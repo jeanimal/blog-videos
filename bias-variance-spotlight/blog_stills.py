@@ -16,7 +16,7 @@ import numpy as np
 from manim import *
 
 from common.style import BlogScene, HIGHLIGHT, TEST_COLOR, TRAIN_COLOR, T, load_csv
-from scenes import (BIAS_COLOR, CEILING, DATA, decomposition_plot, SHADOW_COLOR, SPHERE_CENTER, THRESHOLD, TRUTH_COLOR,
+from scenes import (BIAS_COLOR, CEILING, DATA, SHADOW_COLOR, SPHERE_CENTER, THRESHOLD, TRUTH_COLOR,
                     SpotlightBase, best_cast, cast, floor_dot, lamp, lights, shadow_of)
 
 SPOTS = lights(12, seed=3)
@@ -160,18 +160,4 @@ class BlogUCurve(BlogScene):
                  self.off_chart(test[-1], TEST_COLOR))
 
 
-class BlogDecomposition(BlogScene):
-    """6. Total test error split into bias^2, variance, and noise (simulation with a known truth)."""
-
-    def construct(self):  # no speech service needed for stills
-        self.build()
-
-    def build(self):
-        plot, ax, total, bias, var, noise, threshold, labels, note = decomposition_plot(self, y_length=4.8)
-        title = T(r"Test error $=$ bias$^2$ $+$ variance $+$ noise", 44).to_edge(UP, buff=0.35)
-        chart = VGroup(plot, note, total, bias, var, noise, threshold, *labels.values())
-        chart.shift(DOWN * 0.4)
-        self.add(title, chart)
-
-
-STILLS = [BlogSpotlight, BlogTriangle, BlogTooFew, BlogTooMany, BlogUCurve, BlogDecomposition]
+STILLS = [BlogSpotlight, BlogTriangle, BlogTooFew, BlogTooMany, BlogUCurve]

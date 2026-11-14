@@ -639,85 +639,6 @@ class Summary(BlogScene):
         self.wait(0.5)
 
 
-D_CAP = 30          # squared-error axis cap; variance and total shoot past it at 13 parameters
-D_THRESHOLD = 14    # the simulation trains on 14 rows
-
-
-def decomposition_plot(scene, x_length=10.5, y_length=4.1):
-    """Axes and curves for the simulated bias-variance decomposition (see simulate.py)."""
-    d = load_csv(DATA / "decomposition.csv")
-    plot = scene.error_axes(14.5, D_CAP, 1, 10, x_length=x_length, y_length=y_length,
-                            y_title="Squared error")
-    ax = plot[0]
-
-    def curve(key, color, width=6):
-        """Draw up to the last point under the cap; a point past it gets an off-chart arrow."""
-        pts = [(x, v) for x, v in zip(d["params"], d[key])]
-        shown = [(x, v) for x, v in pts if v <= D_CAP]
-        line = VGroup(ax.plot_line_graph([x for x, _ in shown], [v for _, v in shown], line_color=color,
-                                         add_vertex_dots=False, stroke_width=width)["line_graph"])
-        over = [(x, v) for x, v in pts if v > D_CAP]
-        if over:
-            x = over[0][0]
-            last = shown[-1]
-            top = ax.c2p(last[0] + (x - last[0]) * (D_CAP - last[1]) / (over[0][1] - last[1]), D_CAP)
-            line.add(Line(ax.c2p(*last), top, color=color, stroke_width=width),
-                     Arrow(top + DOWN * 0.05, top + UP * 0.5, buff=0, color=color, stroke_width=width,
-                           max_tip_length_to_length_ratio=0.45))
-        return line
-
-    total = curve("test_mse", TEST_COLOR, 8)
-    bias = curve("bias2", BIAS_COLOR)
-    var = curve("variance", SHADOW_COLOR)
-    noise = DashedLine(ax.c2p(1, d["noise"][0]), ax.c2p(14.2, d["noise"][0]), color=GREY_B, stroke_width=4)
-    threshold = DashedLine(ax.c2p(D_THRESHOLD, 0), ax.c2p(D_THRESHOLD, D_CAP), color=RED, stroke_opacity=0.7)
-    best = int(np.argmin(d["test_mse"]))
-    labels = {
-        "total": T(r"total test error", 32, TEST_COLOR).next_to(ax.c2p(3.2, d["test_mse"][2]), UR, buff=0.1),
-        "bias": T(r"bias$^2$", 34, BIAS_COLOR).next_to(ax.c2p(2.0, d["bias2"][1]), LEFT, buff=0.2),
-        "var": T(r"variance", 34, SHADOW_COLOR).next_to(ax.c2p(11, d["variance"][10]), LEFT, buff=0.2),
-        "noise": T(r"noise", 28, GREY_B).next_to(ax.c2p(14.2, d["noise"][0]), RIGHT, buff=0.15),
-        "threshold": T(r"interpolation\\threshold", 26, RED).next_to(ax.c2p(D_THRESHOLD, D_CAP * 0.33), LEFT, buff=0.15),
-        "sweet": Arrow(ax.c2p(d["params"][best], d["test_mse"][best] + 7), ax.c2p(d["params"][best], d["test_mse"][best] + 0.6),
-                       buff=0, color=HIGHLIGHT, stroke_width=6),
-    }
-    labels["sweet_lab"] = T("sweet spot", 32, HIGHLIGHT).next_to(labels["sweet"], UP, buff=0.05)
-    note = T(r"simulation with a known truth: 12 features, 14 training rows", 26, GREY_B).next_to(plot, DOWN, buff=0.1)
-    return plot, ax, total, bias, var, noise, threshold, labels, note
-
-
-class Decomposition(BlogScene):
-    def build(self):
-        self.slide_title(r"Inside the U: bias$^2$ + variance")
-        plot, ax, total, bias, var, noise, threshold, labels, note = decomposition_plot(self)
-        with self.voiceover(
-            "Let's open up that U. Real data can't be split cleanly, because we never know the truth, "
-            "so here's a simulation where we do. <bookmark mark='total'/>Total test error has the same "
-            "U shape. <bookmark mark='bias'/>Bias squared starts high, and falls to zero as the model "
-            "gets the features it needs. <bookmark mark='var'/>Variance starts low and climbs, faster "
-            "and faster as we approach <bookmark mark='th'/>the interpolation threshold. "
-            "<bookmark mark='noise'/>And underneath is a floor of noise in the data that no model "
-            "can remove. "
-            "<bookmark mark='sum'/>Add the three up, and you get the U. The sweet spot is where "
-            "falling bias stops paying for rising variance."
-        ):
-            self.play(Create(plot), FadeIn(note), run_time=1.2)
-            self.wait_until_bookmark("total")
-            self.play(Create(total), FadeIn(labels["total"]), run_time=1.5)
-            self.wait_until_bookmark("bias")
-            self.play(Create(bias), FadeIn(labels["bias"]), run_time=1.5)
-            self.wait_until_bookmark("var")
-            self.play(Create(var), FadeIn(labels["var"]), run_time=1.5)
-            self.wait_until_bookmark("th")
-            self.play(Create(threshold), FadeIn(labels["threshold"]))
-            self.wait_until_bookmark("noise")
-            self.play(Create(noise), FadeIn(labels["noise"]))
-            self.wait_until_bookmark("sum")
-            self.play(Indicate(total, color=WHITE, scale_factor=1.02), run_time=1.2)
-            self.play(GrowArrow(labels["sweet"]), FadeIn(labels["sweet_lab"]))
-        self.wait(1.5)
-
-
 class Beyond(BlogScene):
     def build(self):
         d = load_csv(DATA / "u_curve.csv")
@@ -853,5 +774,4 @@ class SocialSquare(SpotlightBase):
         self.add_fixed_in_frame_mobjects(title, sub)
 
 
-SCENE_ORDER = [Title, MoreData, Roadmap, Fitting, Predicting, Spotlight, Dimensions, Summary, Decomposition,
-               Beyond]
+SCENE_ORDER = [Title, MoreData, Roadmap, Fitting, Predicting, Spotlight, Dimensions, Summary, Beyond]
