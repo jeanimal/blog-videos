@@ -453,8 +453,7 @@ class Spotlight(SpotlightBase):
             "sampling error squared. Now average over all the spotlights. "
             "<bookmark mark='f2'/>The typical length of that orange line is its standard deviation, "
             "and variance is just that standard deviation, squared. <bookmark mark='f3'/>So on "
-            "average, error squared equals bias squared plus variance. That leaves out noise in the "
-            "new data itself, which adds one more term in the usual formula."
+            "average, error squared equals bias squared plus variance."
         ):
             others = [c for i, c in enumerate(shadows) if i != j]
             self.play(FadeOut(spread_tag), beams.animate.set_opacity(0.12), *hide_dots(*others))
@@ -623,15 +622,7 @@ class Summary(BlogScene):
 
     def build(self):
         d = load_csv(DATA / "decomposition.csv")
-        title = self.slide_title("The bias-variance trade-off")
-        quote = T(r"``Samples of data are spotlights on reality,\\"
-                  r"and we interpret the shadows on our model parameters.''", 30, GREY_A).next_to(title, DOWN, buff=0.3)
-        with self.voiceover(
-            "So here's the trade-off. Samples of data are spotlights on reality, and we interpret "
-            "their shadows with our model's parameters."
-        ):
-            self.play(FadeIn(quote))
-        self.play(FadeOut(quote))
+        self.slide_title("The bias-variance trade-off")
 
         plot = self.error_axes(12.8, self.CAP, 1, 10, x_length=5.4, y_length=3.5, y_title="Squared error")
         plot.remove(plot[2])  # no y-axis title: it would sit under the left arrow
@@ -657,7 +648,8 @@ class Summary(BlogScene):
         var_lab = T(r"variance", 30, SHADOW_COLOR).move_to(ax.c2p(9.2, 20))
         noise_lab = T(r"noise", 26, GREY_B).next_to(noise[-1], RIGHT, buff=0.12).shift(UP * 0.22)
         with self.voiceover(
-            "To see both parts at once, here's a simulation where we know the truth, so each model's "
+            "So here's the trade-off. To see both parts at once, here's a simulation where we know "
+            "the truth, so each model's "
             "test error can be split in pieces. <bookmark mark='b'/>Red is bias squared. "
             "<bookmark mark='v'/>Orange is variance. <bookmark mark='n'/>And grey is noise that no "
             "model can remove. Stacked up, they make the familiar U."
@@ -716,8 +708,9 @@ class Beyond(BlogScene):
             "that adds nothing to aim at, only more to estimate from noisy data. More sampling "
             "variance, and more ways for the estimates to go wrong."
         ):
+            self.play(FadeIn(many))  # on screen from the start of the beat
             self.wait_until_bookmark("m")
-            self.play(FadeIn(many), FadeIn(cap))
+            self.play(FadeIn(cap))
             self.wait_until_bookmark("x")
             self.play(FadeIn(more, shift=UP * 0.2))
         self.play(FadeOut(many, cap, more))
