@@ -699,8 +699,9 @@ class Beyond(BlogScene):
             "happens far past the interpolation threshold."
         ):
             self.play(FadeIn(plot), FadeIn(test), Create(line))
+            self.play(FadeIn(region), Write(q), FadeIn(far))  # the open question, on screen right away
             self.wait_until_bookmark("far")
-            self.play(FadeIn(region), Write(q), FadeIn(far))
+            self.play(Indicate(region, color=HIGHLIGHT, scale_factor=1.02), run_time=1.2)
         with self.voiceover("That's the next video."):
             self.play(Indicate(q, color=HIGHLIGHT, scale_factor=1.3))
 
