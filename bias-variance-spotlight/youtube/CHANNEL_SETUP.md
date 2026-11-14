@@ -23,9 +23,10 @@ race of models" (2022, plus a 2021 version), and "Hindsight Accountability" (202
    - Visibility: Public (the playlist can be public while videos in it are unlisted; unlisted
      videos don't show to others).
 3. **Use your logo.**
-   - Profile picture: Studio → Customization → Branding → Picture.
-   - Banner: the same page; the logo plus "Spotlight on Machine Learning" on a dark background
-     matches the videos.
+   - Profile picture: Studio → Customization → Branding → Picture; upload
+     `common/brand/logo_icon_black.png` (spotlight and brain, no words, since it shows as a small circle).
+   - Banner: the same page; upload `common/brand/youtube_banner_2560x1440.png` (on black, to
+     match the videos).
    - Video watermark (optional, same page): a small logo in the corner of every video.
    - Send me the logo file to add it to thumbnails and end cards.
 4. **Channel description:** Studio → Customization → Basic info. For example: "Visual,
