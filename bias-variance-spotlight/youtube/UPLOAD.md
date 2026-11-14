@@ -6,7 +6,7 @@ Everything to paste into YouTube Studio (studio.youtube.com → Create → Uploa
 
 | What | File |
 |---|---|
-| Video | `../media/bias_variance_draft_1080p60.mp4` (7:35, 1080p60, ends with a 10-second series card) |
+| Video | `../media/bias_variance_draft_1080p60.mp4` (7:39, 1080p60, ends with a 10-second series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -33,12 +33,12 @@ Chapters
 2:51 Two kinds of error: bias and variance
 3:15 The spotlight analogy
 4:02 Error² = bias² + variance
-4:42 From shadows to estimates
-4:54 Too few dimensions
-5:27 Too many dimensions
-5:58 The bias-variance trade-off, back in the spotlight
-6:40 The mystery: more dimensions, zero bias
-6:59 Beyond bias-variance
+4:38 From shadows to estimates
+4:48 Too few dimensions
+5:22 Too many dimensions
+5:53 The trade-off: bias² + variance, back in the spotlight
+6:44 The mystery: more dimensions, zero bias
+7:03 Beyond bias-variance
 
 Blog post: https://medium.com/spotlight-on-machine-learning/the-bias-variance-trade-off-6e23ba19c92c
 Data experiments (R): https://github.com/jeanimal/farewell_bias_variance

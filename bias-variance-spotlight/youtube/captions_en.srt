@@ -231,198 +231,186 @@ to that sample. Mark each shadow by its center. The spread
 of those centers around the best one is the sampling variance.
 
 59
-00:04:02,015 --> 00:04:06,073
-Take one fitted model. Its total error is the distance from its
+00:04:02,015 --> 00:04:05,892
+Take one fitted model. Its total error is the distance from
 
 60
-00:04:06,173 --> 00:04:10,034
-shadow to the sphere: the long side of a right triangle. One
+00:04:05,992 --> 00:04:09,263
+its shadow to the sphere: the long side of a right
 
 61
-00:04:10,134 --> 00:04:14,127
-short side is the bias, straight up. The other is this model's
+00:04:09,363 --> 00:04:13,308
+triangle. One short side is the bias, straight up. The other
 
 62
-00:04:14,227 --> 00:04:19,473
-sampling error, along the floor. By Pythagoras, error squared equals bias squared
+00:04:13,408 --> 00:04:17,959
+is this model's sampling error, along the floor. By Pythagoras, error
 
 63
-00:04:19,573 --> 00:04:24,556
-plus sampling error squared. Now average over all the spotlights. The typical
+00:04:18,059 --> 00:04:22,881
+squared equals bias squared plus sampling error squared. Now average over
 
 64
-00:04:24,656 --> 00:04:29,111
-length of that orange line is its standard deviation, and variance is
+00:04:22,981 --> 00:04:26,993
+all the spotlights. The typical length of that orange line is
 
 65
-00:04:29,211 --> 00:04:34,326
-just that standard deviation, squared. So on average, error squared equals bias
+00:04:27,093 --> 00:04:32,252
+its standard deviation, and variance is just that standard deviation, squared.
 
 66
-00:04:34,426 --> 00:04:38,814
-squared plus variance. That leaves out noise in the new data itself,
+00:04:32,352 --> 00:04:36,499
+So on average, error squared equals bias squared plus variance.
 
 67
-00:04:38,914 --> 00:04:41,851
-which adds one more term in the usual formula.
-
-68
-00:04:43,533 --> 00:04:46,443
+00:04:38,183 --> 00:04:41,093
 To compare models, keep just the center of each
 
-69
-00:04:46,543 --> 00:04:49,774
+68
+00:04:41,193 --> 00:04:44,424
 shadow: that point is the model's estimate. And this
 
-70
-00:04:49,874 --> 00:04:53,105
+69
+00:04:44,524 --> 00:04:47,755
 circle shows how far the estimates typically spread.
 
-71
-00:04:54,305 --> 00:04:58,711
+70
+00:04:48,955 --> 00:04:53,361
 Now restrict the model even more: it can only say where along one
 
-72
-00:04:58,811 --> 00:05:03,565
+71
+00:04:53,461 --> 00:04:58,215
 line the sphere is, east-west only. The best answer is now the closest
 
-73
-00:05:03,665 --> 00:05:08,002
+72
+00:04:58,315 --> 00:05:02,652
 point on the line, farther from the sphere. So bias goes up. And
 
-74
-00:05:08,102 --> 00:05:12,925
+73
+00:05:02,752 --> 00:05:07,575
 every estimate is forced onto that line, so they can't scatter as much.
 
-75
-00:05:13,025 --> 00:05:18,263
+74
+00:05:07,675 --> 00:05:12,913
 Compare the spread before and after: it shrinks. More bias, less variance. Is
 
-76
-00:05:18,363 --> 00:05:22,285
+75
+00:05:13,013 --> 00:05:16,935
 that a better model? It depends on which effect is bigger.
 
-77
-00:05:27,488 --> 00:05:31,245
+76
+00:05:22,138 --> 00:05:25,895
 Now go the other way, starting again from the floor. Let the
 
-78
-00:05:31,345 --> 00:05:35,230
+77
+00:05:25,995 --> 00:05:29,880
 model estimate height as well. The best model is now the truth
 
-79
-00:05:35,330 --> 00:05:39,215
+78
+00:05:29,980 --> 00:05:33,865
 itself, so the bias shrinks to zero. But with three numbers to
 
-80
-00:05:39,315 --> 00:05:44,358
+79
+00:05:33,965 --> 00:05:39,008
 estimate from noisy data, the estimates scatter in every direction, including up
 
-81
-00:05:44,458 --> 00:05:48,472
+80
+00:05:39,108 --> 00:05:43,122
 and down. The spread grows. No bias, more variance. Add a fourth
 
-82
-00:05:48,572 --> 00:05:52,778
+81
+00:05:43,222 --> 00:05:47,428
 or fifth dimension, and bias stays at zero, but noise casts shadows
 
-83
-00:05:52,878 --> 00:05:56,764
+82
+00:05:47,528 --> 00:05:51,414
 in those extra dimensions too, and the variance keeps growing.
 
+83
+00:05:54,150 --> 00:05:59,162
+So here's the trade-off. To see both parts at once, here's a simulation
+
 84
-00:05:59,500 --> 00:06:03,388
-So here's the trade-off. Samples of data are spotlights on
+00:05:59,262 --> 00:06:03,770
+where we know the truth, so each model's test error can be split
 
 85
-00:06:03,488 --> 00:06:08,064
-reality, and we interpret their shadows with our model's parameters.
+00:06:03,870 --> 00:06:08,738
+in pieces. Red is bias squared. Orange is variance. And grey is noise
 
 86
-00:06:09,150 --> 00:06:13,334
-To see both parts at once, here's a simulation where we know
+00:06:08,838 --> 00:06:13,274
+that no model can remove. Stacked up, they make the familiar U.
 
 87
-00:06:13,434 --> 00:06:17,690
-the truth, so each model's test error can be split in pieces.
-
-88
-00:06:17,790 --> 00:06:22,188
-Red is bias squared. Orange is variance. And grey is noise that
-
-89
-00:06:22,288 --> 00:06:26,330
-no model can remove. Stacked up, they make the familiar U.
-
-90
-00:06:26,416 --> 00:06:30,865
+00:06:13,366 --> 00:06:17,815
 With too few parameters, we're the model stuck on the east-west line.
 
-91
-00:06:30,965 --> 00:06:34,886
+88
+00:06:17,915 --> 00:06:21,836
 Even the best model, with the best data, is far from reality,
 
-92
-00:06:34,986 --> 00:06:39,105
+89
+00:06:21,936 --> 00:06:26,055
 so the error is mostly bias. But its estimates can't wander far:
 
-93
-00:06:39,205 --> 00:06:43,258
+90
+00:06:26,155 --> 00:06:30,208
 low variance. With too many, we're the model floating in 3D. It
 
-94
-00:06:43,358 --> 00:06:47,147
+91
+00:06:30,308 --> 00:06:34,097
 can reach the truth, so its bias is zero, but its estimates
 
-95
-00:06:47,247 --> 00:06:51,762
+92
+00:06:34,197 --> 00:06:38,712
 scatter in every direction, and the error is mostly variance. The best
 
-96
-00:06:51,862 --> 00:06:56,508
+93
+00:06:38,812 --> 00:06:43,458
 model uses exactly the parameters it needs. Strive for the happy middle.
 
-97
-00:06:58,200 --> 00:07:02,473
+94
+00:06:45,150 --> 00:06:49,423
 But here's the mystery. Once the model has enough dimensions to reach
 
-98
-00:07:02,573 --> 00:07:06,784
+95
+00:06:49,523 --> 00:06:53,734
 the truth, its bias is already zero. Every dimension after that adds
 
-99
-00:07:06,884 --> 00:07:10,714
+96
+00:06:53,834 --> 00:06:57,664
 nothing to aim at, only more to estimate from noisy data. More
 
-100
-00:07:10,814 --> 00:07:14,708
+97
+00:06:57,764 --> 00:07:01,658
 sampling variance, and more ways for the estimates to go wrong.
 
-101
-00:07:16,400 --> 00:07:20,401
+98
+00:07:03,350 --> 00:07:07,351
 Yet machine-learning models routinely use millions of parameters, far
 
-102
-00:07:20,501 --> 00:07:23,789
+99
+00:07:07,451 --> 00:07:10,739
 more than their training examples, and they still predict
 
-103
-00:07:23,889 --> 00:07:26,404
+100
+00:07:10,839 --> 00:07:13,354
 well. How is that possible? It turns out the
 
-104
-00:07:26,504 --> 00:07:30,089
+101
+00:07:13,454 --> 00:07:17,039
 bias-variance trade-off is incomplete. It never looked at what
 
-105
-00:07:30,189 --> 00:07:32,764
+102
+00:07:17,139 --> 00:07:19,714
 happens far past the interpolation threshold.
 
-106
-00:07:32,850 --> 00:07:34,622
+103
+00:07:19,800 --> 00:07:21,572
 That's the next video.
 
-107
-00:07:35,716 --> 00:07:39,864
+104
+00:07:22,666 --> 00:07:26,814
 Code and references are in the description. Thanks for watching.
 
