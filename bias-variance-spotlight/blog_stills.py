@@ -161,3 +161,34 @@ class BlogUCurve(BlogScene):
 
 
 STILLS = [BlogSpotlight, BlogTriangle, BlogTooFew, BlogTooMany, BlogUCurve]
+
+
+# ---------------------------------------------------------------------------
+# Small unlabeled pictures shown as insets in the video's Summary and Beyond scenes.
+# Rendered by render_insets.sh into insets/ (render.sh runs it first).
+# ---------------------------------------------------------------------------
+INSET_LINE_Y = -1.0
+
+
+class InsetTooFew(StillBase):
+    """The one-line model: estimates on the east-west line, long bias line. High bias, low variance."""
+
+    def build(self):
+        self.world(zoom=1.55, center=(0.4, -0.2, 1.1))
+        best1 = np.array([SPHERE_CENTER[0], INSET_LINE_Y, 0])
+        self.add(Line([-4, INSET_LINE_Y, 0], [4, INSET_LINE_Y, 0], color=GREEN, stroke_width=8),
+                 *[floor_dot([shadow_of(L)[0], INSET_LINE_Y, 0], SHADOW_COLOR, 0.1) for L in SPOTS],
+                 floor_dot(best1, WHITE, 0.12), Line(best1, SPHERE_CENTER, color=BIAS_COLOR, stroke_width=10))
+
+
+class InsetTooMany(StillBase):
+    """The 3D model: estimates scattered around the ball, no bias. Zero bias, high variance."""
+
+    def build(self):
+        self.world(zoom=1.55, center=(0.4, 0.4, 1.6))
+        rng = np.random.default_rng(7)  # same cloud as the video's Dimensions scene
+        pts = [SPHERE_CENTER + d for d in rng.normal(0, 1.0, (12, 3))]
+        pts = [np.array([p[0], p[1], max(p[2], 0.25)]) for p in pts]
+        r = np.sqrt(np.mean([np.sum((p - SPHERE_CENTER) ** 2) for p in pts]))
+        shell = Sphere(center=SPHERE_CENTER, radius=r, resolution=(18, 18)).set_color(SHADOW_COLOR).set_opacity(0.08)
+        self.add(shell, *[Dot3D(p, radius=0.09, color=SHADOW_COLOR) for p in pts])

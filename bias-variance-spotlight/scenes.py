@@ -605,6 +605,16 @@ class Dimensions(SpotlightBase):
 # ---------------------------------------------------------------------------
 # 8-9. Summary and the cliffhanger
 # ---------------------------------------------------------------------------
+INSETS = Path(__file__).parent / "insets"
+
+
+def inset(name, width=3.4, border=GREY_B):
+    """One of the small spotlight pictures (rendered by render_insets.sh), with a thin frame."""
+    img = ImageMobject(str(INSETS / f"{name}.png")).set_width(width)
+    frame = SurroundingRectangle(img, buff=0, color=border, stroke_width=2)
+    return Group(img, frame)
+
+
 class Summary(BlogScene):
     def build(self):
         d = load_csv(DATA / "u_curve.csv")
@@ -612,35 +622,65 @@ class Summary(BlogScene):
         plot, ax = error_plot(self)
         test = self.dots(ax, d["params"], d["test"], TEST_COLOR, y_cap=Y_CAP)
         train = self.dots(ax, d["params"], d["train"], TRAIN_COLOR)
-        left = T(r"too few parameters:\\bias", 34, BIAS_COLOR).move_to(ax.c2p(2.6, 11))
-        right = T(r"too many:\\sampling variance", 34, SHADOW_COLOR).move_to(ax.c2p(7.6, 11))
-        sweet = T("happy middle", 34, HIGHLIGHT).next_to(test[2], DOWN, buff=0.3)
         quote = T(r"``Samples of data are spotlights on reality,\\"
                   r"and we interpret the shadows on our model parameters.''", 30, GREY_A).to_edge(UP, buff=1.05)
         self.play(FadeIn(plot), FadeIn(test), FadeIn(train))
         with self.voiceover(
             "So here's the trade-off. Samples of data are spotlights on reality, and we interpret "
-            "their shadows with our model's parameters. With <bookmark mark='l'/>too few parameters, "
-            "even the best model with the best data is far from reality: bias. With "
-            "<bookmark mark='r'/>too many, the many-sided shadows from different spotlights just "
-            "confuse us: sampling variance. The best model uses exactly the parameters it needs. "
-            "Strive for the <bookmark mark='m'/>happy middle."
+            "their shadows with our model's parameters."
         ):
-            self.play(VGroup(plot, test, train).animate.scale(0.9, about_point=UP * 0.05).shift(DOWN * 0.35))
-            for m in (left, right, sweet):
-                m.scale(0.9, about_point=UP * 0.05).shift(DOWN * 0.35)
             self.play(FadeIn(quote))
+
+        # Shrink the U into the middle, with the two spotlight pictures on either side.
+        chart = VGroup(plot, test, train)
+        self.play(FadeOut(quote), FadeOut(train), chart.animate.scale(0.62).move_to(DOWN * 0.15))
+        few = inset("InsetTooFew").to_edge(LEFT, buff=0.3).shift(UP * 0.55)
+        many = inset("InsetTooMany").to_edge(RIGHT, buff=0.3).shift(UP * 0.55)
+        few_cap = T(r"too few parameters:\\\\\textbf{high bias}, low variance", 28, BIAS_COLOR).next_to(few, DOWN, buff=0.15)
+        many_cap = T(r"too many:\\\\zero bias, \textbf{high variance}", 28, SHADOW_COLOR).next_to(many, DOWN, buff=0.15)
+        few_arrow = Arrow(few.get_right(), test[0].get_center() + LEFT * 0.1, buff=0.15, color=BIAS_COLOR,
+                          stroke_width=4, max_tip_length_to_length_ratio=0.12)
+        many_arrow = Arrow(many.get_left(), test[-2].get_center() + RIGHT * 0.1, buff=0.15, color=SHADOW_COLOR,
+                           stroke_width=4, max_tip_length_to_length_ratio=0.12)
+        sweet = T("happy middle", 30, HIGHLIGHT).next_to(test[2], DOWN, buff=0.25)
+        with self.voiceover(
+            "With <bookmark mark='l'/>too few parameters, we're the model stuck on the east-west "
+            "line. Even the best model, with the best data, is far from reality: high bias. But "
+            "its estimates can't wander far: low variance. With <bookmark mark='r'/>too many, "
+            "we're the model floating in 3D. It can reach the truth, so its bias is zero, but its "
+            "estimates scatter in every direction: high variance. The best model uses exactly the "
+            "parameters it needs. Strive for the <bookmark mark='m'/>happy middle."
+        ):
             self.wait_until_bookmark("l")
-            self.play(FadeIn(left))
+            self.play(FadeIn(few, shift=RIGHT * 0.2), FadeIn(few_cap), GrowArrow(few_arrow))
             self.wait_until_bookmark("r")
-            self.play(FadeIn(right))
+            self.play(FadeIn(many, shift=LEFT * 0.2), FadeIn(many_cap), GrowArrow(many_arrow))
             self.wait_until_bookmark("m")
             self.play(FadeIn(sweet), Indicate(test[2], color=HIGHLIGHT, scale_factor=2))
-        self.wait(0.5)
+        self.wait(1)
 
 
 class Beyond(BlogScene):
     def build(self):
+        self.slide_title("The mystery")
+        many = inset("InsetTooMany", width=6.4).move_to(UP * 0.25)
+        cap = MathTex(r"\text{bias} = 0", r"\qquad", r"\text{variance}\uparrow", font_size=44)
+        cap[0].set_color(BIAS_COLOR)
+        cap[2].set_color(SHADOW_COLOR)
+        cap.next_to(many, DOWN, buff=0.2)
+        more = T(r"+ a 4th, 5th, \dots, millionth dimension?", 36, HIGHLIGHT).next_to(cap, DOWN, buff=0.2)
+        with self.voiceover(
+            "But here's the mystery. <bookmark mark='m'/>Once the model has enough dimensions to "
+            "reach the truth, its bias is already zero. <bookmark mark='x'/>Every dimension after "
+            "that adds nothing to aim at, only more to estimate from noisy data. More sampling "
+            "variance, and more ways for the estimates to go wrong."
+        ):
+            self.wait_until_bookmark("m")
+            self.play(FadeIn(many), FadeIn(cap))
+            self.wait_until_bookmark("x")
+            self.play(FadeIn(more, shift=UP * 0.2))
+        self.play(FadeOut(many, cap, more))
+
         d = load_csv(DATA / "u_curve.csv")
         self.slide_title("But\\dots")
         plot = self.error_axes(31, Y_CAP, 5, 4, y_title="Error (mpg)")
@@ -653,10 +693,10 @@ class Beyond(BlogScene):
         q = T("?", 120, HIGHLIGHT).move_to(region)
         far = T(r"millions of parameters\\$\longrightarrow$", 34, HIGHLIGHT).next_to(q, DOWN, buff=0.2)
         with self.voiceover(
-            "But here's the puzzle. Deep learning models have millions of parameters, far more "
-            "than their training examples, and yet they predict well. How is that possible? "
-            "It turns out the bias-variance trade-off is incomplete. <bookmark mark='far'/>It never "
-            "looked at what happens far past the interpolation threshold."
+            "Yet machine-learning models routinely use millions of parameters, far more than their "
+            "training examples, and they still predict well. How is that possible? It turns out the "
+            "bias-variance trade-off is incomplete. <bookmark mark='far'/>It never looked at what "
+            "happens far past the interpolation threshold."
         ):
             self.play(FadeIn(plot), FadeIn(test), Create(line))
             self.wait_until_bookmark("far")
