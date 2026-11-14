@@ -9,7 +9,7 @@ Video 1 of the series (see the repo README). Where everything is:
 | **To upload to YouTube** | `youtube/UPLOAD.md` (title, description, chapters, settings), `youtube/thumbnail.jpg`, `youtube/captions_en.srt` |
 | **To set up the channel and playlist** | `youtube/CHANNEL_SETUP.md` |
 | **To post on social media** | `social/SOCIAL.md` (post text, alt text, how to post the Short), `social/*.jpg` |
-| **The finished videos** | GitHub release [bias-variance-draft-2](https://github.com/jeanimal/blog-videos/releases/tag/bias-variance-draft-2): full video, captions, Short, 44-second clip, images |
+| **The finished videos** | GitHub release [bias-variance-draft-2](https://github.com/jeanimal/blog-videos/releases/tag/bias-variance-draft-2): full video, captions, Short, 46-second clip, images |
 | **The plan behind the video** | `STORYBOARD.md` |
 
 ## Making things

@@ -211,59 +211,59 @@ where a light straight overhead would put it. Even this best shadow is
 off by the sphere's height above the floor. That's the bias.
 
 54
-00:03:43,164 --> 00:03:47,258
+00:03:43,161 --> 00:03:47,254
 But we never get that perfect overhead light. Instead, every sample
 
 55
-00:03:47,358 --> 00:03:51,076
+00:03:47,354 --> 00:03:51,072
 of data is a spotlight mounted somewhere else on the ceiling,
 
 56
-00:03:51,176 --> 00:03:54,393
+00:03:51,172 --> 00:03:54,390
 and each one casts its own shadow: the model we'd fit
 
 57
-00:03:54,493 --> 00:03:58,024
+00:03:54,490 --> 00:03:58,020
 to that sample. Mark each shadow by its center. The spread
 
 58
-00:03:58,124 --> 00:04:01,904
+00:03:58,120 --> 00:04:01,901
 of those centers around the best one is the sampling variance.
 
 59
-00:04:02,014 --> 00:04:06,073
+00:04:02,011 --> 00:04:06,069
 Take one fitted model. Its total error is the distance from its
 
 60
-00:04:06,173 --> 00:04:10,033
+00:04:06,169 --> 00:04:10,030
 shadow to the sphere: the long side of a right triangle. One
 
 61
-00:04:10,133 --> 00:04:14,126
+00:04:10,130 --> 00:04:14,122
 short side is the bias, straight up. The other is this model's
 
 62
-00:04:14,226 --> 00:04:19,473
+00:04:14,222 --> 00:04:19,469
 sampling error, along the floor. By Pythagoras, error squared equals bias squared
 
 63
-00:04:19,573 --> 00:04:24,556
+00:04:19,569 --> 00:04:24,552
 plus sampling error squared. Now average over all the spotlights. The typical
 
 64
-00:04:24,656 --> 00:04:29,110
+00:04:24,652 --> 00:04:29,107
 length of that orange line is its standard deviation, and variance is
 
 65
-00:04:29,210 --> 00:04:34,325
+00:04:29,207 --> 00:04:34,321
 just that standard deviation, squared. So on average, error squared equals bias
 
 66
-00:04:34,425 --> 00:04:38,814
+00:04:34,421 --> 00:04:38,810
 squared plus variance. That leaves out noise in the new data itself,
 
 67
-00:04:38,914 --> 00:04:41,850
+00:04:38,910 --> 00:04:41,847
 which adds one more term in the usual formula.
 
 68
@@ -279,55 +279,55 @@ shadow: that point is the model's estimate. And this
 circle shows how far the estimates typically spread.
 
 71
-00:04:54,304 --> 00:04:58,711
+00:04:54,296 --> 00:04:58,702
 Now restrict the model even more: it can only say where along one
 
 72
-00:04:58,811 --> 00:05:03,564
+00:04:58,802 --> 00:05:03,556
 line the sphere is, east-west only. The best answer is now the closest
 
 73
-00:05:03,664 --> 00:05:08,001
+00:05:03,656 --> 00:05:07,993
 point on the line, farther from the sphere. So bias goes up. And
 
 74
-00:05:08,101 --> 00:05:12,924
+00:05:08,093 --> 00:05:12,916
 every estimate is forced onto that line, so they can't scatter as much.
 
 75
-00:05:13,024 --> 00:05:18,263
+00:05:13,016 --> 00:05:18,254
 Compare the spread before and after: it shrinks. More bias, less variance. Is
 
 76
-00:05:18,363 --> 00:05:22,284
+00:05:18,354 --> 00:05:22,276
 that a better model? It depends on which effect is bigger.
 
 77
-00:05:27,487 --> 00:05:31,244
+00:05:27,479 --> 00:05:31,236
 Now go the other way, starting again from the floor. Let the
 
 78
-00:05:31,344 --> 00:05:35,230
+00:05:31,336 --> 00:05:35,221
 model estimate height as well. The best model is now the truth
 
 79
-00:05:35,330 --> 00:05:39,215
+00:05:35,321 --> 00:05:39,207
 itself, so the bias shrinks to zero. But with three numbers to
 
 80
-00:05:39,315 --> 00:05:44,357
+00:05:39,307 --> 00:05:44,349
 estimate from noisy data, the estimates scatter in every direction, including up
 
 81
-00:05:44,457 --> 00:05:48,471
+00:05:44,449 --> 00:05:48,463
 and down. The spread grows. No bias, more variance. Add a fourth
 
 82
-00:05:48,571 --> 00:05:52,778
+00:05:48,563 --> 00:05:52,770
 or fifth dimension, and bias stays at zero, but noise casts shadows
 
 83
-00:05:52,878 --> 00:05:56,763
+00:05:52,870 --> 00:05:56,755
 in those extra dimensions too, and the variance keeps growing.
 
 84
@@ -355,30 +355,62 @@ different spotlights just confuse us: sampling variance. The best model uses
 exactly the parameters it needs. Strive for the happy middle.
 
 90
-00:06:29,050 --> 00:06:32,471
-But here's the puzzle. Deep learning models have millions
+00:06:29,050 --> 00:06:33,229
+Let's open up that U. Real data can't be split cleanly, because we
 
 91
-00:06:32,571 --> 00:06:35,993
-of parameters, far more than their training examples, and
+00:06:33,329 --> 00:06:37,638
+never know the truth, so here's a simulation where we do. Total test
 
 92
-00:06:36,093 --> 00:06:38,897
-yet they predict well. How is that possible? It
+00:06:37,738 --> 00:06:41,917
+error has the same U shape. Bias squared starts high, and falls to
 
 93
-00:06:38,997 --> 00:06:42,666
-turns out the bias-variance trade-off is incomplete. It never
+00:06:42,017 --> 00:06:46,391
+zero as the model gets the features it needs. Variance starts low and
 
 94
-00:06:42,766 --> 00:06:46,374
-looked at what happens far past the interpolation threshold.
+00:06:46,491 --> 00:06:52,032
+climbs, faster and faster as we approach the interpolation threshold. And underneath is
 
 95
-00:06:46,474 --> 00:06:48,246
-That's the next video.
+00:06:52,132 --> 00:06:55,792
+a floor of noise in the data that no model can remove. Add
 
 96
-00:06:49,346 --> 00:06:53,494
+00:06:55,892 --> 00:06:59,423
+the three up, and you get the U. The sweet spot is where
+
+97
+00:06:59,523 --> 00:07:02,406
+falling bias stops paying for rising variance.
+
+98
+00:07:04,600 --> 00:07:08,021
+But here's the puzzle. Deep learning models have millions
+
+99
+00:07:08,121 --> 00:07:11,543
+of parameters, far more than their training examples, and
+
+100
+00:07:11,643 --> 00:07:14,447
+yet they predict well. How is that possible? It
+
+101
+00:07:14,547 --> 00:07:18,216
+turns out the bias-variance trade-off is incomplete. It never
+
+102
+00:07:18,316 --> 00:07:21,924
+looked at what happens far past the interpolation threshold.
+
+103
+00:07:22,024 --> 00:07:23,796
+That's the next video.
+
+104
+00:07:24,896 --> 00:07:29,044
 Code and references are in the description. Thanks for watching.
 
