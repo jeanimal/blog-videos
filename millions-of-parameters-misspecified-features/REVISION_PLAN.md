@@ -1,0 +1,58 @@
+# Revision plan for video 2 (not implemented yet)
+
+From the user's review on 2026-11-14: the video jumps into regularization without establishing the
+problem; it needs a beat on the surprise that deep nets fit training data perfectly (noise
+included) yet generalize, with paper headlines; then the twist that even unregularized linear
+regression shows double descent; and the title's subtitle is too long and flashes by.
+
+## Problems with the current opening (scenes 1-4)
+
+- The problem is told, not shown: "should be like a student who memorized the answers… and yet
+  they work", over a parameters-vs-examples bar chart. The viewer never sees overfitting.
+- Regularization gets its own slide ("The old workaround") before double descent, before the
+  viewer knows what problem it works around.
+- "…and even linear regression" is one line at the bottom of the Puzzle slide, but it's the twist
+  that justifies the whole video.
+- The subtitle is long, faint, and on screen for about 3 seconds.
+
+## Suggested new opening (replaces Title, Puzzle, and the regularization half of DoubleDescent)
+
+1. **Title** (4-5 s): "How millions of parameters can avoid overfitting", subtitle "Even linear
+   regression can do it", or no subtitle.
+2. **Cold open from video 1's ending:** the 3D "mystery" picture (bias = 0, variance up, "+ a
+   millionth dimension?"). "Last time we ended on a mystery…"
+3. **Overfitting = fitting noise, shown:** noisy points; a model with enough parameters threads
+   every one (training error 0) but wiggles wildly and misses new points. Tie to the spotlight's
+   variance cloud.
+4. **The surprise, with headlines:** deep nets have far more parameters than examples and fit
+   training data perfectly, noise included, yet have low test error. Paper titles as clippings:
+   - Zhang, Bengio, Hardt, Recht & Vinyals (2017), "Understanding deep learning requires
+     rethinking generalization" (deep nets memorize even random labels, yet generalize on real
+     ones; not in the blog, but the classic statement of the surprise).
+   - Sejnowski (2020), "The unreasonable effectiveness of deep learning in artificial
+     intelligence": "These empirical results should not be possible." (In the blog; the quote
+     could not be verified automatically, so confirm before quoting on screen.)
+   - Belkin, Hsu, Ma & Mandal (2019), "Reconciling modern machine learning practice and the
+     bias-variance trade-off" (in the blog).
+   - Optional: Nakkiran et al. (2019), "Deep Double Descent: Where Bigger Models and More Data
+     Hurt".
+5. **"Something special about neural nets?"** Many thought so (architecture, how they're
+   trained). Regularization as one line here: the classic fix wasn't the explanation; big models
+   worked even without it.
+6. **The twist:** even plain linear regression, with no regularization, shows double descent.
+   Headline: Hastie, Montanari, Rosset & Tibshirani, "Surprises in high-dimensional ridgeless
+   least squares interpolation" (in the blog; "ridgeless" = no regularization). "Linear regression
+   is simple enough to see exactly how. Let's find out."
+7. Then the existing story: Roadmap → double-descent curve → two kinds of data → experiment →
+   why → what to do.
+
+Estimated length of the new opening: about 90-100 s (vs. about 70 s now); dropping the standalone
+regularization slide pays for most of it.
+
+## Also needed (lessons from video 1)
+
+- Caption-safe layout (nothing in the bottom ~15%) and direct labels instead of legends.
+- Third-person credits narration ("the author's GitHub").
+- The black-logo end card, pointing to video 3.
+- Optional: a cold-open preview like video 1's (the Results chart's second descent under the
+  title).
