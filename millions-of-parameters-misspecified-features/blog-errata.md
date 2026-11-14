@@ -65,3 +65,12 @@ arXiv version of Dar, Muthukumar & Baraniuk (arXiv:2109.02355).
 14. ESL citation lists Hastie twice: "T. Hastie, T. Hastie, R. Tibshirani…".
 15. "Linear regression's simplicity made me feel I had a chance of understanding this mystery So
     I dug…" is missing a period after "mystery".
+
+## Suggested additions
+
+16. **Cite Zhang et al. for the "impossible" surprise.** C. Zhang, S. Bengio, M. Hardt, B. Recht &
+    O. Vinyals (2017), "Understanding deep learning requires rethinking generalization" (ICLR 2017,
+    arXiv:1611.03530). It's the classic demonstration: deep nets can perfectly fit even randomly
+    shuffled labels, so their capacity alone can't explain why they generalize on real labels. It
+    would fit next to the Sejnowski quote in the introduction. (The video uses it in its
+    headlines montage.)

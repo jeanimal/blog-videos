@@ -1,5 +1,17 @@
 # Revision plan for video 2 (not implemented yet)
 
+## Decisions (2026-11-14)
+
+- **No subtitle** on the title card.
+- **Zhang et al. (2017)** goes in the video's headlines, and is also suggested as an addition to
+  the blog (see `blog-errata.md`).
+- **Both overfitting demos:** the wiggly curve through noisy points *and* the spotlight variance
+  cloud blowing up. "People need to FEEL the problem."
+- **Proposed trims to pay for it** (awaiting the user's OK): cut `PhoneLocation` (~40 s, same point
+  as `TwoDatasets`); cut the "When is a huge model harmless?" conditions half of `Why` (~20 s, move
+  to the blog/description); shorten `Misspecified` (quote on screen, short paraphrase spoken,
+  ~10 s); tighten `Roadmap` (~8 s). Net: about 7:00 total, vs. 7:20 now.
+
 From the user's review on 2026-11-14: the video jumps into regularization without establishing the
 problem; it needs a beat on the surprise that deep nets fit training data perfectly (noise
 included) yet generalize, with paper headlines; then the twist that even unregularized linear
@@ -17,8 +29,7 @@ regression shows double descent; and the title's subtitle is too long and flashe
 
 ## Suggested new opening (replaces Title, Puzzle, and the regularization half of DoubleDescent)
 
-1. **Title** (4-5 s): "How millions of parameters can avoid overfitting", subtitle "Even linear
-   regression can do it", or no subtitle.
+1. **Title** (4-5 s): "How millions of parameters can avoid overfitting", no subtitle.
 2. **Cold open from video 1's ending:** the 3D "mystery" picture (bias = 0, variance up, "+ a
    millionth dimension?"). "Last time we ended on a mystery…"
 3. **Overfitting = fitting noise, shown:** noisy points; a model with enough parameters threads
