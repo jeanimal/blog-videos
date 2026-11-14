@@ -331,86 +331,82 @@ or fifth dimension, and bias stays at zero, but noise casts shadows
 in those extra dimensions too, and the variance keeps growing.
 
 84
-00:06:00,483 --> 00:06:05,048
-So here's the trade-off. Samples of data are spotlights on reality,
+00:06:00,483 --> 00:06:04,371
+So here's the trade-off. Samples of data are spotlights on
 
 85
-00:06:05,148 --> 00:06:09,783
-and we interpret their shadows with our model's parameters. With too
+00:06:04,471 --> 00:06:09,047
+reality, and we interpret their shadows with our model's parameters.
 
 86
-00:06:09,883 --> 00:06:13,752
-few parameters, even the best model with the best data is
+00:06:10,133 --> 00:06:14,450
+With too few parameters, we're the model stuck on the east-west
 
 87
-00:06:13,852 --> 00:06:18,347
-far from reality: bias. With too many, the many-sided shadows from
+00:06:14,550 --> 00:06:18,166
+line. Even the best model, with the best data, is far
 
 88
-00:06:18,447 --> 00:06:23,639
-different spotlights just confuse us: sampling variance. The best model uses
+00:06:18,266 --> 00:06:22,654
+from reality: high bias. But its estimates can't wander far: low
 
 89
-00:06:23,739 --> 00:06:27,887
-exactly the parameters it needs. Strive for the happy middle.
+00:06:22,754 --> 00:06:26,791
+variance. With too many, we're the model floating in 3D. It
 
 90
-00:06:29,050 --> 00:06:33,229
-Let's open up that U. Real data can't be split cleanly, because we
+00:06:26,891 --> 00:06:30,227
+can reach the truth, so its bias is zero, but its
 
 91
-00:06:33,329 --> 00:06:37,638
-never know the truth, so here's a simulation where we do. Total test
+00:06:30,327 --> 00:06:35,275
+estimates scatter in every direction: high variance. The best model uses
 
 92
-00:06:37,738 --> 00:06:41,917
-error has the same U shape. Bias squared starts high, and falls to
+00:06:35,375 --> 00:06:39,553
+exactly the parameters it needs. Strive for the happy middle.
 
 93
-00:06:42,017 --> 00:06:46,391
-zero as the model gets the features it needs. Variance starts low and
+00:06:41,250 --> 00:06:45,523
+But here's the mystery. Once the model has enough dimensions to reach
 
 94
-00:06:46,491 --> 00:06:52,032
-climbs, faster and faster as we approach the interpolation threshold. And underneath is
+00:06:45,623 --> 00:06:49,834
+the truth, its bias is already zero. Every dimension after that adds
 
 95
-00:06:52,132 --> 00:06:55,792
-a floor of noise in the data that no model can remove. Add
+00:06:49,934 --> 00:06:53,764
+nothing to aim at, only more to estimate from noisy data. More
 
 96
-00:06:55,892 --> 00:06:59,423
-the three up, and you get the U. The sweet spot is where
+00:06:53,864 --> 00:06:57,758
+sampling variance, and more ways for the estimates to go wrong.
 
 97
-00:06:59,523 --> 00:07:02,406
-falling bias stops paying for rising variance.
+00:06:59,450 --> 00:07:03,451
+Yet machine-learning models routinely use millions of parameters, far
 
 98
-00:07:04,600 --> 00:07:08,021
-But here's the puzzle. Deep learning models have millions
+00:07:03,551 --> 00:07:06,839
+more than their training examples, and they still predict
 
 99
-00:07:08,121 --> 00:07:11,543
-of parameters, far more than their training examples, and
+00:07:06,939 --> 00:07:09,454
+well. How is that possible? It turns out the
 
 100
-00:07:11,643 --> 00:07:14,447
-yet they predict well. How is that possible? It
+00:07:09,554 --> 00:07:13,139
+bias-variance trade-off is incomplete. It never looked at what
 
 101
-00:07:14,547 --> 00:07:18,216
-turns out the bias-variance trade-off is incomplete. It never
+00:07:13,239 --> 00:07:15,814
+happens far past the interpolation threshold.
 
 102
-00:07:18,316 --> 00:07:21,924
-looked at what happens far past the interpolation threshold.
-
-103
-00:07:22,024 --> 00:07:23,796
+00:07:15,900 --> 00:07:17,672
 That's the next video.
 
-104
-00:07:24,896 --> 00:07:29,044
+103
+00:07:18,766 --> 00:07:22,914
 Code and references are in the description. Thanks for watching.
 
