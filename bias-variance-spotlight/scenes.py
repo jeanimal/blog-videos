@@ -633,16 +633,16 @@ class Summary(BlogScene):
 
         # Shrink the U into the middle, with the two spotlight pictures on either side.
         chart = VGroup(plot, test, train)
-        self.play(FadeOut(quote), FadeOut(train), chart.animate.scale(0.62).move_to(DOWN * 0.15))
-        few = inset("InsetTooFew").to_edge(LEFT, buff=0.3).shift(UP * 0.55)
-        many = inset("InsetTooMany").to_edge(RIGHT, buff=0.3).shift(UP * 0.55)
-        few_cap = T(r"too few parameters:\\\\\textbf{high bias}, low variance", 28, BIAS_COLOR).next_to(few, DOWN, buff=0.15)
-        many_cap = T(r"too many:\\\\zero bias, \textbf{high variance}", 28, SHADOW_COLOR).next_to(many, DOWN, buff=0.15)
+        self.play(FadeOut(quote), FadeOut(train), FadeOut(plot[2]), chart.animate.scale(0.5).move_to(DOWN * 0.1))
+        few = inset("InsetTooFew", width=3.3).to_edge(LEFT, buff=0.25).shift(UP * 0.6)
+        many = inset("InsetTooMany", width=3.3).to_edge(RIGHT, buff=0.25).shift(UP * 0.6)
+        few_cap = T(r"too few parameters:\\\textbf{high bias}, low variance", 28, BIAS_COLOR).next_to(few, DOWN, buff=0.15)
+        many_cap = T(r"too many:\\zero bias, \textbf{high variance}", 28, SHADOW_COLOR).next_to(many, DOWN, buff=0.15)
         few_arrow = Arrow(few.get_right(), test[0].get_center() + LEFT * 0.1, buff=0.15, color=BIAS_COLOR,
                           stroke_width=4, max_tip_length_to_length_ratio=0.12)
         many_arrow = Arrow(many.get_left(), test[-2].get_center() + RIGHT * 0.1, buff=0.15, color=SHADOW_COLOR,
                            stroke_width=4, max_tip_length_to_length_ratio=0.12)
-        sweet = T("happy middle", 30, HIGHLIGHT).next_to(test[2], DOWN, buff=0.25)
+        sweet = T("happy middle", 30, HIGHLIGHT).next_to(test[2], UP, buff=0.3)
         with self.voiceover(
             "With <bookmark mark='l'/>too few parameters, we're the model stuck on the east-west "
             "line. Even the best model, with the best data, is far from reality: high bias. But "
