@@ -92,7 +92,7 @@ def classical_chart(scene):
     ax = plot[0]
     dots = scene.dots(ax, d["params"], d["test"], TEST_COLOR, y_cap=U_CAP)
     line = DashedLine(ax.c2p(THRESHOLD, 0), ax.c2p(THRESHOLD, U_CAP), color=RED)
-    line_lab = T(r"interpolation\\threshold", 26, RED).next_to(ax.c2p(THRESHOLD, U_CAP * 0.45), LEFT, buff=0.12)
+    line_lab = T(r"interpolation\\threshold", 26, RED).next_to(ax.c2p(THRESHOLD, U_CAP * 0.15), RIGHT, buff=0.12)
     return d, plot, ax, dots, line, line_lab
 
 
@@ -101,9 +101,10 @@ class ClassicalPicture(BlogScene):
         self.slide_title("The classical picture")
         d, plot, ax, dots, line, line_lab = classical_chart(self)
         setup = T(r"predicting cars' mpg (mtcars), 10 training cars", 28, GREY_A).to_corner(UR, buff=0.35).shift(DOWN * 0.75)
-        fall = Arrow(ax.c2p(2, 7.5), ax.c2p(4, 5.2), buff=0, color=GREEN, stroke_width=5,
+        # Arrows run just above the dots, so they don't cover them.
+        fall = Arrow(ax.c2p(1.6, 8.5), ax.c2p(3.8, 6.4), buff=0, color=GREEN, stroke_width=5,
                      max_tip_length_to_length_ratio=0.2)
-        climb = Arrow(ax.c2p(5.2, 6.5), ax.c2p(8.6, 14.5), buff=0, color=RED, stroke_width=5,
+        climb = Arrow(ax.c2p(4.6, 7.4), ax.c2p(7.4, 15.2), buff=0, color=RED, stroke_width=5,
                       max_tip_length_to_length_ratio=0.15)
         sweet = T("sweet spot", 28, HIGHLIGHT).next_to(dots[2], DOWN, buff=0.25)
         up = self.off_chart(dots[-1], TEST_COLOR)
@@ -144,8 +145,8 @@ class ClassicalPicture(BlogScene):
         region = Rectangle(width=ax.c2p(30.5, 0)[0] - ax.c2p(THRESHOLD, 0)[0], height=ax.y_length,
                            stroke_width=0, fill_color=RED, fill_opacity=0.10)
         region.move_to(ax.c2p((THRESHOLD + 30.5) / 2, U_CAP / 2))
-        ups = VGroup(*[Arrow(ax.c2p(x, U_CAP * 0.55), ax.c2p(x, U_CAP * 0.95), buff=0, color=RED,
-                             stroke_width=5, max_tip_length_to_length_ratio=0.25) for x in (14, 19, 24, 29)])
+        ups = VGroup(*[Arrow(ax.c2p(x, U_CAP * 0.6), ax.c2p(x, U_CAP * 0.95), buff=0, color=RED_A,
+                             stroke_width=7, max_tip_length_to_length_ratio=0.25) for x in (14, 19, 24, 29)])
         assumed = T(r"assumed: worse and worse", 32, RED).move_to(ax.c2p(21, U_CAP * 0.35))
         why = T(r"each extra parameter: one more thing\\to fit from the same noisy data", 26, GREY_A).next_to(assumed, DOWN, buff=0.15)
         with self.voiceover(
@@ -155,7 +156,7 @@ class ClassicalPicture(BlogScene):
             "<bookmark mark='u'/>and test error should keep climbing."
         ):
             self.wait_until_bookmark("r")
-            self.play(FadeIn(region), FadeIn(assumed), FadeIn(why))
+            self.play(FadeOut(setup), FadeIn(region), FadeIn(assumed), FadeIn(why))
             self.wait_until_bookmark("u")
             self.play(LaggedStart(*[GrowArrow(a) for a in ups], lag_ratio=0.25))
         self.wait(1)
@@ -202,9 +203,10 @@ class SecondDescent(BlogScene):
         region = Rectangle(width=ax.c2p(30.5, 0)[0] - ax.c2p(THRESHOLD, 0)[0], height=ax.y_length,
                            stroke_width=0, fill_color=RED, fill_opacity=0.10)
         region.move_to(ax.c2p((THRESHOLD + 30.5) / 2, U_CAP / 2))
-        assumed = DashedVMobject(ax.plot(lambda x: min(U_CAP, 13 + 0.6 * (x - THRESHOLD)), x_range=[THRESHOLD, 30],
-                                         color=RED, stroke_width=4), num_dashes=30)
-        assumed_lab = T("assumed", 28, RED).next_to(ax.c2p(24, U_CAP), DOWN, buff=0.15)
+        # What everyone assumed: still climbing, straight off the chart.
+        assumed = VGroup(*[Arrow(ax.c2p(x, U_CAP * 0.6), ax.c2p(x, U_CAP * 0.95), buff=0, color=RED_A,
+                                 stroke_width=7, max_tip_length_to_length_ratio=0.25) for x in (14, 19, 24, 29)])
+        assumed_lab = T("assumed: worse and worse", 28, RED).move_to(ax.c2p(21, U_CAP * 0.45))
         second = ax.plot(lambda x: 4.2 + 11.5 * np.exp(-(x - THRESHOLD) / 3.2), x_range=[THRESHOLD + 0.15, 30],
                          color=PURPLE_B, stroke_width=6)
         second_lab = T(r"sometimes: a second descent", 32, PURPLE_B).move_to(ax.c2p(21, 9))
@@ -218,7 +220,7 @@ class SecondDescent(BlogScene):
             "finding those conditions is what the rest of this video is about."
         ):
             self.wait_until_bookmark("d")
-            self.play(FadeOut(region), assumed.animate.set_stroke(opacity=0.3), assumed_lab.animate.set_opacity(0.4),
+            self.play(FadeOut(region), FadeOut(assumed), FadeOut(assumed_lab),
                       Create(second), FadeIn(second_lab), FadeIn(illus), run_time=2.5)
             self.wait_until_bookmark("c")
             self.play(FadeIn(conditions))

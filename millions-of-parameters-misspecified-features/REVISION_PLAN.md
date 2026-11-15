@@ -92,3 +92,17 @@ In all three: drop "Last time: a mystery" as an opener (optionally one standalon
 "a companion video pictures this with spotlights…"), replace the wiggly curve with the mtcars
 version, keep headlines / special nets? / twist. The spotlight variance blow-up is optional (lean:
 drop it; the mtcars test-error explosion carries the point).
+
+## Implemented 2026-11-15 (third version of the opening)
+
+Headlines cold open → title (no subtitle) → "The classical picture" (mtcars test error drawn dot by
+dot with falls/climbs arrows, sweet spot, threshold; a brief nod to the companion spotlight video in
+the empty space; then "assumed: worse and worse" past the threshold) → "Then deep learning happened"
+(with a one-line reminder of what neural nets are) → "Sometimes, a second descent" (illustration,
+"only under the right conditions") → "Something special about neural nets?" → twist → plan. The old
+DoubleDescent, Mystery, Overfit and VarianceBlowup scenes are gone.
+
+**For the YouTube description (not in the video):** the blog's TL;DR, e.g. "The 'impossible'
+phenomenon of minimizing test error with 'too many' parameters does not just appear in deep neural
+nets; it also appears in linear regression. A recent paper sheds light on why, with a key role
+played by misspecified features."
