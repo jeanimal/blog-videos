@@ -132,7 +132,7 @@ class DeepNets(BlogScene):
         units = [1, 2, 4, 6]
         net = tiny_net(units[0]).scale(0.95).to_edge(LEFT, buff=0.8).shift(DOWN * 0.1)
         grid = self.grid(units[0] * self.PER_UNIT)
-        rows_lab = T("training examples", 26, GREEN).rotate(PI / 2).next_to(grid, LEFT, buff=0.15)
+        rows_lab = T("training examples", 26, GREEN).rotate(PI / 2).next_to(grid, LEFT, buff=0.3)
         cols_lab = T("parameters", 28, HIGHLIGHT).next_to(grid, UP, buff=0.15, aligned_edge=LEFT)
         thresh_x = grid.get_left()[0] + self.ROWS * self.CELL
         thresh = DashedLine([thresh_x, grid.get_top()[1] + 0.1, 0], [thresh_x, grid.get_bottom()[1] - 0.1, 0],
@@ -144,12 +144,10 @@ class DeepNets(BlogScene):
             T(r"expected: overfitting.\quad result: \textbf{won by a wide margin}", 30, TEST_COLOR),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.15).move_to(DOWN * 2.05)
         with self.voiceover(
-            "Then, in the 2000s, researchers learned how to train deep neural networks: models "
-            "built from layers of simple units. <bookmark mark='g'/>Every unit added means more "
-            "parameters, until there are <bookmark mark='p'/>far more parameters than training "
-            "examples. <bookmark mark='a'/>In 2012, a network called AlexNet, with about 60 million "
-            "parameters trained on about 1.2 million images, should have overfit badly. Instead, "
-            "it won a major image-recognition contest by a wide margin."
+            "Then researchers learned to train deep neural networks. <bookmark mark='g'/>Each unit "
+            "adds parameters, <bookmark mark='p'/>soon far more than training examples. "
+            "<bookmark mark='a'/>In 2012, AlexNet, with 60 million parameters and 1.2 million "
+            "images, should have overfit. Instead, it won a major contest by a wide margin."
         ):
             self.play(FadeIn(net), FadeIn(grid), FadeIn(rows_lab), FadeIn(cols_lab))
             self.wait_until_bookmark("g")
@@ -180,12 +178,9 @@ class WhyHeadlines(BlogScene):
         clips[1].move_to(UP * 0.0 + RIGHT * 2.0)
         clips[2].move_to(DOWN * 1.5 + LEFT * 1.6)
         with self.voiceover(
-            "At first, many doubted the results. But they reproduced, again and again, even with "
-            "the usual safeguards against overfitting turned off. So researchers asked why. "
-            "<bookmark mark='z'/>In 2017: understanding deep learning requires rethinking "
-            "generalization. <bookmark mark='b'/>In 2019: reconciling modern practice with the "
-            "bias-variance trade-off. <bookmark mark='s'/>In 2020: the unreasonable effectiveness of "
-            "deep learning."
+            "Many doubted the results, but they reproduced, even with the usual safeguards turned "
+            "off. So researchers asked why: <bookmark mark='z'/>in 2017, <bookmark mark='b'/>in "
+            "2019, <bookmark mark='s'/>in 2020."
         ):
             for mark, c in zip("zbs", clips):
                 self.wait_until_bookmark(mark)
