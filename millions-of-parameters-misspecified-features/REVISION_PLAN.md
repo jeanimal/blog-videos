@@ -69,3 +69,26 @@ regularization slide pays for most of it.
 - The black-logo end card, pointing to video 3.
 - Optional: a cold-open preview like video 1's (the Results chart's second descent under the
   title).
+
+## Second review (2026-11-14, after the first render)
+
+- The opening must **not assume** viewers saw video 1 (it should still work well if they did).
+  "Last time: a mystery" fails this.
+- The 9-point wiggly-curve demo **diverges from the rest of the story**; overfitting should be shown
+  in the video's own world (mtcars, columns as parameters, the interpolation threshold).
+
+Proposed alternatives (not implemented):
+
+- **A. Start from the data:** mtcars, 10 training cars, add columns: training error falls to 0 at
+  10 parameters (the model memorizes every car, noise included) while test error explodes (~124).
+  Then surprise + headlines → special nets? → linear-regression twist → plan.
+- **B. Start with the surprise:** headlines cold open, then "here's why it was surprising" with A's
+  mtcars overfitting, then special nets? → twist → plan.
+- **C. Start with the payoff (recommended):** the title over the real Results chart (spike, then the
+  second descent): "This linear regression got better after the point where it should have
+  failed." Then A's mtcars overfitting → surprise + headlines → special nets? → twist → plan.
+
+In all three: drop "Last time: a mystery" as an opener (optionally one standalone line later:
+"a companion video pictures this with spotlights…"), replace the wiggly curve with the mtcars
+version, keep headlines / special nets? / twist. The spotlight variance blow-up is optional (lean:
+drop it; the mtcars test-error explosion carries the point).
