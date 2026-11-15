@@ -1,4 +1,4 @@
-# Revision plan for video 2 (not implemented yet)
+# Revision plan for video 2 (opening implemented 2026-11-14; trims not taken yet)
 
 ## Decisions (2026-11-14)
 

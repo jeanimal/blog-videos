@@ -126,7 +126,7 @@ class VarianceBlowup(BlogScene3D):
     """The same problem in the spotlight picture: more dimensions, wider scatter."""
 
     def build(self):
-        self.set_camera_orientation(phi=62 * DEGREES, theta=-55 * DEGREES, zoom=1.0, frame_center=[0.3, 0.3, 1.6])
+        self.set_camera_orientation(phi=62 * DEGREES, theta=-55 * DEGREES, zoom=0.9, frame_center=[0.3, 0.3, 1.9])
         floor = NumberPlane(x_range=[-4, 4, 1], y_range=[-3, 3, 1], x_length=8, y_length=6,
                             background_line_style={"stroke_color": GREY_C, "stroke_opacity": 0.5},
                             axis_config={"stroke_opacity": 0})
@@ -146,11 +146,13 @@ class VarianceBlowup(BlogScene3D):
             r = scale * np.sqrt(np.mean(np.sum(dirs ** 2, axis=1)))
             return Sphere(center=center, radius=r, resolution=(18, 18)).set_color(ORANGE).set_opacity(0.07)
 
-        dims = Integer(3, font_size=56, color=HIGHLIGHT)
-        dims_lab = VGroup(T("dimensions:", 36), dims).arrange(RIGHT, buff=0.2).to_corner(UL, buff=0.45).shift(DOWN * 0.8)
-        self.fix_in_frame(dims_lab)
-        many = T(r"$\dots$ a million", 40, HIGHLIGHT).next_to(dims_lab, DOWN, aligned_edge=LEFT)
-        self.fix_in_frame(many)
+        def dims_label(text):
+            lab = VGroup(T("dimensions:", 36), T(text, 44, HIGHLIGHT)).arrange(RIGHT, buff=0.2, aligned_edge=DOWN)
+            lab.to_corner(UL, buff=0.45).shift(DOWN * 0.8)
+            self.fix_in_frame(lab)
+            return lab
+
+        dims_lab = dims_label("3")
         self.add(fill, floor, ball)
         current, current_shell = cloud(0.7), shell(0.7)
         self.begin_ambient_camera_rotation(rate=0.04)
@@ -164,12 +166,12 @@ class VarianceBlowup(BlogScene3D):
         ):
             self.wait_until_bookmark("d3")
             self.play(FadeIn(dims_lab), LaggedStart(*[FadeIn(c) for c in current], lag_ratio=0.05), FadeIn(current_shell))
-            for mark, n, scale in (("d10", 10, 1.15), ("d100", 100, 1.7)):
+            for mark, text, scale in (("d10", "10", 1.1), ("d100", "100", 1.5), ("dm", "a million", 2.0)):
                 self.wait_until_bookmark(mark)
+                new_lab = dims_label(text)
                 self.play(Transform(current, cloud(scale)), Transform(current_shell, shell(scale)),
-                          dims.animate.set_value(n), run_time=1.5)
-            self.wait_until_bookmark("dm")
-            self.play(Transform(current, cloud(2.6)), Transform(current_shell, shell(2.6)), FadeIn(many), run_time=2)
+                          FadeOut(dims_lab), FadeIn(new_lab), run_time=1.5)
+                dims_lab = new_lab
         self.wait(1)
         self.stop_ambient_camera_rotation()
 
@@ -514,7 +516,7 @@ class Misspecified(BlogScene):
             self.wait_until_bookmark("m")
             self.play(FadeIn(bottom), LaggedStart(*[Create(l) for l in links], lag_ratio=0.05), run_time=2)
 
-        takeaway = T(r"When the features are poorly chosen,\\overparameterization helps \\emph{even more},\\"
+        takeaway = T(r"When the features are poorly chosen,\\overparameterization helps \emph{even more},\\"
                      r"because the small models are so badly mis-specified.", 40, HIGHLIGHT)
         cite = T(r"after Dar, Muthukumar \& Baraniuk (2021)", 26, GREY_B)
         card = VGroup(takeaway, cite).arrange(DOWN, buff=0.2)
