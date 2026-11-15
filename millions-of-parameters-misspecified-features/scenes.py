@@ -177,7 +177,7 @@ class WhyHeadlines(BlogScene):
         clips[0].move_to(UP * 1.5 + LEFT * 2.2)
         clips[1].move_to(UP * 0.0 + RIGHT * 2.0)
         clips[2].move_to(DOWN * 1.5 + LEFT * 1.6)
-        doubt = VGroup(T(r"real? $\\longrightarrow$ reproduced, again and again", 36, GREY_A),
+        doubt = VGroup(T(r"real? $\longrightarrow$ reproduced, again and again", 36, GREY_A),
                        T(r"even with the usual safeguards turned off", 30, GREY_B)).arrange(DOWN, buff=0.15)
         with self.voiceover(
             "Many doubted the results, <bookmark mark='r'/>but they reproduced, even with the usual "
