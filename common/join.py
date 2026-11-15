@@ -54,6 +54,10 @@ def merge_captions(files, out_path):
 
 
 def scene_names(video_dir):
+    """SCENE_ORDER from <video-dir>/scenes.py, or the comma-separated JOIN_SCENES env var (for previews)."""
+    import os
+    if os.environ.get("JOIN_SCENES"):
+        return os.environ["JOIN_SCENES"].split(",")
     sys.path.insert(0, str(video_dir.parent))
     spec = importlib.util.spec_from_file_location("scenes", video_dir / "scenes.py")
     module = importlib.util.module_from_spec(spec)
