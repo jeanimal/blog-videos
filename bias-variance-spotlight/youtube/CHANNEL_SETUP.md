@@ -62,3 +62,25 @@ description, or hold it until Part 2 is close and release them about a week apar
 version: [link]" at the top of their descriptions and add a card linking to it; keep them up
 (the short one is your most-viewed video), and add the long one to the playlist as an optional
 deep dive.
+
+## How-to: point an end screen at a specific video
+
+Do this on Part 1 once Part 2 is public (end-screen video elements need a public video).
+
+1. studio.youtube.com → **Content** → click Part 1's title (not the thumbnail preview).
+2. Left sidebar → **Editor** → the **End screen** row (or "Add an end screen" on the video's
+   Details page, under the thumbnail area).
+3. Click the existing **Video** element (or **+ Element → Video** if there isn't one).
+4. Choose **Choose specific video**, then search for Part 2 and pick it.
+5. Drag the element over the right half of the series card, where there's room, and keep it in
+   the last 10 seconds on the timeline.
+6. **Save** (top right). It can take a few minutes to show on the watch page.
+
+## How-to: pin a comment
+
+1. Open the video's page on youtube.com (or the YouTube app), signed in **as the channel**
+   (avatar → Switch account, if you have more than one).
+2. Post the comment (e.g. the blog, code and Part 1 links).
+3. Click the **⋮** menu beside your comment → **Pin** → confirm. Only one pinned comment per
+   video; pinning another replaces it.
+4. Links in comments may not be clickable on every device; the description is the reliable place.
