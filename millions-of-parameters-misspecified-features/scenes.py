@@ -77,10 +77,10 @@ class ClassicalPicture(BlogScene):
         climb = Arrow(ax.c2p(4.6, 7.4), ax.c2p(7.4, 15.2), buff=0, color=RED, stroke_width=5,
                       max_tip_length_to_length_ratio=0.15)
         up = self.off_chart(dots[-1], TEST_COLOR)
-        clip = headline(r"Neural networks and\\the bias/variance dilemma", "Geman, Bienenstock \\& Doursat", 1992,
-                        "Neural Computation").scale(0.9).move_to(ax.c2p(21, 11))
+        img = ImageMobject(str(BV_INSETS / "InsetTooMany.png")).set_width(3.8).move_to(ax.c2p(21, 10.5))
+        clip = Group(img, SurroundingRectangle(img, buff=0, color=GREY_B, stroke_width=2))
         nod = T(r"why, pictured: the companion video\\\emph{Spotlight on the bias-variance trade-off}", 24, GREY_B)
-        nod.next_to(clip, DOWN, buff=0.35)
+        nod.next_to(clip, DOWN, buff=0.12)
         with self.voiceover(
             "Here's the classical picture, on real data: predicting cars' fuel efficiency from 10 "
             "training cars. As a model gets more parameters, its test error <bookmark mark='f'/>first "
@@ -100,64 +100,74 @@ class ClassicalPicture(BlogScene):
         self.wait(0.8)
 
 
-def tiny_net(n_hidden, n_in=3):
-    """A one-hidden-layer network diagram: n_in inputs, n_hidden units, one output."""
+def layered_net(hidden_layers, width=4, n_in=3):
+    """A network diagram: n_in inputs, `hidden_layers` hidden layers of `width` units, one output.
+    Returns (diagram, parameter count: all weights and biases)."""
     def col(n, color):
-        return VGroup(*[Circle(radius=0.12, color=color, fill_opacity=0.35, stroke_width=2) for _ in range(n)]
-                      ).arrange(DOWN, buff=0.12)
-    ins, hid, out = col(n_in, GREY_B), col(n_hidden, TEST_COLOR), col(1, GREY_B)
-    VGroup(ins, hid, out).arrange(RIGHT, buff=1.0)
+        return VGroup(*[Circle(radius=0.11, color=color, fill_opacity=0.35, stroke_width=2) for _ in range(n)]
+                      ).arrange(DOWN, buff=0.11)
+    layers = [col(n_in, GREY_B)] + [col(width, TEST_COLOR) for _ in range(hidden_layers)] + [col(1, GREY_B)]
+    VGroup(*layers).arrange(RIGHT, buff=0.7)
     edges = VGroup(*[Line(a.get_center(), b.get_center(), stroke_width=1, color=GREY_B, stroke_opacity=0.5)
-                     for a in ins for b in hid],
-                   *[Line(b.get_center(), out[0].get_center(), stroke_width=1, color=GREY_B, stroke_opacity=0.5)
-                     for b in hid])
-    return VGroup(edges, ins, hid, out)
+                     for l1, l2 in zip(layers[:-1], layers[1:]) for a in l1 for b in l2])
+    sizes = [n_in] + [width] * hidden_layers + [1]
+    params = sum(a * b + b for a, b in zip(sizes[:-1], sizes[1:]))
+    return VGroup(edges, *layers), params
 
 
 class DeepNets(BlogScene):
-    ROWS = 6          # training examples (rows of the data grid)
-    PER_UNIT = 5      # parameters per hidden unit: 3 input weights, a bias, an output weight
-    CELL = 0.17
+    ROWS = 10      # training examples (rows of the data grid)
+    CELL = 0.095
 
     def grid(self, n_cols):
         cells = VGroup(*[
-            Square(self.CELL, stroke_width=1, stroke_color=GREY_B, fill_color=HIGHLIGHT, fill_opacity=0.5)
+            Square(self.CELL, stroke_width=0.6, stroke_color=GREY_B, fill_color=HIGHLIGHT, fill_opacity=0.55)
             .move_to([c * self.CELL, -r * self.CELL, 0])
             for r in range(self.ROWS) for c in range(n_cols)
         ])
-        return cells.move_to(RIGHT * 0.2 + DOWN * 0.1, aligned_edge=LEFT)
+        return cells.move_to(RIGHT * 0.6 + UP * 0.35, aligned_edge=LEFT)
+
+    def net_at(self, k):
+        net, n = layered_net(k)
+        return net.scale(0.9).move_to(LEFT * 4.2 + UP * 0.35), n
 
     def build(self):
-        self.slide_title("Learning to train deep networks")
-        units = [1, 2, 4, 6]
-        net = tiny_net(units[0]).scale(0.95).to_edge(LEFT, buff=0.8).shift(DOWN * 0.1)
-        grid = self.grid(units[0] * self.PER_UNIT)
-        rows_lab = T("training examples", 26, GREEN).rotate(PI / 2).next_to(grid, LEFT, buff=0.3)
+        self.slide_title("From one layer to deep networks")
+        net, n = self.net_at(0)
+        grid = self.grid(n)
+        rows_lab = T("training examples", 24, GREEN).rotate(PI / 2).next_to(grid, LEFT, buff=0.25)
         cols_lab = T("parameters", 28, HIGHLIGHT).next_to(grid, UP, buff=0.15, aligned_edge=LEFT)
+        count = VGroup(T("parameters:", 28), Integer(n, font_size=36, color=HIGHLIGHT)).arrange(RIGHT, buff=0.15)
+        count.next_to(net, DOWN, buff=0.4)
         thresh_x = grid.get_left()[0] + self.ROWS * self.CELL
         thresh = DashedLine([thresh_x, grid.get_top()[1] + 0.1, 0], [thresh_x, grid.get_bottom()[1] - 0.1, 0],
                             color=RED, stroke_width=3)
         thresh_lab = T(r"parameters $=$ examples", 24, RED).next_to(thresh, DOWN, buff=0.1)
         alex = VGroup(
-            T(r"\textbf{AlexNet} (Krizhevsky, Sutskever \& Hinton, 2012)", 30),
-            T(r"$\approx$ 60 million parameters, $\approx$ 1.2 million training images", 30, HIGHLIGHT),
+            T(r"\textbf{AlexNet} (Krizhevsky, Sutskever \& Hinton, 2012): 8 layers", 30),
+            T(r"$\approx$ \textbf{60 million} parameters, $\approx$ 1.2 million training images", 30, HIGHLIGHT),
             T(r"expected: overfitting.\quad result: \textbf{won by a wide margin}", 30, TEST_COLOR),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.15).move_to(DOWN * 2.05)
         with self.voiceover(
-            "Then researchers learned to train deep neural networks. <bookmark mark='g'/>Each unit "
-            "adds parameters, <bookmark mark='p'/>soon far more than training examples. "
-            "<bookmark mark='a'/>In 2012, AlexNet, with 60 million parameters and 1.2 million "
-            "images, should have overfit. Instead, it won a major contest by a wide margin."
+            "A neural network with a single layer is a simple model, with only a few parameters. "
+            "Adding layers makes it deep, and <bookmark mark='g'/>every layer adds more parameters, "
+            "<bookmark mark='p'/>soon far more than training examples. Deep networks were hard to "
+            "train until the mid-2000s, when researchers found ways to make it work. "
+            "<bookmark mark='a'/>In 2012, AlexNet, eight layers deep, with sixty million parameters "
+            "and 1.2 million images, should have overfit. Instead, it won a major contest by a wide "
+            "margin."
         ):
-            self.play(FadeIn(net), FadeIn(grid), FadeIn(rows_lab), FadeIn(cols_lab))
+            self.play(FadeIn(net), FadeIn(grid), FadeIn(rows_lab), FadeIn(cols_lab), FadeIn(count))
             self.wait_until_bookmark("g")
-            for k in units[1:3]:
-                self.play(Transform(net, tiny_net(k).scale(0.95).move_to(net, aligned_edge=LEFT)),
-                          Transform(grid, self.grid(k * self.PER_UNIT)), run_time=0.8)
+            for k in (1, 2):
+                new_net, n = self.net_at(k)
+                self.play(Transform(net, new_net), Transform(grid, self.grid(n)), count[1].animate.set_value(n),
+                          run_time=0.9)
             self.play(Create(thresh), FadeIn(thresh_lab))
             self.wait_until_bookmark("p")
-            self.play(Transform(net, tiny_net(units[3]).scale(0.95).move_to(net, aligned_edge=LEFT)),
-                      Transform(grid, self.grid(units[3] * self.PER_UNIT)), run_time=1)
+            new_net, n = self.net_at(3)
+            self.play(Transform(net, new_net), Transform(grid, self.grid(n)), count[1].animate.set_value(n),
+                      run_time=1)
             self.wait_until_bookmark("a")
             self.play(LaggedStart(*[FadeIn(a, shift=UP * 0.15) for a in alex], lag_ratio=0.6), run_time=2.5)
         self.wait(0.5)
@@ -181,8 +191,9 @@ class WhyHeadlines(BlogScene):
                        T(r"even with the usual safeguards turned off", 30, GREY_B)).arrange(DOWN, buff=0.15)
         with self.voiceover(
             "Many doubted the results, <bookmark mark='r'/>but they reproduced, even with the usual "
-            "safeguards turned off. So researchers asked why: <bookmark mark='z'/>in 2017, "
-            "<bookmark mark='b'/>in 2019, <bookmark mark='s'/>in 2020."
+            "safeguards turned off. So researchers asked why. <bookmark mark='z'/>In 2017, one "
+            "paper put it plainly: understanding deep learning requires rethinking generalization. "
+            "<bookmark mark='b'/>Many <bookmark mark='s'/>others grappled with the same mystery."
         ):
             self.play(FadeIn(doubt[0]))
             self.wait_until_bookmark("r")
@@ -203,17 +214,22 @@ class SecondDescent(BlogScene):
         d, plot, ax, dots, line, line_lab = classical_chart(self)
         second = ax.plot(lambda x: 4.2 + 11.5 * np.exp(-(x - THRESHOLD) / 3.2), x_range=[THRESHOLD + 0.15, 30],
                          color=PURPLE_B, stroke_width=6)
-        second_lab = T(r"sometimes: a second descent", 32, PURPLE_B).move_to(ax.c2p(21, 9))
-        conditions = T(r"(only under the right conditions)", 26, GREY_A).next_to(second_lab, DOWN, buff=0.1)
+        second_lab = T(r"sometimes: a second descent", 30, PURPLE_B).next_to(ax.c2p(18, 4.6), UP, buff=0.12)
+        stuck = ax.plot(lambda x: min(U_CAP, 13.5 + 0.08 * (x - THRESHOLD)), x_range=[THRESHOLD + 0.15, 30],
+                        color=GREY_B, stroke_width=5)
+        stuck_lab = T(r"other times: no second descent", 30, GREY_B).next_to(ax.c2p(20, 13.8), DOWN, buff=0.12)
+        conditions = T(r"it depends on the data", 28, HIGHLIGHT).move_to(ax.c2p(21, 9.2))
         illus = T(r"illustration", 24, GREY_B).to_corner(DR, buff=0.4).shift(UP * 1.4)
         self.add(plot, dots, self.off_chart(dots[-1], TEST_COLOR), line, line_lab)
         with self.voiceover(
             "One part of the answer: past the threshold, test error can <bookmark mark='d'/>come "
-            "back down, a second descent. <bookmark mark='c'/>Not always; only under the right "
-            "conditions."
+            "back down, a second descent. <bookmark mark='n'/>But not always. Sometimes it stays "
+            "high. <bookmark mark='c'/>It depends on the data."
         ):
             self.wait_until_bookmark("d")
             self.play(Create(second), FadeIn(second_lab), FadeIn(illus), run_time=2)
+            self.wait_until_bookmark("n")
+            self.play(Create(stuck), FadeIn(stuck_lab), run_time=1.5)
             self.wait_until_bookmark("c")
             self.play(FadeIn(conditions))
         self.wait(0.8)
@@ -221,15 +237,16 @@ class SecondDescent(BlogScene):
 
 class Twist(BlogScene):
     def build(self):
-        self.slide_title("Something special about neural nets?")
-        net = tiny_net(5).scale(1.1).move_to(UP * 0.6)
+        self.slide_title("Is double descent special to neural nets?")
+        net = layered_net(3)[0].scale(1.1).move_to(UP * 0.6)
         clip = headline(r"Surprises in high-dimensional\\ridgeless least squares interpolation",
                         "Hastie, Montanari, Rosset \\& Tibshirani", 2019).move_to(UP * 0.6)
         note = T(r"``ridgeless'' $=$ no regularization", 30, GREY_A).next_to(clip, DOWN, buff=0.3)
         punch = T(r"Simple enough to see \emph{how}.", 44, HIGHLIGHT).next_to(note, DOWN, buff=0.5)
         with self.voiceover(
-            "Was it something special about neural networks? <bookmark mark='c'/>No. In 2019, it "
-            "turned up in plain linear regression, with no regularization at all. <bookmark mark='p'/>"
+            "Was double descent something special about neural networks? <bookmark mark='c'/>No. "
+            "In 2019, it turned up in plain linear regression, with no regularization at all. "
+            "<bookmark mark='p'/>"
             "And linear regression is simple enough that we can see exactly how."
         ):
             self.play(FadeIn(net))
@@ -245,16 +262,17 @@ class Roadmap(BlogScene):
         self.slide_title("The plan")
         top, boxes, links = pyramid(
             r"More parameters can help when the features are \emph{mis-specified}:\\"
-            r"many weak, partial signals.",
+            r"many weak signals, each carrying a different piece of the picture.",
             [("Two kinds of data", r"curated vs.\\grab bag"),
              ("The experiment", r"well- vs.\\mis-specified"),
              ("Why it works", r"misspecification\\shrinks"),
-             ("What to do", r"which data\\do you have?")])
+             ("Practical advice", r"without\\the math")])
         with self.voiceover(
             "The punchline: <bookmark mark='top'/>more parameters can help when the features are "
-            "mis-specified, lots of weak, partial signals. We'll see it in <bookmark mark='b0'/>two "
-            "kinds of data, <bookmark mark='b1'/>an experiment, <bookmark mark='b2'/>why it works, "
-            "and <bookmark mark='b3'/>what to do about it."
+            "mis-specified: many weak signals, each carrying a different piece of the picture. We'll "
+            "see it in <bookmark mark='b0'/>two kinds of data, <bookmark mark='b1'/>an experiment, "
+            "<bookmark mark='b2'/>why it works, and <bookmark mark='b3'/>some practical advice, "
+            "without the math."
         ):
             self.wait_until_bookmark("top")
             self.play(Create(top[0]), Write(top[1]), run_time=1.5)
@@ -624,7 +642,7 @@ class Why(BlogScene):
 
 class WhatToDo(BlogScene):
     def build(self):
-        self.slide_title("So what should you do?")
+        self.slide_title("Practical advice, without the math")
         cards = VGroup()
         for head, body, color in [
             ("Well-specified features", r"Find the few that work.\\A small model will do;\\more features won't help.", WELL_COLOR),
