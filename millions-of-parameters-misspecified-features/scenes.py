@@ -157,7 +157,7 @@ class DeepNets(BlogScene):
         return net.scale(0.9).move_to(LEFT * 4.2 + UP * 0.35), n
 
     def build(self):
-        self.slide_title("From one layer to deep networks")
+        self.slide_title("From simple neural nets to AlexNet")
         net, n = self.net_at(0)
         grid = self.grid(n)
         rows_lab = T("training examples", 24, GREEN).rotate(PI / 2).next_to(grid, LEFT, buff=0.25)
@@ -185,31 +185,25 @@ class DeepNets(BlogScene):
         alex = VGroup(
             T(r"\textbf{AlexNet} (Krizhevsky, Sutskever \& Hinton, 2012): 8 layers", 30),
             T(r"$\approx$ \textbf{60 million} parameters, $\approx$ 1.2 million training images", 30, HIGHLIGHT),
-            T(r"expected: overfitting.\quad result: \textbf{won by a wide margin}", 30, TEST_COLOR),
+            T(r"believed: doomed to overfit.\quad result: \textbf{won by a wide margin}", 30, TEST_COLOR),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
         alex[0].to_edge(UP, buff=1.15)
         alex[2].move_to(DOWN * 2.1)
         with self.voiceover(
-            "Deep learning ran that experiment. A neural network with a single layer is a simple model, with only a few parameters. "
-            "Adding layers makes it deep, and <bookmark mark='g'/>every layer adds more parameters, "
-            "<bookmark mark='p'/>soon far more than training examples. Deep networks were hard to "
-            "train until the mid-2000s, when researchers found ways to make it work. "
-            "<bookmark mark='a'/>In 2012 came AlexNet, eight layers deep, trained on "
-            "<bookmark mark='i'/>1.2 million images, with <bookmark mark='m'/>sixty million "
-            "parameters, fifty times more parameters than examples. It should have overfit. "
-            "<bookmark mark='w'/>Instead, it won a major contest by a wide margin."
+            "Deep learning ran that experiment. Researchers moved from simple neural nets, with one "
+            "layer and a few neurons, <bookmark mark='g'/>to deep nets with many layers, "
+            "<bookmark mark='a'/>and in 2012, to AlexNet: trained on <bookmark mark='i'/>1.2 million "
+            "images, with <bookmark mark='m'/>sixty million parameters, fifty times more parameters "
+            "than examples. Researchers believed such deep nets were doomed to overfit. "
+            "<bookmark mark='w'/>Instead, AlexNet won a major contest by a wide margin."
         ):
-            self.play(FadeIn(net), FadeIn(grid), FadeIn(rows_lab), FadeIn(cols_lab), FadeIn(count))
+            self.play(FadeIn(net), FadeIn(grid), FadeIn(rows_lab), FadeIn(cols_lab), FadeIn(count), FadeIn(thresh),
+                      FadeIn(thresh_lab))
             self.wait_until_bookmark("g")
-            for k in (1, 2):
+            for k in (1, 2, 3):
                 new_net, n = self.net_at(k)
                 self.play(Transform(net, new_net), Transform(grid, self.grid(n)), count[1].animate.set_value(n),
-                          run_time=0.9)
-            self.play(Create(thresh), FadeIn(thresh_lab))
-            self.wait_until_bookmark("p")
-            new_net, n = self.net_at(3)
-            self.play(Transform(net, new_net), Transform(grid, self.grid(n)), count[1].animate.set_value(n),
-                      run_time=1)
+                          run_time=0.6)
             self.wait_until_bookmark("a")
             self.play(FadeOut(net, grid, rows_lab, cols_lab, count, thresh, thresh_lab), FadeIn(alex[0]))
             self.wait_until_bookmark("i")
