@@ -815,5 +815,43 @@ class Credits(BlogScene):
         self.wait(10)
 
 
+class Thumbnail(BlogScene):
+    """YouTube thumbnail (not part of the video): render with -s -qh. Also -r 1200,675 for X/Bluesky."""
+    SQUARE = False
+
+    def build(self):
+        sim = load_csv(DATA / "well_vs_mis.csv")
+        u = load_csv(BV_DATA / "u_curve.csv")
+        cap = 22
+        ax = Axes(x_range=[0, 31, 5], y_range=[0, cap, 4], x_length=7.4 if not self.SQUARE else 11,
+                  y_length=4.6 if not self.SQUARE else 5.2, tips=False,
+                  axis_config={"include_ticks": False, "stroke_width": 4})
+        ax.to_corner(DL, buff=0.5) if not self.SQUARE else ax.move_to(DOWN * 2.6)
+        r = 0.13
+        blue = VGroup(*[Dot(ax.c2p(x, min(y, cap)), radius=r, color=TEST_COLOR) for x, y in zip(u["params"], u["test"])])
+        purple = VGroup(*[Dot(ax.c2p(x, y), radius=r, color=PURPLE_B)
+                          for x, y in zip(sim["params"], sim["test_mis"]) if x > THRESHOLD and y is not None and y <= cap])
+        line = DashedLine(ax.c2p(THRESHOLD, 0), ax.c2p(THRESHOLD, cap), color=RED, stroke_width=5)
+        up = Arrow(ax.c2p(THRESHOLD, cap - 1.2), ax.c2p(THRESHOLD, cap + 1.6), buff=0, color=TEST_COLOR, stroke_width=8,
+                   max_tip_length_to_length_ratio=0.35)
+        self.add(ax, line, blue, purple, up)
+        if self.SQUARE:
+            title = VGroup(T(r"\textbf{More parameters,}", 96, HIGHLIGHT), T(r"\textbf{less error?}", 96)).arrange(DOWN, buff=0.2)
+            title.move_to(UP * 3.3)
+            sub = T(r"How millions of parameters can avoid overfitting", 46, GREY_A).next_to(title, DOWN, buff=0.4)
+        else:
+            title = VGroup(T(r"\textbf{More}", 104, HIGHLIGHT), T(r"\textbf{parameters,}", 104, HIGHLIGHT),
+                           T(r"\textbf{less error?}", 104)).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
+            title.to_corner(UR, buff=0.5)
+            sub = VGroup(T(r"double descent,", 46, GREY_A), T(r"even in linear regression", 46, GREY_A)
+                         ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).next_to(title, DOWN, buff=0.4, aligned_edge=LEFT)
+        self.add(title, sub)
+
+
+class SocialSquare(Thumbnail):
+    """Square social image (not part of the video): render with -s -r 1080,1080."""
+    SQUARE = True
+
+
 SCENE_ORDER = [Title, ClassicalPicture, DeepNets, WhyHeadlines, SecondDescent, Twist, Roadmap,
                TwoDatasets, PhoneLocation, Misspecified, GrabBag, Results, Why, WhatToDo, Credits]
