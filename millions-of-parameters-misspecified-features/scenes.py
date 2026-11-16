@@ -214,7 +214,7 @@ class SecondDescent(BlogScene):
         d, plot, ax, dots, line, line_lab = classical_chart(self)
         second = ax.plot(lambda x: 4.2 + 11.5 * np.exp(-(x - THRESHOLD) / 3.2), x_range=[THRESHOLD + 0.15, 30],
                          color=PURPLE_B, stroke_width=6)
-        second_lab = T(r"sometimes: a second descent", 30, PURPLE_B).next_to(ax.c2p(18, 4.6), UP, buff=0.12)
+        second_lab = T(r"sometimes: a second descent", 30, PURPLE_B).next_to(ax.c2p(21, 4.0), DOWN, buff=0.15)
         stuck = ax.plot(lambda x: min(U_CAP, 13.5 + 0.08 * (x - THRESHOLD)), x_range=[THRESHOLD + 0.15, 30],
                         color=GREY_B, stroke_width=5)
         stuck_lab = T(r"other times: no second descent", 30, GREY_B).next_to(ax.c2p(20, 13.8), DOWN, buff=0.12)
