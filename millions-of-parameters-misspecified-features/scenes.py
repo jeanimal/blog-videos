@@ -186,7 +186,8 @@ class DeepNets(BlogScene):
         alex = VGroup(
             T(r"\textbf{AlexNet} (Krizhevsky, Sutskever \& Hinton, 2012): 8 layers", 30),
             T(r"$\approx$ \textbf{60 million} parameters, $\approx$ 1.2 million training images", 30, HIGHLIGHT),
-            T(r"believed: doomed to overfit.\quad result: \textbf{won by a wide margin}", 30, TEST_COLOR),
+            VGroup(T(r"believed: doomed to overfit.", 30, TEST_COLOR),
+                   T(r"result: \textbf{won by a wide margin}", 30, TEST_COLOR)).arrange(RIGHT, buff=0.4),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
         alex[0].to_edge(UP, buff=1.15)
         alex[2].move_to(DOWN * 2.1)
@@ -224,8 +225,9 @@ class DeepNets(BlogScene):
             "Researchers believed such deep nets were doomed to overfit. "
             "<bookmark mark='w'/>Instead, AlexNet won a major contest by a wide margin."
         ):
+            self.play(FadeIn(alex[2][0], shift=UP * 0.15))
             self.wait_until_bookmark("w")
-            self.play(FadeIn(alex[2], shift=UP * 0.15))
+            self.play(FadeIn(alex[2][1], shift=UP * 0.15))
         self.wait(0.5)
 
 
@@ -258,7 +260,7 @@ class SecondDescent(BlogScene):
     """Back to the chart: past the threshold, error can come back down (sometimes)."""
 
     def build(self):
-        self.slide_title("Sometimes, a second descent")
+        self.slide_title("Far past the threshold")
         d, plot, ax, dots, line, line_lab = classical_chart(self)
         # Real simulated points past the threshold (simulate.py): mtcars plus 20 noise columns, and the
         # same with the noise columns 10 times louder.
@@ -303,13 +305,15 @@ class Twist(BlogScene):
                         "Hastie, Montanari, Rosset \\& Tibshirani", 2019).move_to(UP * 0.6)
         note = T(r"``ridgeless'' $=$ no regularization", 30, GREY_A).next_to(clip, DOWN, buff=0.3)
         punch = T(r"Simple enough to see \emph{how}.", 44, HIGHLIGHT).next_to(note, DOWN, buff=0.5)
+        with self.voiceover("Was double descent something special about neural networks?"):
+            self.play(FadeIn(net))
+        self.wait(1.0)
         with self.voiceover(
-            "Was double descent something special about neural networks? <bookmark mark='c'/>No. "
+            "<bookmark mark='c'/>No. "
             "In 2019, it turned up in plain linear regression, with no regularization at all. "
             "<bookmark mark='p'/>"
             "And linear regression is simple enough that we can see exactly how."
         ):
-            self.play(FadeIn(net))
             self.wait_until_bookmark("c")
             self.play(FadeOut(net), FadeIn(clip, shift=UP * 0.2), FadeIn(note))
             self.wait_until_bookmark("p")
@@ -375,7 +379,7 @@ class TwoDatasets(BlogScene):
         panels = VGroup(exam_box, social_box).arrange(RIGHT, buff=1.4, aligned_edge=DOWN).shift(DOWN * 0.6)
         axis_note = T(r"bar height $=$ how much each feature tells us (illustration)", 28, GREY_B).next_to(panels, DOWN, buff=0.3)
         with self.voiceover(
-            "Here's an example from the post. Suppose we want to predict a student's university "
+            "Here's an example. Suppose we want to predict a student's university "
             "entrance exam score, and we have one of two data sets. <bookmark mark='exam'/>The "
             "exam-scores data set has scores from earlier tests in math, science, reasoning and "
             "language: a few features, each carrying a lot of signal. <bookmark mark='social'/>The "
@@ -450,7 +454,7 @@ class PhoneLocation(BlogScene):
 
         counter = VGroup(T("sources:", 34), Integer(3, font_size=40)).arrange(RIGHT, buff=0.15).to_corner(UR, buff=0.4).shift(DOWN * 0.8 + LEFT * 0.4)
         with self.voiceover(
-            "The post has another example. Suppose we're trying to locate a cell phone. In "
+            "Another example: suppose we're trying to locate a cell phone. In "
             "theory, if authorization were granted, we could use logs from cell towers, nearby wifi "
             "hotspots, bluetooth, social media check-ins, even security cameras. "
             "<bookmark mark='three'/>None of these is the phone's position directly. Each is a weak, "
@@ -541,7 +545,7 @@ class GrabBag(BlogScene):
         mis = T(r"mis-specified: draw columns at random from all 30", 32, MIS_COLOR)
         VGroup(well, mis).arrange(DOWN, aligned_edge=LEFT, buff=0.2).next_to(cols, DOWN, buff=0.4)
         with self.voiceover(
-            "To test this, the post builds two data sets from the classic mtcars data, predicting "
+            "To test this, here are two data sets built from the classic mtcars data, predicting "
             "cars' fuel efficiency. <bookmark mark='well'/>The well-specified one is just the ten "
             "mtcars columns, like the exam scores. For the <bookmark mark='mis'/>mis-specified one, "
             "add twenty columns of pure random noise, and have each model draw its columns at "
@@ -625,6 +629,10 @@ class Results(BlogScene):
         best_well = tag(well[2], "4.06", WELL_COLOR, DOWN)
         best_mis_small = tag(mis[2], "5.96", MIS_COLOR, UP)
         best_mis_big = tag(mis[-1], "4.97", MIS_COLOR, UP)
+        def level(y, color):
+            return DashedLine(ax.c2p(0, y), ax.c2p(32, y), color=color, stroke_width=2.5, stroke_opacity=0.8)
+
+        lines = VGroup(level(4.97, MIS_COLOR), level(5.96, MIS_COLOR), level(4.06, WELL_COLOR))
         with self.voiceover(
             "Compare the bests. The mis-specified data's biggest model, at "
             "<bookmark mark='big'/>4.97, beats its own best small model, at "
@@ -633,12 +641,14 @@ class Results(BlogScene):
         ):
             self.play(FadeOut(setup))
             self.wait_until_bookmark("big")
-            self.play(FadeIn(best_mis_big), Indicate(mis[-1], color=HIGHLIGHT, scale_factor=2))
+            self.play(FadeIn(best_mis_big), Create(lines[0]), Indicate(mis[-1], color=HIGHLIGHT, scale_factor=2))
             self.wait_until_bookmark("small")
-            self.play(FadeIn(best_mis_small), Indicate(mis[2], color=HIGHLIGHT, scale_factor=2))
+            self.play(FadeIn(best_mis_small), Create(lines[1]), Indicate(mis[2], color=HIGHLIGHT, scale_factor=2))
             self.wait_until_bookmark("well")
-            self.play(FadeIn(best_well), Indicate(well[2], color=HIGHLIGHT, scale_factor=2))
-        self.wait(0.5)
+            self.play(FadeIn(best_well), Create(lines[2]), Indicate(well[2], color=HIGHLIGHT, scale_factor=2))
+        self.wait(1.5)
+        self.play(FadeOut(lines))
+        self.wait(0.3)
 
 
 # ---------------------------------------------------------------------------
@@ -733,19 +743,30 @@ class WhatToDo(BlogScene):
             "the few that work, and stay in the classical regime. More features won't help. "
             "<bookmark mark='b'/>If you have a huge pile of low-signal features, use as many as "
             "you can, and go deep into the overparameterized regime. And <bookmark mark='c'/>if "
-            "you don't know which kind of data you have, experiment."
+            "you don't know which kind of data you have, <bookmark mark='e'/>experiment."
         ):
+            cards[2][1][1].set_opacity(0)   # "Experiment." waits for the narration
             for i, mark in enumerate("abc"):
                 self.wait_until_bookmark(mark)
                 self.play(FadeIn(cards[i], shift=UP * 0.2))
-        why_now = T(r"Why now? Our digital world produces a flood of low-signal data,\\"
-                    r"and only a trickle of carefully curated data.", 34, HIGHLIGHT).move_to(DOWN * 2.2)
+            self.wait_until_bookmark("e")
+            self.play(cards[2][1][1].animate.set_opacity(1))
+        why_q = T(r"Why did we only discover double descent now,\\if it doesn't even require neural nets to see?",
+                  40, HIGHLIGHT).move_to(UP * 0.9)
+        why_a = T(r"Our digital world produces a flood of low-signal data,\\"
+                  r"and only a trickle of carefully curated data.", 36).next_to(why_q, DOWN, buff=0.8)
+        self.play(FadeOut(cards))
         with self.voiceover(
-            "That may also be why we're noticing all this now. Our digital world produces a flood "
-            "of massive, low-signal data sets, and only a trickle of carefully curated ones."
+            "Why did we only discover double descent now, if it doesn't even require neural nets "
+            "to see?"
         ):
-            self.play(cards.animate.shift(UP * 0.4))
-            self.play(Write(why_now))
+            self.play(FadeIn(why_q))
+        self.wait(1.2)
+        with self.voiceover(
+            "Look at the data sets. Our digital world produces a flood of massive, low-signal "
+            "data sets, and only a trickle of carefully curated ones."
+        ):
+            self.play(FadeIn(why_a, shift=UP * 0.15))
         self.wait(0.5)
 
 

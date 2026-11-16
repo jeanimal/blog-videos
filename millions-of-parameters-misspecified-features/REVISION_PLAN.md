@@ -166,3 +166,14 @@ Fixes for small net → AlexNet:
 - Layout pass on the later scenes (2026-11-15): feature-curves chart and "Why it works" use direct
   labels (with short arrows in "Why it works") instead of legends; the "bar height" caption no longer
   touches the bars; the "sources: 100" counter is inside the frame.
+- Second-half edits (2026-11-15): standalone narration (no "the post"; "Another example: suppose…";
+  "here are two data sets built from…"); the cell-phone example stays (user's decision). Results:
+  temporary dashed level lines at 4.97, 5.96 and 4.06 to show the height differences. Question →
+  pause → answer pass: AlexNet's "believed" then "result"; Twist pauses before "No."; the
+  second-descent slide is titled "Far past the threshold" (the old title gave the answer away);
+  "Don't know which?" before "Experiment."; "Why did we only discover double descent now, if it
+  doesn't even require neural nets to see?", pause, then the data-sets answer, on its own slide.
+- Open question: the GrabBag line "Belkin and colleagues studied exactly this kind of
+  weak-features model" is not in the blog. It comes from Dar et al.'s literature review, and the
+  paper is Belkin, Hsu & Xu (2020), "Two models of double descent for weak features", not the
+  Belkin, Hsu, Ma & Mandal paper in the credits.
