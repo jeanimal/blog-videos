@@ -36,6 +36,7 @@ def schematic_dd(ax, color=PURPLE_B):
 # ---------------------------------------------------------------------------
 BV_INSETS = Path(__file__).parent.parent / "bias-variance-spotlight" / "insets"
 U_CAP = 16  # test-error axis cap (mpg) for the classical-picture chart
+WIDE_CAP = 36  # after zooming out (second-descent slide), so every simulated point fits as a dot
 
 
 def headline(title, who, year, venue=""):
@@ -57,38 +58,47 @@ class Title(BlogScene):
         self.wait(1)
 
 
-def classical_chart(scene):
-    """mtcars test error vs number of parameters (10 training cars), with room past the threshold."""
+def classical_chart(scene, short=False):
+    """mtcars test error vs number of parameters (10 training cars). The short version stops just past
+    the threshold and sits on the left (so it doesn't hint at what lies beyond); the long one has room
+    past the threshold."""
     d = load_csv(BV_DATA / "u_curve.csv")
-    plot = scene.error_axes(31, U_CAP, 5, 4, y_title="Test error (mpg)")
+    if short:
+        plot = scene.error_axes(11, U_CAP, 5, 4, x_length=5.6, y_title="Test error (mpg)").to_edge(LEFT, buff=0.5)
+    else:
+        plot = scene.error_axes(31, WIDE_CAP, 5, 8, y_title="Test error (mpg)")
+    cap = U_CAP if short else WIDE_CAP
     ax = plot[0]
-    dots = scene.dots(ax, d["params"], d["test"], TEST_COLOR, y_cap=U_CAP)
-    line = DashedLine(ax.c2p(THRESHOLD, 0), ax.c2p(THRESHOLD, U_CAP), color=RED)
-    line_lab = T(r"interpolation\\threshold", 26, RED).next_to(ax.c2p(THRESHOLD, U_CAP * 0.15), RIGHT, buff=0.12)
+    dots = scene.dots(ax, d["params"], d["test"], TEST_COLOR, y_cap=cap)
+    line = DashedLine(ax.c2p(THRESHOLD, 0), ax.c2p(THRESHOLD, cap), color=RED)
+    line_lab = T(r"interpolation\\threshold", 26, RED).next_to(ax.c2p(THRESHOLD, cap * 0.15), RIGHT, buff=0.12)
     return d, plot, ax, dots, line, line_lab
 
 
 class ClassicalPicture(BlogScene):
     def build(self):
-        self.slide_title("The classical picture")
-        d, plot, ax, dots, line, line_lab = classical_chart(self)
+        self.slide_title("The classical bias-variance trade-off")
+        d, plot, ax, dots, line, line_lab = classical_chart(self, short=True)
         fall = Arrow(ax.c2p(1.6, 8.5), ax.c2p(3.8, 6.4), buff=0, color=GREEN, stroke_width=5,
                      max_tip_length_to_length_ratio=0.2)
         climb = Arrow(ax.c2p(4.6, 7.4), ax.c2p(7.4, 15.2), buff=0, color=RED, stroke_width=5,
                       max_tip_length_to_length_ratio=0.15)
         up = self.off_chart(dots[-1], TEST_COLOR)
-        img = ImageMobject(str(BV_INSETS / "InsetTooMany.png")).set_width(3.8).move_to(ax.c2p(21, 10.5))
+        expect = T(r"more parameters than the threshold:\\expected to overfit, as sampling variance grows",
+                   28, RED).move_to(RIGHT * 3.7 + UP * 2.2)
+        img = ImageMobject(str(BV_INSETS / "InsetTooMany.png")).set_width(4.4).move_to(RIGHT * 3.7 + DOWN * 0.15)
         clip = Group(img, SurroundingRectangle(img, buff=0, color=GREY_B, stroke_width=2))
-        nod = T(r"the bias-variance trade-off, pictured in the companion\\post and video \emph{Spotlight on the bias-variance trade-off}", 24, GREY_B)
+        nod = T(r"pictured in the companion post and video\\\emph{Spotlight on the bias-variance trade-off}", 24, GREY_B)
         nod.next_to(clip, DOWN, buff=0.12)
         with self.voiceover(
-            "Here's the classical picture, on real data: predicting cars' fuel efficiency from 10 "
-            "training cars. As a model gets more parameters, its test error <bookmark mark='f'/>first "
-            "falls, <bookmark mark='c'/>then climbs, and <bookmark mark='t'/>explodes when the model "
-            "can fit every training point, noise and all. That's the <bookmark mark='h'/>bias-variance "
-            "trade-off, pictured in the companion post and video, Spotlight on the bias-variance "
-            "trade-off. Theory and decades of practice agreed: past the sweet spot, more parameters "
-            "means more overfitting."
+            "Here's the classical picture of the bias-variance trade-off, on real data: predicting "
+            "cars' fuel efficiency from 10 training cars. As a model gets more parameters, its test "
+            "error <bookmark mark='f'/>first falls, <bookmark mark='c'/>then climbs, and "
+            "<bookmark mark='t'/>explodes at the interpolation threshold, where the model can fit "
+            "every training point, noise and all. <bookmark mark='x'/>Adding more parameters than "
+            "the interpolation threshold should lead to overfitting, due to increasing sampling "
+            "variance. <bookmark mark='h'/>The companion post and video, Spotlight on the "
+            "bias-variance trade-off, picture why."
         ):
             self.play(Create(plot), run_time=1)
             self.wait_until_bookmark("f")
@@ -97,6 +107,8 @@ class ClassicalPicture(BlogScene):
             self.play(LaggedStart(*[GrowFromCenter(p) for p in dots[3:8]], lag_ratio=0.2), GrowArrow(climb), run_time=1.2)
             self.wait_until_bookmark("t")
             self.play(GrowFromCenter(dots[8]), GrowArrow(up), Create(line), FadeIn(line_lab))
+            self.wait_until_bookmark("x")
+            self.play(FadeIn(expect, shift=UP * 0.15))
             self.wait_until_bookmark("h")
             self.play(FadeIn(clip, shift=UP * 0.2), FadeIn(nod))
         self.wait(0.8)
@@ -236,29 +248,27 @@ class SecondDescent(BlogScene):
         sim = load_csv(DATA / "well_vs_mis.csv")
 
         def past(key, color):
-            pts, tops = VGroup(), VGroup()
-            for x, y in zip(sim["params"], sim[key]):
-                if x <= THRESHOLD or y is None:
-                    continue
-                if y > U_CAP:   # off the chart: a small upward triangle at the top edge
-                    tops.add(Triangle(color=color, fill_opacity=1, stroke_width=0).scale(0.07).move_to(ax.c2p(x, U_CAP)))
-                else:
-                    pts.add(Dot(ax.c2p(x, y), radius=0.08, color=color))
-            return VGroup(*tops, *pts)
+            return VGroup(*[Dot(ax.c2p(x, y), radius=0.08, color=color)
+                            for x, y in zip(sim["params"], sim[key]) if x > THRESHOLD and y is not None])
 
         second = past("test_mis", PURPLE_B)
         stuck = past("test_loud_noise", GREY_B)
-        second_lab = T(r"sometimes: a second descent", 30, PURPLE_B).next_to(ax.c2p(21, 5.2), DOWN, buff=0.2)
-        stuck_lab = T(r"other times: no second descent", 30, GREY_B).next_to(ax.c2p(21, 13.0), DOWN, buff=0.25)
-        conditions = T(r"it depends on the data", 28, HIGHLIGHT).move_to(ax.c2p(24, 8.9))
+        second_lab = T(r"sometimes: a second descent", 30, PURPLE_B).next_to(ax.c2p(21, 4.6), DOWN, buff=0.15)
+        stuck_lab = T(r"other times: stays high", 30, GREY_B).move_to(ax.c2p(25, 21.5))
+        conditions = T(r"it depends on the data", 28, HIGHLIGHT).move_to(ax.c2p(24, 31))
         illus = T(r"simulations: mtcars plus extra columns (more later)", 22, GREY_B)
-        illus.move_to(ax.c2p(0, 1.3)).align_to(ax.c2p(31, 0), RIGHT)
-        self.add(plot, dots, self.off_chart(dots[-1], TEST_COLOR), line, line_lab)
+        illus.next_to(conditions, DOWN, buff=0.15)
+        _, s_plot, _, s_dots, s_line, s_lab = classical_chart(self, short=True)
+        s_up, up = self.off_chart(s_dots[-1], TEST_COLOR), self.off_chart(dots[-1], TEST_COLOR)
+        self.add(s_plot, s_dots, s_up, s_line, s_lab)
         with self.voiceover(
             "One part of the answer: past the threshold, test error can <bookmark mark='d'/>come "
             "back down, a second descent. <bookmark mark='n'/>But not always. Sometimes it stays "
             "high. <bookmark mark='c'/>It depends on the data."
         ):
+            # Zoom out: the axis extends past the threshold.
+            self.play(Transform(s_plot, plot), Transform(s_dots, dots), Transform(s_up, up),
+                      Transform(s_line, line), Transform(s_lab, line_lab), run_time=1.5)
             self.wait_until_bookmark("d")
             self.play(LaggedStart(*[GrowFromCenter(p) for p in second], lag_ratio=0.08), FadeIn(second_lab), FadeIn(illus), run_time=2)
             self.wait_until_bookmark("n")

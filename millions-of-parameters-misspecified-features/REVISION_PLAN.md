@@ -119,3 +119,9 @@ played by misspecified features."
   mis-specified data, `test_mis`); grey = the same noise columns 10 times louder
   (`test_loud_noise`, added to `simulate.py`), where error stays high past the threshold.
   Off-chart points show as small triangles at the top edge.
+- ClassicalPicture (renamed on screen "The classical bias-variance trade-off"): the chart stops at 11
+  parameters and sits on the left, so it doesn't hint at what lies beyond; narration says
+  explicitly that more parameters than the threshold should overfit as sampling variance grows.
+  SecondDescent opens by zooming out (x to 31, y to 36) so every simulated point shows as a dot;
+  the grey label became "other times: stays high" (with the taller axis it visibly comes down, but
+  only to about 13).
