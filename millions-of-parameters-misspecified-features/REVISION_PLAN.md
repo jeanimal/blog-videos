@@ -106,3 +106,11 @@ DoubleDescent, Mystery, Overfit and VarianceBlowup scenes are gone.
 phenomenon of minimizing test error with 'too many' parameters does not just appear in deep neural
 nets; it also appears in linear regression. A recent paper sheds light on why, with a key role
 played by misspecified features."
+
+## Changes 2026-11-15 (fourth pass on the opening)
+
+- DeepNets: AlexNet drawn to scale as a strip 50 times wider than tall (1.2 million images by 60
+  million parameters), with a red square marking "parameters = examples".
+- ClassicalPicture: the narration names the bias-variance trade-off and points to the companion post
+  and video, *Spotlight on the bias-variance trade-off* (spoken and on screen).
+- WhyHeadlines: the "were the results real? reproduced…" beat was cut to save time (user's call).
