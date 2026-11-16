@@ -301,21 +301,37 @@ class Twist(BlogScene):
     def build(self):
         self.slide_title("Is double descent special to neural nets?")
         net = layered_net(3)[0].scale(1.1).move_to(UP * 0.6)
+        # Small contrast pictures: the deep net (left) vs. a plain regression line (right).
+        small_net = layered_net(3)[0].scale(0.62).move_to(LEFT * 2.6 + UP * 1.75)
+        reg_ax = Axes(x_range=[0, 10, 1], y_range=[0, 10, 1], x_length=2.3, y_length=1.25, tips=False,
+                      axis_config={"include_ticks": False, "stroke_width": 2}).move_to(RIGHT * 2.6 + UP * 1.75)
+        rng = np.random.default_rng(4)
+        xs = np.linspace(1, 9, 9)
+        pts = VGroup(*[Dot(reg_ax.c2p(x, 1.2 + 0.8 * x + rng.normal(0, 0.8)), radius=0.05, color=TEST_COLOR) for x in xs])
+        fit = Line(reg_ax.c2p(0.3, 1.4), reg_ax.c2p(9.7, 9.0), color=HIGHLIGHT, stroke_width=4)
+        reg = VGroup(reg_ax, pts, fit)
+        net_lab = T("neural net", 28, GREY_A).next_to(small_net, DOWN, buff=0.15)
+        reg_lab = T("linear regression", 28, GREY_A).next_to(reg, DOWN, buff=0.15)
+        net_lab.align_to(reg_lab, DOWN)
         clip = headline(r"Surprises in high-dimensional\\ridgeless least squares interpolation",
-                        "Hastie, Montanari, Rosset \\& Tibshirani", 2019).move_to(UP * 0.6)
-        note = T(r"``ridgeless'' $=$ no regularization", 30, GREY_A).next_to(clip, DOWN, buff=0.3)
-        punch = T(r"Simple enough to see \emph{how}.", 44, HIGHLIGHT).next_to(note, DOWN, buff=0.5)
+                        "Hastie, Montanari, Rosset \\& Tibshirani", 2019).move_to(DOWN * 0.35)
+        note = T(r"``ridgeless'' $=$ no regularization", 30, GREY_A).next_to(clip, DOWN, buff=0.25)
+        punch = T(r"Simple enough to see \emph{how}.", 40, HIGHLIGHT).next_to(note, DOWN, buff=0.35)
         with self.voiceover("Was double descent something special about neural networks?"):
             self.play(FadeIn(net))
         self.wait(1.0)
         with self.voiceover(
             "<bookmark mark='c'/>No. "
-            "In 2019, it turned up in plain linear regression, with no regularization at all. "
-            "<bookmark mark='p'/>"
+            "In 2019, it turned up in <bookmark mark='r'/>plain linear regression, with no "
+            "regularization at all. <bookmark mark='p'/>"
             "And linear regression is simple enough that we can see exactly how."
         ):
             self.wait_until_bookmark("c")
-            self.play(FadeOut(net), FadeIn(clip, shift=UP * 0.2), FadeIn(note))
+            self.play(Transform(net, small_net), FadeIn(net_lab))
+            self.wait_until_bookmark("r")
+            self.play(Create(reg_ax), LaggedStart(*[GrowFromCenter(d) for d in pts], lag_ratio=0.1),
+                      FadeIn(reg_lab), FadeIn(clip, shift=UP * 0.2), FadeIn(note), run_time=1.2)
+            self.play(Create(fit), run_time=0.6)
             self.wait_until_bookmark("p")
             self.play(Write(punch))
         self.wait(0.8)

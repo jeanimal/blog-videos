@@ -177,3 +177,4 @@ Fixes for small net → AlexNet:
   weak-features model" is not in the blog. It comes from Dar et al.'s literature review, and the
   paper is Belkin, Hsu & Xu (2020), "Two models of double descent for weak features", not the
   Belkin, Hsu, Ma & Mandal paper in the credits.
+- Twist: small contrast pictures, deep net (left) vs. a plain regression line (right), above the Hastie headline.
