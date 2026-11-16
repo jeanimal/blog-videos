@@ -125,3 +125,30 @@ played by misspecified features."
   SecondDescent opens by zooming out (x to 31, y to 36) so every simulated point shows as a dot;
   the grey label became "other times: stays high" (with the taller axis it visibly comes down, but
   only to about 13).
+
+## Proposed (not implemented, 2026-11-15): smoother opening, Minto pyramid order
+
+Feedback: the jump from the classical bias-variance slide to deep nets is abrupt (it needs a
+question), and the step from the small network to AlexNet is bumpy.
+
+Pyramid order: **Situation** (the classical trade-off: past the threshold, overfitting) →
+**Complication** (deep nets go far past it and work) → **Question** (how can millions of parameters
+avoid overfitting? = the title) → **Answer** (second descent, depends on the data, even in linear
+regression → the Roadmap box).
+
+Options for the classical → deep nets bridge:
+- **A (implemented 2026-11-15). End the classical slide with the question.** After the companion nod, the picture fades and
+  the empty space past the threshold gets "What happens far past the threshold?" Narration: "So
+  what happens far past the threshold, with many times more parameters than examples? By this
+  picture: disaster. Deep learning ran that experiment."
+- B (title card after AlexNet) and C (A + B) were dropped: the user does not want a cold open.
+  A is enough, because "Researchers asked: why?" already serves as the second question.
+
+Fixes for small net → AlexNet:
+- **Morph, don't fade:** the 10-row grid stretches into the AlexNet strip (same encoding: height =
+  examples, width = parameters); the dashed "parameters = examples" line becomes the red square.
+- **Compare ratios:** "Our toy network: 6 times more parameters than examples. AlexNet: 50 times."
+- **Move the history sentence** ("hard to train until the mid-2000s") to bridge into AlexNet, e.g.
+  "For decades, networks like this were hard to train. Then, in 2012, came AlexNet…", or cut it.
+- Optionally tie back to the classical chart: put a tiny copy of the U on the strip's red square
+  ("the classical picture lives here").

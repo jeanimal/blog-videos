@@ -111,7 +111,18 @@ class ClassicalPicture(BlogScene):
             self.play(FadeIn(expect, shift=UP * 0.15))
             self.wait_until_bookmark("h")
             self.play(FadeIn(clip, shift=UP * 0.2), FadeIn(nod))
-        self.wait(0.8)
+        # The question (Minto: situation -> question), asked in the empty space past the threshold.
+        question = T(r"What happens \emph{far} past\\the threshold?", 44, HIGHLIGHT).move_to(RIGHT * 3.7 + UP * 0.6)
+        q_arrow = Arrow(ax.c2p(10.4, 11), ax.c2p(10.4, 11) + RIGHT * 1.6, buff=0, color=HIGHLIGHT, stroke_width=5,
+                        max_tip_length_to_length_ratio=0.25)
+        with self.voiceover(
+            "So what happens far past the threshold, with many times more parameters than examples? "
+            "<bookmark mark='d'/>By this picture: disaster."
+        ):
+            self.play(FadeOut(clip, nod, expect), FadeIn(question), GrowArrow(q_arrow))
+            self.wait_until_bookmark("d")
+            self.play(Indicate(up, color=RED, scale_factor=1.6))
+        self.wait(0.6)
 
 
 def layered_net(hidden_layers, width=4, n_in=3):
@@ -179,7 +190,7 @@ class DeepNets(BlogScene):
         alex[0].to_edge(UP, buff=1.15)
         alex[2].move_to(DOWN * 2.1)
         with self.voiceover(
-            "A neural network with a single layer is a simple model, with only a few parameters. "
+            "Deep learning ran that experiment. A neural network with a single layer is a simple model, with only a few parameters. "
             "Adding layers makes it deep, and <bookmark mark='g'/>every layer adds more parameters, "
             "<bookmark mark='p'/>soon far more than training examples. Deep networks were hard to "
             "train until the mid-2000s, when researchers found ways to make it work. "
