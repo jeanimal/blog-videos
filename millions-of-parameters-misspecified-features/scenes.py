@@ -79,14 +79,16 @@ class ClassicalPicture(BlogScene):
         up = self.off_chart(dots[-1], TEST_COLOR)
         img = ImageMobject(str(BV_INSETS / "InsetTooMany.png")).set_width(3.8).move_to(ax.c2p(21, 10.5))
         clip = Group(img, SurroundingRectangle(img, buff=0, color=GREY_B, stroke_width=2))
-        nod = T(r"why, pictured: the companion video\\\emph{Spotlight on the bias-variance trade-off}", 24, GREY_B)
+        nod = T(r"the bias-variance trade-off, pictured in the companion\\post and video \emph{Spotlight on the bias-variance trade-off}", 24, GREY_B)
         nod.next_to(clip, DOWN, buff=0.12)
         with self.voiceover(
             "Here's the classical picture, on real data: predicting cars' fuel efficiency from 10 "
             "training cars. As a model gets more parameters, its test error <bookmark mark='f'/>first "
             "falls, <bookmark mark='c'/>then climbs, and <bookmark mark='t'/>explodes when the model "
-            "can fit every training point, noise and all. <bookmark mark='h'/>Theory and decades of "
-            "practice agreed: past the sweet spot, more parameters means more overfitting."
+            "can fit every training point, noise and all. That's the <bookmark mark='h'/>bias-variance "
+            "trade-off, pictured in the companion post and video, Spotlight on the bias-variance "
+            "trade-off. Theory and decades of practice agreed: past the sweet spot, more parameters "
+            "means more overfitting."
         ):
             self.play(Create(plot), run_time=1)
             self.wait_until_bookmark("f")
@@ -143,19 +145,36 @@ class DeepNets(BlogScene):
         thresh = DashedLine([thresh_x, grid.get_top()[1] + 0.1, 0], [thresh_x, grid.get_bottom()[1] - 0.1, 0],
                             color=RED, stroke_width=3)
         thresh_lab = T(r"parameters $=$ examples", 24, RED).next_to(thresh, DOWN, buff=0.1)
+        thresh_lab.align_to(thresh, LEFT).shift(RIGHT * 0.08)  # clear of the vertical "training examples" label
+
+        # AlexNet to scale: 1.2 million images (rows) by 60 million parameters (columns), 50 times wider than tall.
+        strip_w = 13.0
+        strip_h = strip_w * 1.2 / 60
+        strip = Rectangle(width=strip_w, height=strip_h, stroke_width=0, fill_color=HIGHLIGHT, fill_opacity=0.85)
+        strip.move_to(UP * 0.1)
+        square = Square(strip_h, stroke_color=RED, stroke_width=4, fill_opacity=0).align_to(strip, LEFT).align_to(strip, UP)
+        width_brace = Brace(strip, DOWN, buff=0.08, color=HIGHLIGHT)
+        width_lab = T(r"$\approx$ 60 million parameters", 30, HIGHLIGHT).next_to(width_brace, DOWN, buff=0.08)
+        height_lab = T(r"$\approx$ 1.2 million training images (the strip's height)", 26, GREEN).next_to(strip, UP, buff=0.25).align_to(strip, LEFT)
+        square_lab = T(r"parameters $=$ examples", 26, RED).next_to(square, UP, buff=0.7).align_to(square, LEFT).shift(RIGHT * 0.9)
+        square_arrow = Arrow(square_lab.get_left() + LEFT * 0.05, square.get_top(), buff=0.05, color=RED, stroke_width=3,
+                             max_tip_length_to_length_ratio=0.25)
         alex = VGroup(
             T(r"\textbf{AlexNet} (Krizhevsky, Sutskever \& Hinton, 2012): 8 layers", 30),
             T(r"$\approx$ \textbf{60 million} parameters, $\approx$ 1.2 million training images", 30, HIGHLIGHT),
             T(r"expected: overfitting.\quad result: \textbf{won by a wide margin}", 30, TEST_COLOR),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.15).move_to(DOWN * 2.05)
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
+        alex[0].to_edge(UP, buff=1.15)
+        alex[2].move_to(DOWN * 2.1)
         with self.voiceover(
             "A neural network with a single layer is a simple model, with only a few parameters. "
             "Adding layers makes it deep, and <bookmark mark='g'/>every layer adds more parameters, "
             "<bookmark mark='p'/>soon far more than training examples. Deep networks were hard to "
             "train until the mid-2000s, when researchers found ways to make it work. "
-            "<bookmark mark='a'/>In 2012, AlexNet, eight layers deep, with sixty million parameters "
-            "and 1.2 million images, should have overfit. Instead, it won a major contest by a wide "
-            "margin."
+            "<bookmark mark='a'/>In 2012 came AlexNet, eight layers deep, trained on "
+            "<bookmark mark='i'/>1.2 million images, with <bookmark mark='m'/>sixty million "
+            "parameters, fifty times more parameters than examples. It should have overfit. "
+            "<bookmark mark='w'/>Instead, it won a major contest by a wide margin."
         ):
             self.play(FadeIn(net), FadeIn(grid), FadeIn(rows_lab), FadeIn(cols_lab), FadeIn(count))
             self.wait_until_bookmark("g")
@@ -169,13 +188,21 @@ class DeepNets(BlogScene):
             self.play(Transform(net, new_net), Transform(grid, self.grid(n)), count[1].animate.set_value(n),
                       run_time=1)
             self.wait_until_bookmark("a")
-            self.play(LaggedStart(*[FadeIn(a, shift=UP * 0.15) for a in alex], lag_ratio=0.6), run_time=2.5)
+            self.play(FadeOut(net, grid, rows_lab, cols_lab, count, thresh, thresh_lab), FadeIn(alex[0]))
+            self.wait_until_bookmark("i")
+            start = strip.copy().stretch_to_fit_width(strip_h).align_to(strip, LEFT)
+            self.play(FadeIn(start), FadeIn(height_lab), Create(square))
+            self.wait_until_bookmark("m")
+            self.play(Transform(start, strip), GrowFromEdge(width_brace, LEFT), FadeIn(width_lab), run_time=2)
+            self.play(FadeIn(square_lab), GrowArrow(square_arrow))
+            self.wait_until_bookmark("w")
+            self.play(FadeIn(alex[2], shift=UP * 0.15))
         self.wait(0.5)
 
 
 class WhyHeadlines(BlogScene):
     def build(self):
-        self.slide_title("Were the results real? Then: why?")
+        self.slide_title("Researchers asked: why?")
         clips = VGroup(
             headline(r"Understanding deep learning requires\\rethinking generalization",
                      "Zhang, Bengio, Hardt, Recht \\& Vinyals", 2017, "ICLR"),
@@ -187,19 +214,11 @@ class WhyHeadlines(BlogScene):
         clips[0].move_to(UP * 1.5 + LEFT * 2.2)
         clips[1].move_to(UP * 0.0 + RIGHT * 2.0)
         clips[2].move_to(DOWN * 1.5 + LEFT * 1.6)
-        doubt = VGroup(T(r"real? $\longrightarrow$ reproduced, again and again", 36, GREY_A),
-                       T(r"even with the usual safeguards turned off", 30, GREY_B)).arrange(DOWN, buff=0.15)
         with self.voiceover(
-            "Many doubted the results, <bookmark mark='r'/>but they reproduced, even with the usual "
-            "safeguards turned off. So researchers asked why. <bookmark mark='z'/>In 2017, one "
+            "Researchers asked why. <bookmark mark='z'/>In 2017, one "
             "paper put it plainly: understanding deep learning requires rethinking generalization. "
             "<bookmark mark='b'/>Many <bookmark mark='s'/>others grappled with the same mystery."
         ):
-            self.play(FadeIn(doubt[0]))
-            self.wait_until_bookmark("r")
-            self.play(FadeIn(doubt[1]))
-            self.wait_until_bookmark("z")
-            self.play(FadeOut(doubt))
             for mark, c in zip("zbs", clips):
                 self.wait_until_bookmark(mark)
                 self.play(FadeIn(c, shift=UP * 0.2, scale=0.95), run_time=0.7)
