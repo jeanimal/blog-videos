@@ -373,7 +373,7 @@ class TwoDatasets(BlogScene):
         social_box = VGroup(T(r"``Social media logs''", 36, MIS_COLOR),
                             T(r"posts, likes, follows, chat rooms\dots", 30, GREY_A), social).arrange(DOWN, buff=0.25)
         panels = VGroup(exam_box, social_box).arrange(RIGHT, buff=1.4, aligned_edge=DOWN).shift(DOWN * 0.6)
-        axis_note = T(r"bar height $=$ how much each feature tells us (illustration)", 28, GREY_B).move_to(DOWN * 2.45)
+        axis_note = T(r"bar height $=$ how much each feature tells us (illustration)", 28, GREY_B).next_to(panels, DOWN, buff=0.3)
         with self.voiceover(
             "Here's an example from the post. Suppose we want to predict a student's university "
             "entrance exam score, and we have one of two data sets. <bookmark mark='exam'/>The "
@@ -401,7 +401,9 @@ class TwoDatasets(BlogScene):
         social_cum = np.concatenate([[0], np.cumsum(rng.permutation(social_vals))])
         social_curve = ax.plot_line_graph(list(range(121)), list(social_cum), line_color=MIS_COLOR,
                                           add_vertex_dots=False, stroke_width=6)
-        legend = self.legend(("exam scores", GREEN), ("social media", MIS_COLOR)).move_to(ax.c2p(95, 0.35))
+        # Direct labels instead of a legend.
+        legend = VGroup(T("exam scores: 4 features capture it all", 30, GREEN).next_to(ax.c2p(6, 1.0), DOWN + RIGHT, buff=0.15),
+                        T("social media: each feature adds a little", 30, MIS_COLOR).next_to(ax.c2p(62, 0.55), DOWN + RIGHT, buff=0.1))
         self.slide_title("Few strong features vs. many weak ones")
         with self.voiceover(
             "Now add features one at a time. With exam scores, <bookmark mark='exam'/>four "
@@ -410,11 +412,11 @@ class TwoDatasets(BlogScene):
             "parameters can't do well, and the model keeps improving as it gets more. Maybe one "
             "of them is a homework-help chat room."
         ):
-            self.play(Create(ax), FadeIn(x_lab, y_lab, legend))
+            self.play(Create(ax), FadeIn(x_lab, y_lab))
             self.wait_until_bookmark("exam")
-            self.play(Create(exam_curve), run_time=1.2)
+            self.play(Create(exam_curve), FadeIn(legend[0]), run_time=1.2)
             self.wait_until_bookmark("social")
-            self.play(Create(social_curve), run_time=3)
+            self.play(Create(social_curve), FadeIn(legend[1]), run_time=3)
         self.wait(0.5)
 
 
@@ -446,7 +448,7 @@ class PhoneLocation(BlogScene):
             return VGroup(Circle(radius=radius, color=HIGHLIGHT, stroke_width=5).move_to(center),
                           Dot(center, radius=0.07, color=HIGHLIGHT))
 
-        counter = VGroup(T("sources:", 34), Integer(3, font_size=40)).arrange(RIGHT, buff=0.15).to_corner(UR, buff=0.4).shift(DOWN * 0.8)
+        counter = VGroup(T("sources:", 34), Integer(3, font_size=40)).arrange(RIGHT, buff=0.15).to_corner(UR, buff=0.4).shift(DOWN * 0.8 + LEFT * 0.4)
         with self.voiceover(
             "The post has another example. Suppose we're trying to locate a cell phone. In "
             "theory, if authorization were granted, we could use logs from cell towers, nearby wifi "
@@ -656,14 +658,24 @@ class Why(BlogScene):
         def variance(x):
             return min(5.5, 0.35 + 1.2 / (abs(x - THRESHOLD) + 0.25) * (1 if x < THRESHOLD else 0.8))
 
+        def total(x):
+            return min(5.9, missp(x) + variance(x))
+
         miss_c = ax.plot(missp, x_range=[1, 31], color=GREEN, stroke_width=5)
         var_c = ax.plot(variance, x_range=[1, 31, 0.05], color=PURPLE_B, stroke_width=5)
-        total_c = ax.plot(lambda x: min(5.9, missp(x) + variance(x)), x_range=[1, 31, 0.05], color=WHITE, stroke_width=7)
+        total_c = ax.plot(lambda x: total(x), x_range=[1, 31, 0.05], color=WHITE, stroke_width=7)
+        def label(text, color, at, target, side):
+            t = T(text, 28, color).move_to(ax.c2p(*at))
+            a = Arrow(t.get_edge_center(side), ax.c2p(*target), buff=0.08, color=color, stroke_width=3,
+                      max_tip_length_to_length_ratio=0.15)
+            return VGroup(t, a)
+
+        # Direct labels, each with a short arrow to its own curve (the curves crowd together on the right).
         legend = VGroup(
-            T("misspecification error: falls as more real signal gets in", 30, GREEN),
-            T("variance: peaks at the threshold (poor conditioning)", 30, PURPLE_B),
-            T("total test error: double descent", 30),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to(ax.c2p(21, 3.7))
+            label(r"misspecification error:\\falls as more real signal gets in", GREEN, (25, 4.05), (29.5, missp(29.5)), DOWN),
+            label(r"variance: peaks at the threshold\\(poor conditioning)", PURPLE_B, (25, 5.45), (13, variance(13)), LEFT),
+            label(r"total test error: double descent", WHITE, (19.5, 2.85), (19.5, total(19.5)), DOWN),
+        )
         source = T(r"schematic, after Dar et al.\ (2021), Fig.~4", 26, GREY_B).to_corner(DR, buff=0.3)
         with self.voiceover(
             "Dar and colleagues explain it by splitting the error further. A "

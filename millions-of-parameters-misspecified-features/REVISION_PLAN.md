@@ -163,3 +163,6 @@ Fixes for small net → AlexNet:
   a new visualization to build intuition about why". A 1.2 s pause after the AlexNet strip, before
   "Researchers believed…". Roadmap: "We'll see when overparameterization helps using two kinds of
   data, …". Results: legend replaced with direct labels (fixes the overlap with the setup note).
+- Layout pass on the later scenes (2026-11-15): feature-curves chart and "Why it works" use direct
+  labels (with short arrows in "Why it works") instead of legends; the "bar height" caption no longer
+  touches the bars; the "sources: 100" counter is inside the frame.
