@@ -155,3 +155,6 @@ Fixes for small net → AlexNet:
 - DeepNets (now "From simple neural nets to AlexNet"): jumps sooner to AlexNet as the challenge to
   convention; one sentence covers one layer → deep; the mid-2000s history line is cut; "Researchers
   believed such deep nets were doomed to overfit." About 29 s (was 36 s).
+- DeepNets: no separate AlexNet beat. The toy grid slides left, squashes into a strip (its rows
+  become the strip's height, the dashed threshold becomes the red square, the axis labels become
+  the strip's labels), then stretches to 50 times its height.

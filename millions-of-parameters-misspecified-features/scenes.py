@@ -204,13 +204,20 @@ class DeepNets(BlogScene):
                 new_net, n = self.net_at(k)
                 self.play(Transform(net, new_net), Transform(grid, self.grid(n)), count[1].animate.set_value(n),
                           run_time=0.6)
+            # One continuous picture: the toy grid (rows = examples, columns = parameters) becomes AlexNet's.
             self.wait_until_bookmark("a")
-            self.play(FadeOut(net, grid, rows_lab, cols_lab, count, thresh, thresh_lab), FadeIn(alex[0]))
+            toy = Rectangle(width=strip_h * n / self.ROWS, height=strip_h, stroke_width=0, fill_color=HIGHLIGHT,
+                            fill_opacity=0.85).align_to(strip, LEFT).align_to(strip, UP)
+            pic = VGroup(grid, rows_lab, cols_lab, thresh, thresh_lab)
+            shift = RIGHT * (strip.get_left()[0] + rows_lab.width + 0.3 - grid.get_left()[0]) + UP * (strip.get_y() - grid.get_y())
+            self.play(FadeOut(net, count), FadeIn(alex[0]), pic.animate.shift(shift), run_time=1.2)
             self.wait_until_bookmark("i")
-            start = strip.copy().stretch_to_fit_width(strip_h).align_to(strip, LEFT)
-            self.play(FadeIn(start), FadeIn(height_lab), Create(square))
+            self.play(ReplacementTransform(grid, toy), ReplacementTransform(thresh, square),
+                      ReplacementTransform(rows_lab, height_lab), FadeOut(thresh_lab),
+                      cols_lab.animate.next_to(toy, DOWN, buff=0.15).align_to(toy, LEFT), run_time=1.5)
             self.wait_until_bookmark("m")
-            self.play(Transform(start, strip), GrowFromEdge(width_brace, LEFT), FadeIn(width_lab), run_time=2)
+            self.play(Transform(toy, strip), GrowFromEdge(width_brace, LEFT), ReplacementTransform(cols_lab, width_lab),
+                      run_time=2)
             self.play(FadeIn(square_lab), GrowArrow(square_arrow))
             self.wait_until_bookmark("w")
             self.play(FadeIn(alex[2], shift=UP * 0.15))
