@@ -63,15 +63,26 @@ class BlogScene(VoiceoverScene):
         """No-op in 2D scenes; 3D scenes override to keep text flat on screen."""
 
     def error_axes(self, x_max, y_max, x_step, y_step, x_length=10.5, y_length=4.1,
-                   x_title="Number of parameters", y_title="Error"):
+                   x_title="Number of parameters", y_title="Error", x_tick=None, y_tick=None):
+        """Numbers every x_step / y_step. Optional x_tick / y_tick put a (smaller) tick mark at every
+        multiple of the tick, e.g. one per parameter count, while still numbering only every step."""
         ax = Axes(
-            x_range=[0, x_max, x_step],
-            y_range=[0, y_max, y_step],
+            x_range=[0, x_max, x_tick or x_step],
+            y_range=[0, y_max, y_tick or y_step],
             x_length=x_length,
             y_length=y_length,
             tips=False,
-            axis_config={"include_numbers": True, "font_size": 28},
+            axis_config={"include_numbers": False, "font_size": 28, "tick_size": 0.06 if (x_tick or y_tick) else 0.1},
         )
+        def marks(step, top):
+            k = int(np.floor(top / step + 1e-9))
+            return [step * i if isinstance(step, int) else round(step * i, 6) for i in range(1, k + 1)]
+        ax.x_axis.add_numbers(marks(x_step, x_max), font_size=28)
+        ax.y_axis.add_numbers(marks(y_step, y_max), font_size=28)
+        for axis, step, top, tick in ((ax.x_axis, x_step, x_max, x_tick), (ax.y_axis, y_step, y_max, y_tick)):
+            if tick:   # longer ticks at the numbered values
+                for v in marks(step, top):
+                    axis.add(axis.get_tick(v, size=0.12))
         x_label = T(x_title).next_to(ax.x_axis, DOWN, buff=0.45)
         y_label = T(y_title).rotate(PI / 2).next_to(ax.y_axis, LEFT, buff=0.45)
         return VGroup(ax, x_label, y_label).center().shift(UP * 0.05)

@@ -158,3 +158,8 @@ Fixes for small net → AlexNet:
 - DeepNets: no separate AlexNet beat. The toy grid slides left, squashes into a strip (its rows
   become the strip's height, the dashed threshold becomes the red square, the axis labels become
   the strip's labels), then stretches to 50 times its height.
+- Charts: a tick at every parameter count and every unit of error (numbers only every few);
+  y-axis says "Test error (RMSE, mpg)" (it is root mean squared error). Companion wording: "provide
+  a new visualization to build intuition about why". A 1.2 s pause after the AlexNet strip, before
+  "Researchers believed…". Roadmap: "We'll see when overparameterization helps using two kinds of
+  data, …". Results: legend replaced with direct labels (fixes the overlap with the setup note).

@@ -64,9 +64,10 @@ def classical_chart(scene, short=False):
     past the threshold."""
     d = load_csv(BV_DATA / "u_curve.csv")
     if short:
-        plot = scene.error_axes(11, U_CAP, 5, 4, x_length=5.6, y_title="Test error (mpg)").to_edge(LEFT, buff=0.5)
+        plot = scene.error_axes(11, U_CAP, 5, 4, x_length=5.6, y_title="Test error (RMSE, mpg)",
+                                x_tick=1, y_tick=1).to_edge(LEFT, buff=0.5)
     else:
-        plot = scene.error_axes(31, WIDE_CAP, 5, 8, y_title="Test error (mpg)")
+        plot = scene.error_axes(31, WIDE_CAP, 5, 8, y_title="Test error (RMSE, mpg)", x_tick=1, y_tick=2)
     cap = U_CAP if short else WIDE_CAP
     ax = plot[0]
     dots = scene.dots(ax, d["params"], d["test"], TEST_COLOR, y_cap=cap)
@@ -88,7 +89,7 @@ class ClassicalPicture(BlogScene):
                    28, RED).move_to(RIGHT * 3.7 + UP * 2.2)
         img = ImageMobject(str(BV_INSETS / "InsetTooMany.png")).set_width(4.4).move_to(RIGHT * 3.7 + DOWN * 0.15)
         clip = Group(img, SurroundingRectangle(img, buff=0, color=GREY_B, stroke_width=2))
-        nod = T(r"pictured in the companion post and video\\\emph{Spotlight on the bias-variance trade-off}", 24, GREY_B)
+        nod = T(r"a new visualization for intuition about why: the companion\\post and video \emph{Spotlight on the bias-variance trade-off}", 24, GREY_B)
         nod.next_to(clip, DOWN, buff=0.12)
         with self.voiceover(
             "Here's the classical picture of the bias-variance trade-off, on real data: predicting "
@@ -98,7 +99,7 @@ class ClassicalPicture(BlogScene):
             "every training point, noise and all. <bookmark mark='x'/>Adding more parameters than "
             "the interpolation threshold should lead to overfitting, due to increasing sampling "
             "variance. <bookmark mark='h'/>The companion post and video, Spotlight on the "
-            "bias-variance trade-off, picture why."
+            "bias-variance trade-off, provide a new visualization to build intuition about why."
         ):
             self.play(Create(plot), run_time=1)
             self.wait_until_bookmark("f")
@@ -194,8 +195,7 @@ class DeepNets(BlogScene):
             "layer and a few neurons, <bookmark mark='g'/>to deep nets with many layers, "
             "<bookmark mark='a'/>and in 2012, to AlexNet: trained on <bookmark mark='i'/>1.2 million "
             "images, with <bookmark mark='m'/>sixty million parameters, fifty times more parameters "
-            "than examples. Researchers believed such deep nets were doomed to overfit. "
-            "<bookmark mark='w'/>Instead, AlexNet won a major contest by a wide margin."
+            "than examples."
         ):
             self.play(FadeIn(net), FadeIn(grid), FadeIn(rows_lab), FadeIn(cols_lab), FadeIn(count), FadeIn(thresh),
                       FadeIn(thresh_lab))
@@ -219,6 +219,11 @@ class DeepNets(BlogScene):
             self.play(Transform(toy, strip), GrowFromEdge(width_brace, LEFT), ReplacementTransform(cols_lab, width_lab),
                       run_time=2)
             self.play(FadeIn(square_lab), GrowArrow(square_arrow))
+        self.wait(1.2)  # let the to-scale strip sink in
+        with self.voiceover(
+            "Researchers believed such deep nets were doomed to overfit. "
+            "<bookmark mark='w'/>Instead, AlexNet won a major contest by a wide margin."
+        ):
             self.wait_until_bookmark("w")
             self.play(FadeIn(alex[2], shift=UP * 0.15))
         self.wait(0.5)
@@ -325,7 +330,7 @@ class Roadmap(BlogScene):
         with self.voiceover(
             "The punchline: <bookmark mark='top'/>more parameters can help when the features are "
             "mis-specified: many weak signals, each carrying a different piece of the picture. We'll "
-            "see it in <bookmark mark='b0'/>two kinds of data, <bookmark mark='b1'/>an experiment, "
+            "see when overparameterization helps using <bookmark mark='b0'/>two kinds of data, <bookmark mark='b1'/>an experiment, "
             "<bookmark mark='b2'/>why it works, and <bookmark mark='b3'/>some practical advice, "
             "without the math."
         ):
@@ -587,7 +592,9 @@ class Results(BlogScene):
         mis = self.dots(ax, d["params"], d["test_mis"], MIS_COLOR, y_cap=self.Y_CAP)
         line = DashedLine(ax.c2p(THRESHOLD, 0), ax.c2p(THRESHOLD, self.Y_CAP), color=WHITE, stroke_opacity=0.7)
         th_lab = T(r"threshold:\\10 parameters", 28).next_to(ax.c2p(THRESHOLD, 1.6), RIGHT, buff=0.15)
-        legend = self.legend(("well-specified", WELL_COLOR), ("mis-specified", MIS_COLOR)).move_to(ax.c2p(24, 11.5))
+        # Direct labels instead of a legend.
+        legend = VGroup(T("well-specified", 32, WELL_COLOR).next_to(well[6], LEFT, buff=0.3),
+                        T("mis-specified", 32, MIS_COLOR).next_to(ax.c2p(22, 5.8), UP, buff=0.45))
         well_peaks = VGroup(*[self.off_chart(well[i], WELL_COLOR) for i, v in enumerate(
             [v for v in d["test_well"] if v is not None]) if v > self.Y_CAP])
         mis_peaks = VGroup(*[self.off_chart(mis[i], MIS_COLOR) for i, v in enumerate(d["test_mis"]) if v > self.Y_CAP])
