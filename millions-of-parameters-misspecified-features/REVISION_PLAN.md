@@ -114,3 +114,8 @@ played by misspecified features."
 - ClassicalPicture: the narration names the bias-variance trade-off and points to the companion post
   and video, *Spotlight on the bias-variance trade-off* (spoken and on screen).
 - WhyHeadlines: the "were the results real? reproduced…" beat was cut to save time (user's call).
+- SecondDescent: the drawn curves were replaced with real simulated points (user: "more
+  data-driven, less theoretical"). Purple = mtcars plus 20 noise columns (the video's
+  mis-specified data, `test_mis`); grey = the same noise columns 10 times louder
+  (`test_loud_noise`, added to `simulate.py`), where error stays high past the threshold.
+  Off-chart points show as small triangles at the top edge.

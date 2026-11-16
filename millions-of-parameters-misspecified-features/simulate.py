@@ -52,13 +52,17 @@ def main():
     # Parameters = sampled columns + intercept. 10 training rows -> threshold at 10 parameters.
     well = {k + 1: mean_test_rmse(X, y, k, rng) for k in range(1, X.shape[1])}
     mis = {k + 1: mean_test_rmse(X_mis, y, k, rng) for k in range(1, X_mis.shape[1] + 1)}
+    # A case with no real second descent: the same noise columns, but 10 times louder. The
+    # minimum-norm fit leans on the loud columns, so test error stays high past the threshold.
+    X_loud = np.hstack([X, 10 * np.random.default_rng(2).standard_normal((len(y), 20))])
+    loud = {k + 1: mean_test_rmse(X_loud, y, k, np.random.default_rng(3)) for k in range(1, X_loud.shape[1] + 1)}
 
     with open(DATA / "well_vs_mis.csv", "w", newline="") as f:
         out = csv.writer(f)
-        out.writerow(["params", "test_well", "test_mis", "expected_real_columns"])
+        out.writerow(["params", "test_well", "test_mis", "expected_real_columns", "test_loud_noise"])
         for p in sorted(mis):
             out.writerow([p, f"{well[p]:.4f}" if p in well else "", f"{mis[p]:.4f}",
-                          f"{10 * (p - 1) / 30:.4f}"])
+                          f"{10 * (p - 1) / 30:.4f}", f"{loud[p]:.4f}"])
     print("wrote well_vs_mis.csv")
 
 

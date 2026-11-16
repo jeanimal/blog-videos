@@ -231,14 +231,28 @@ class SecondDescent(BlogScene):
     def build(self):
         self.slide_title("Sometimes, a second descent")
         d, plot, ax, dots, line, line_lab = classical_chart(self)
-        second = ax.plot(lambda x: 4.2 + 11.5 * np.exp(-(x - THRESHOLD) / 3.2), x_range=[THRESHOLD + 0.15, 30],
-                         color=PURPLE_B, stroke_width=6)
-        second_lab = T(r"sometimes: a second descent", 30, PURPLE_B).next_to(ax.c2p(21, 4.0), DOWN, buff=0.15)
-        stuck = ax.plot(lambda x: min(U_CAP, 13.5 + 0.08 * (x - THRESHOLD)), x_range=[THRESHOLD + 0.15, 30],
-                        color=GREY_B, stroke_width=5)
-        stuck_lab = T(r"other times: no second descent", 30, GREY_B).next_to(ax.c2p(20, 13.8), DOWN, buff=0.12)
-        conditions = T(r"it depends on the data", 28, HIGHLIGHT).move_to(ax.c2p(21, 9.2))
-        illus = T(r"illustration", 24, GREY_B).to_corner(DR, buff=0.4).shift(UP * 1.4)
+        # Real simulated points past the threshold (simulate.py): mtcars plus 20 noise columns, and the
+        # same with the noise columns 10 times louder.
+        sim = load_csv(DATA / "well_vs_mis.csv")
+
+        def past(key, color):
+            pts, tops = VGroup(), VGroup()
+            for x, y in zip(sim["params"], sim[key]):
+                if x <= THRESHOLD or y is None:
+                    continue
+                if y > U_CAP:   # off the chart: a small upward triangle at the top edge
+                    tops.add(Triangle(color=color, fill_opacity=1, stroke_width=0).scale(0.07).move_to(ax.c2p(x, U_CAP)))
+                else:
+                    pts.add(Dot(ax.c2p(x, y), radius=0.08, color=color))
+            return VGroup(*tops, *pts)
+
+        second = past("test_mis", PURPLE_B)
+        stuck = past("test_loud_noise", GREY_B)
+        second_lab = T(r"sometimes: a second descent", 30, PURPLE_B).next_to(ax.c2p(21, 5.2), DOWN, buff=0.2)
+        stuck_lab = T(r"other times: no second descent", 30, GREY_B).next_to(ax.c2p(21, 13.0), DOWN, buff=0.25)
+        conditions = T(r"it depends on the data", 28, HIGHLIGHT).move_to(ax.c2p(24, 8.9))
+        illus = T(r"simulations: mtcars plus extra columns (more later)", 22, GREY_B)
+        illus.move_to(ax.c2p(0, 1.3)).align_to(ax.c2p(31, 0), RIGHT)
         self.add(plot, dots, self.off_chart(dots[-1], TEST_COLOR), line, line_lab)
         with self.voiceover(
             "One part of the answer: past the threshold, test error can <bookmark mark='d'/>come "
@@ -246,9 +260,9 @@ class SecondDescent(BlogScene):
             "high. <bookmark mark='c'/>It depends on the data."
         ):
             self.wait_until_bookmark("d")
-            self.play(Create(second), FadeIn(second_lab), FadeIn(illus), run_time=2)
+            self.play(LaggedStart(*[GrowFromCenter(p) for p in second], lag_ratio=0.08), FadeIn(second_lab), FadeIn(illus), run_time=2)
             self.wait_until_bookmark("n")
-            self.play(Create(stuck), FadeIn(stuck_lab), run_time=1.5)
+            self.play(LaggedStart(*[GrowFromCenter(p) for p in stuck], lag_ratio=0.08), FadeIn(stuck_lab), run_time=1.5)
             self.wait_until_bookmark("c")
             self.play(FadeIn(conditions))
         self.wait(0.8)
