@@ -178,3 +178,9 @@ Fixes for small net → AlexNet:
   paper is Belkin, Hsu & Xu (2020), "Two models of double descent for weak features", not the
   Belkin, Hsu, Ma & Mandal paper in the credits.
 - Twist: small contrast pictures, deep net (left) vs. a plain regression line (right), above the Hastie headline.
+- Hook after the title (2026-11-18): statistics ("pile on too many parameters, and the model
+  overfits", with a wiggly degree-5 polynomial) vs. deep learning ("How many parameters do we
+  need?" … "Yes." … "They piled on far more parameters than data… and it still generalized!",
+  with a deep net); the Zhang headline ("Researchers said the success of deep learning required
+  rethinking generalization itself."); then "This video builds intuition for why" and the
+  promise. Video now 8:25. Open: drop the repeated Zhang headline in WhyHeadlines?

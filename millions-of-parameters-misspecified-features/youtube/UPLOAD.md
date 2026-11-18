@@ -11,7 +11,7 @@ Bias-Variance: How millions of parameters can avoid overfitting").
 
 | What | File |
 |---|---|
-| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (7:51, 1080p60, ends with the series card) |
+| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:25, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -39,20 +39,21 @@ Part 1, Spotlight on the bias-variance trade-off: [PART1]
 Next: How double descent breaks the shackles of the interpolation threshold (coming soon).
 
 Chapters
-0:00 The classical bias-variance trade-off
-0:47 From simple neural nets to AlexNet
-1:18 Researchers asked: why?
-1:31 Far past the threshold
-1:43 Is double descent special to neural nets?
-2:01 The plan
-2:20 Two kinds of data
-3:07 Many weak signals: locating a phone
-3:48 What "mis-specified" means
-4:19 The experiment: a grab bag of columns
-5:03 Results: well-specified vs. mis-specified
-5:53 Why it works
-6:43 Practical advice, without the math
-7:20 Try it yourself
+0:00 Piling on parameters: statistics vs. deep learning
+0:38 The classical bias-variance trade-off
+1:22 From simple neural nets to AlexNet
+1:52 Researchers asked: why?
+2:05 Far past the threshold
+2:18 Is double descent special to neural nets?
+2:35 The plan
+2:54 Two kinds of data
+3:42 Many weak signals: locating a phone
+4:23 What "mis-specified" means
+4:54 The experiment: a grab bag of columns
+5:37 Results: well-specified vs. mis-specified
+6:27 Why it works
+7:17 Practical advice, without the math
+7:55 Try it yourself
 
 Blog post: [POST]
 Data experiments (R): https://github.com/jeanimal/farewell_bias_variance
@@ -75,8 +76,8 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 ```
 
 Before pasting, check:
-- **Chapter times** match the final render. They're from the 7:51 render of 2026-11-15. If the
-  Belkin "weak features" sentence in GrabBag is cut, every chapter from 5:03 on moves about 4 s
+- **Chapter times** match the final render. They're from the 8:25 render of 2026-11-18. If the
+  Belkin "weak features" sentence in GrabBag is cut, every chapter from 5:37 on moves about 4 s
   earlier. Recompute from the scene lengths (see "Recomputing chapters").
 - **The corrected-split sentence** is optional; it's there so a reader who runs the R code and
   gets a different blue curve isn't confused (see `../blog-errata.md`, item 1). Drop it once the
