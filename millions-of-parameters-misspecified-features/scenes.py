@@ -51,10 +51,8 @@ def headline(title, who, year, venue=""):
 class Title(BlogScene):
     def build(self):
         title = T(r"How millions of parameters\\can avoid overfitting", 64).shift(UP * 0.6)
-        byline = T(r"From the blog post by Jean Czerlinski Whitmore Ortega", 32, GREY_B).next_to(title, DOWN, buff=0.8)
         with self.voiceover("How millions of parameters can avoid overfitting."):
             self.play(Write(title), run_time=2)
-            self.play(FadeIn(byline))
         self.wait(0.6)
 
         # Hook: piling on parameters, statistics vs. deep learning; a researchers' headline; the promise.
@@ -86,7 +84,7 @@ class Title(BlogScene):
         why = T(r"This video builds intuition for \emph{why}.", 44, HIGHLIGHT)
         promise = T(r"By the end, you'll know when piling on parameters\\\emph{helps}, and when it \emph{hurts}.", 40)
         VGroup(why, promise).arrange(DOWN, buff=0.6).move_to(UP * 0.3)
-        self.play(FadeOut(title, byline))
+        self.play(FadeOut(title))
         with self.voiceover("Statistics says: pile on too many parameters, and the model overfits."):
             self.play(FadeIn(stats_txt), Create(wig_ax), LaggedStart(*[GrowFromCenter(d) for d in wig_pts], lag_ratio=0.1))
             self.play(Create(wiggle), run_time=1.5)
