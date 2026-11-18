@@ -55,7 +55,62 @@ class Title(BlogScene):
         with self.voiceover("How millions of parameters can avoid overfitting."):
             self.play(Write(title), run_time=2)
             self.play(FadeIn(byline))
-        self.wait(1)
+        self.wait(0.6)
+
+        # Hook: piling on parameters, statistics vs. deep learning; a researchers' headline; the promise.
+        wig_ax = Axes(x_range=[0, 7, 1], y_range=[0, 8, 1], x_length=2.0, y_length=1.15, tips=False,
+                      axis_config={"include_ticks": False, "stroke_width": 2})
+        px = np.arange(1, 7)
+        py = np.array([2.0, 3.3, 2.6, 4.6, 4.0, 5.6])
+        coef = np.polyfit(px, py, len(px) - 1)   # degree 5 through 6 points: fits every one, wiggles between
+        wiggle = wig_ax.plot(lambda x: float(np.clip(np.polyval(coef, x), 0.1, 7.9)), x_range=[0.7, 6.3, 0.02],
+                             color=RED, stroke_width=3)
+        wig_pts = VGroup(*[Dot(wig_ax.c2p(x, y), radius=0.05, color=TEST_COLOR) for x, y in zip(px, py)])
+        wig = VGroup(wig_ax, wiggle, wig_pts)
+        deep_net = layered_net(3)[0]
+        deep_net.scale(min(2.0 / deep_net.width, 1.15 / deep_net.height))
+        pic_x, text_x = -4.6, -3.1
+        stats_txt = T(r"\textbf{Statistics:} pile on too many parameters, and the model overfits.", 32)
+        dl_q = T(r"\textbf{Deep learning:} ``How many parameters do we need?''", 32, TEST_COLOR)
+        dl_yes = T(r"``Yes.''", 32, TEST_COLOR)
+        dl_gen = T(r"\dots and it \textbf{generalizes!}", 32, HIGHLIGHT)
+        wig.move_to([pic_x, 2.2, 0])
+        stats_txt.next_to([text_x, 2.2, 0], RIGHT, buff=0)
+        deep_net.move_to([pic_x, 0.55, 0])
+        dl_q.next_to([text_x, 0.85, 0], RIGHT, buff=0)
+        dl_yes.next_to(dl_q, DOWN, buff=0.25, aligned_edge=LEFT)
+        dl_gen.next_to(dl_yes, RIGHT, buff=0.4)
+        zhang = headline(r"Understanding deep learning requires\\rethinking generalization",
+                         "Zhang, Bengio, Hardt, Recht \\& Vinyals", 2017, "ICLR").move_to(DOWN * 1.45)
+        why = T(r"This video builds intuition for \emph{why}.", 44, HIGHLIGHT)
+        promise = T(r"By the end, you'll know when piling on parameters\\\emph{helps}, and when it \emph{hurts}.", 40)
+        VGroup(why, promise).arrange(DOWN, buff=0.6).move_to(UP * 0.3)
+        self.play(FadeOut(title, byline))
+        with self.voiceover("Statistics says: pile on too many parameters, and the model overfits."):
+            self.play(FadeIn(stats_txt), Create(wig_ax), LaggedStart(*[GrowFromCenter(d) for d in wig_pts], lag_ratio=0.1))
+            self.play(Create(wiggle), run_time=1.5)
+        self.wait(0.4)
+        with self.voiceover("Deep learning asked: how many parameters do we need?"):
+            self.play(FadeIn(deep_net), FadeIn(dl_q))
+        self.wait(0.7)
+        with self.voiceover("Yes."):
+            self.play(FadeIn(dl_yes, scale=1.2), run_time=0.5)
+        self.wait(0.5)
+        with self.voiceover("And it generalizes!"):
+            self.play(FadeIn(dl_gen, shift=UP * 0.1))
+        self.wait(0.4)
+        with self.voiceover("Researchers said the success of deep learning required rethinking generalization itself."):
+            self.play(FadeIn(zhang, shift=UP * 0.15))
+        self.wait(0.8)
+        self.play(FadeOut(wig, stats_txt, deep_net, dl_q, dl_yes, dl_gen, zhang))
+        with self.voiceover(
+            "This video builds intuition for why. <bookmark mark='p'/>By the end, you'll know when "
+            "piling on parameters helps, and when it hurts."
+        ):
+            self.play(FadeIn(why, shift=UP * 0.15))
+            self.wait_until_bookmark("p")
+            self.play(FadeIn(promise, shift=UP * 0.15))
+        self.wait(0.8)
 
 
 def classical_chart(scene, short=False):
