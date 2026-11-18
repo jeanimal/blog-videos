@@ -184,3 +184,4 @@ Fixes for small net → AlexNet:
   with a deep net); the Zhang headline ("Researchers said the success of deep learning required
   rethinking generalization itself."); then "This video builds intuition for why" and the
   promise. Video now 8:25. Open: drop the repeated Zhang headline in WhyHeadlines?
+- 2026-11-18: title-card image (U + '?'), byline removed, transition 'Why did statisticians think piling on parameters was risky? There's a theory with the math, but for intuition, let's simulate it on real data.', Belkin sentence cut (Belkin, Hsu & Xu 2020 in credits and description). Video 8:28.

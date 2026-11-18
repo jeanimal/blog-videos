@@ -11,7 +11,7 @@ Bias-Variance: How millions of parameters can avoid overfitting").
 
 | What | File |
 |---|---|
-| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:25, 1080p60, ends with the series card) |
+| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:28, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -41,19 +41,19 @@ Next: How double descent breaks the shackles of the interpolation threshold (com
 Chapters
 0:00 Piling on parameters: statistics vs. deep learning
 0:38 The classical bias-variance trade-off
-1:22 From simple neural nets to AlexNet
-1:52 Researchers asked: why?
-2:05 Far past the threshold
-2:18 Is double descent special to neural nets?
-2:35 The plan
-2:54 Two kinds of data
-3:42 Many weak signals: locating a phone
-4:23 What "mis-specified" means
-4:54 The experiment: a grab bag of columns
-5:37 Results: well-specified vs. mis-specified
-6:27 Why it works
-7:17 Practical advice, without the math
-7:55 Try it yourself
+1:29 From simple neural nets to AlexNet
+1:59 Researchers asked: why?
+2:13 Far past the threshold
+2:25 Is double descent special to neural nets?
+2:42 The plan
+3:01 Two kinds of data
+3:49 Many weak signals: locating a phone
+4:30 What "mis-specified" means
+5:01 The experiment: a grab bag of columns
+5:40 Results: well-specified vs. mis-specified
+6:30 Why it works
+7:20 Practical advice, without the math
+7:57 Try it yourself
 
 Blog post: [POST]
 Data experiments (R): https://github.com/jeanimal/farewell_bias_variance
@@ -77,9 +77,8 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 ```
 
 Before pasting, check:
-- **Chapter times** match the final render. They're from the 8:25 render of 2026-11-18. If the
-  Belkin "weak features" sentence in GrabBag is cut, every chapter from 5:37 on moves about 4 s
-  earlier. Recompute from the scene lengths (see "Recomputing chapters").
+- **Chapter times** match the final render. They're from the 8:28 render of 2026-11-18; recompute
+  after any change (see "Recomputing chapters").
 - **The corrected-split sentence** is optional; it's there so a reader who runs the R code and
   gets a different blue curve isn't confused (see `../blog-errata.md`, item 1). Drop it once the
   repo is fixed.
