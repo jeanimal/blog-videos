@@ -74,3 +74,9 @@ arXiv version of Dar, Muthukumar & Baraniuk (arXiv:2109.02355).
     shuffled labels, so their capacity alone can't explain why they generalize on real labels. It
     would fit next to the Sejnowski quote in the introduction. (The video uses it in its
     headlines montage.)
+17. **Cite Belkin, Hsu & Xu for "weak features".** M. Belkin, D. Hsu & J. Xu (2020), "Two models
+    of double descent for weak features", SIAM Journal on Mathematics of Data Science 2,
+    1167–1180 (arXiv:1903.07571). One of the first explicit analyses of double descent when the
+    features are picked at random from a larger pool, which is the post's mtcars-plus-noise
+    design. Dar et al. cite it as [21]. Not the same as Belkin, Hsu, Ma & Mandal (2019), the
+    "Reconciling…" paper the post already cites. (The video lists it in the credits.)

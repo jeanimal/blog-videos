@@ -63,6 +63,7 @@ The results in the video come from a re-run of the blog's experiment with a corr
 References
 - Y. Dar, V. Muthukumar & R. G. Baraniuk (2021), A Farewell to the Bias-Variance Tradeoff? An Overview of the Theory of Overparameterized Machine Learning. https://arxiv.org/abs/2109.02355
 - M. Belkin, D. Hsu, S. Ma & S. Mandal (2019), Reconciling modern machine learning practice and the bias-variance trade-off. https://arxiv.org/abs/1812.11118
+- M. Belkin, D. Hsu & J. Xu (2020), Two models of double descent for weak features. SIAM Journal on Mathematics of Data Science 2, 1167–1180. https://arxiv.org/abs/1903.07571
 - T. Hastie, A. Montanari, S. Rosset & R. Tibshirani (2019), Surprises in high-dimensional ridgeless least squares interpolation. https://arxiv.org/abs/1903.08560
 - C. Zhang, S. Bengio, M. Hardt, B. Recht & O. Vinyals (2017), Understanding deep learning requires rethinking generalization. https://arxiv.org/abs/1611.03530
 - T. J. Sejnowski (2020), The unreasonable effectiveness of deep learning in artificial intelligence. PNAS.

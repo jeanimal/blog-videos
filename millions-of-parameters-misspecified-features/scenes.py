@@ -50,9 +50,18 @@ def headline(title, who, year, venue=""):
 
 class Title(BlogScene):
     def build(self):
-        title = T(r"How millions of parameters\\can avoid overfitting", 64).shift(UP * 0.6)
+        title = T(r"How millions of parameters\\can avoid overfitting", 64).move_to(UP * 2.0)
+        u = load_csv(BV_DATA / "u_curve.csv")
+        t_ax = Axes(x_range=[0, 20, 1], y_range=[0, U_CAP, 4], x_length=6.0, y_length=2.6, tips=False,
+                    axis_config={"include_ticks": False, "stroke_width": 3}).move_to(DOWN * 1.1)
+        t_dots = VGroup(*[Dot(t_ax.c2p(x, min(y, U_CAP)), radius=0.07, color=TEST_COLOR) for x, y in zip(u["params"], u["test"])])
+        t_up = self.off_chart(t_dots[-1], TEST_COLOR)
+        t_line = DashedLine(t_ax.c2p(THRESHOLD, 0), t_ax.c2p(THRESHOLD, U_CAP), color=RED, stroke_width=3)
+        t_q = T("?", 110, HIGHLIGHT).move_to(t_ax.c2p(15, U_CAP * 0.5))
+        title_img = VGroup(t_ax, t_line, t_dots, t_up, t_q)
         with self.voiceover("How millions of parameters can avoid overfitting."):
-            self.play(Write(title), run_time=2)
+            self.play(Write(title), FadeIn(VGroup(t_ax, t_line, t_dots, t_up)), run_time=2)
+            self.play(FadeIn(t_q, scale=1.3))
         self.wait(0.6)
 
         # Hook: piling on parameters, statistics vs. deep learning; a researchers' headline; the promise.
@@ -84,7 +93,7 @@ class Title(BlogScene):
         why = T(r"This video builds intuition for \emph{why}.", 44, HIGHLIGHT)
         promise = T(r"By the end, you'll know when piling on parameters\\\emph{helps}, and when it \emph{hurts}.", 40)
         VGroup(why, promise).arrange(DOWN, buff=0.6).move_to(UP * 0.3)
-        self.play(FadeOut(title))
+        self.play(FadeOut(title, title_img))
         with self.voiceover("Statistics says: pile on too many parameters, and the model overfits."):
             self.play(FadeIn(stats_txt), Create(wig_ax), LaggedStart(*[GrowFromCenter(d) for d in wig_pts], lag_ratio=0.1))
             self.play(Create(wiggle), run_time=1.5)
@@ -619,8 +628,7 @@ class GrabBag(BlogScene):
             "cars' fuel efficiency. <bookmark mark='well'/>The well-specified one is just the ten "
             "mtcars columns, like the exam scores. For the <bookmark mark='mis'/>mis-specified one, "
             "add twenty columns of pure random noise, and have each model draw its columns at "
-            "random from all thirty. It's a grab bag, like the social media logs. Belkin and "
-            "colleagues studied exactly this kind of weak-features model."
+            "random from all thirty. It's a grab bag, like the social media logs."
         ):
             self.play(FadeIn(real, lag_ratio=0.1), FadeIn(real_lab))
             self.wait_until_bookmark("well")
@@ -849,10 +857,11 @@ class Credits(BlogScene):
             T(r"Dar, Muthukumar \& Baraniuk (2021), \emph{A Farewell to the Bias-Variance Tradeoff?}", 30, GREY_A),
             T(r"Belkin, Hsu, Ma \& Mandal (2019), \emph{Reconciling modern machine learning}\\"
               r"\emph{practice and the bias-variance trade-off}", 30, GREY_A),
+            T(r"Belkin, Hsu \& Xu (2020), \emph{Two models of double descent for weak features}", 30, GREY_A),
             T(r"Hastie, Montanari, Rosset \& Tibshirani (2019), \emph{Surprises in}\\"
               r"\emph{high-dimensional ridgeless least squares interpolation}", 30, GREY_A),
-        ).arrange(DOWN, buff=0.35).shift(DOWN * 0.1)
-        nxt = T(r"Next: \emph{why} the spike happens, and how to escape it", 36, HIGHLIGHT).next_to(lines, DOWN, buff=0.5)
+        ).arrange(DOWN, buff=0.28).shift(UP * 0.3)
+        nxt = T(r"Next: \emph{why} the spike happens, and how to escape it", 36, HIGHLIGHT).next_to(lines, DOWN, buff=0.4)
         with self.voiceover(
             "The code for these experiments is on the author's GitHub, linked in the description. The ideas come from Dar, "
             "Muthukumar, and Baraniuk, from Belkin and colleagues, and from Hastie and colleagues. "
