@@ -155,8 +155,9 @@ class ClassicalPicture(BlogScene):
         nod = T(r"a new visualization for intuition about why: the companion\\post and video \emph{Spotlight on the bias-variance trade-off}", 24, GREY_B)
         nod.next_to(clip, DOWN, buff=0.12)
         with self.voiceover(
-            "Here's the classical picture of the bias-variance trade-off, on real data: predicting "
-            "cars' fuel efficiency from 10 training cars. As a model gets more parameters, its test "
+            "Why did statisticians think piling on parameters was risky? There's a theory with the "
+            "math, but for intuition, let's simulate it on real data. Here's the classical picture "
+            "of the bias-variance trade-off: predicting cars' fuel efficiency from 10 training cars. As a model gets more parameters, its test "
             "error <bookmark mark='f'/>first falls, <bookmark mark='c'/>then climbs, and "
             "<bookmark mark='t'/>explodes at the interpolation threshold, where the model can fit "
             "every training point, noise and all. <bookmark mark='x'/>Adding more parameters than "
