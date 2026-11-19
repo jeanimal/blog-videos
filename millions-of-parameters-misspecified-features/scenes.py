@@ -79,7 +79,7 @@ class Title(BlogScene):
         pic_x, text_x = -4.6, -3.1
         stats_txt = T(r"\textbf{Statistics:} pile on too many parameters, and the model overfits.", 32)
         dl_q = VGroup(T(r"\textbf{Deep learning:} ignored the warning, and piled on", 32, TEST_COLOR),
-                      T(r"far more parameters than data\dots", 32, TEST_COLOR)).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
+                      T(r"far more parameters than training examples\dots", 32, TEST_COLOR)).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
         dl_gen = T(r"\dots and it \textbf{still generalized!}", 32, HIGHLIGHT)
         wig.move_to([pic_x, 2.2, 0])
         stats_txt.next_to([text_x, 2.2, 0], RIGHT, buff=0)
@@ -97,7 +97,7 @@ class Title(BlogScene):
             self.play(Create(wiggle), run_time=1.5)
         self.wait(0.4)
         with self.voiceover(
-            "Deep learning ignored the warning. It piled on far more parameters than data, "
+            "Deep learning ignored the warning. It piled on far more parameters than training examples, "
             "<bookmark mark='g'/>and it still generalized!"
         ):
             self.play(FadeIn(deep_net), FadeIn(dl_q))
