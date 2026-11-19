@@ -78,18 +78,16 @@ class Title(BlogScene):
         deep_net.scale(min(2.0 / deep_net.width, 1.15 / deep_net.height))
         pic_x, text_x = -4.6, -3.1
         stats_txt = T(r"\textbf{Statistics:} pile on too many parameters, and the model overfits.", 32)
-        dl_q = T(r"\textbf{Deep learning:} ``How many parameters do we need?''", 32, TEST_COLOR)
-        dl_yes = T(r"``Yes.''", 32, TEST_COLOR)
-        dl_gen = VGroup(T(r"They piled on far more parameters than data\dots", 32, HIGHLIGHT),
-                        T(r"\dots and it \textbf{still generalized!}", 32, HIGHLIGHT)).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
+        dl_q = VGroup(T(r"\textbf{Deep learning:} ignored the warning, and piled on", 32, TEST_COLOR),
+                      T(r"far more parameters than data\dots", 32, TEST_COLOR)).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
+        dl_gen = T(r"\dots and it \textbf{still generalized!}", 32, HIGHLIGHT)
         wig.move_to([pic_x, 2.2, 0])
         stats_txt.next_to([text_x, 2.2, 0], RIGHT, buff=0)
         deep_net.move_to([pic_x, 0.55, 0])
         dl_q.next_to([text_x, 0.85, 0], RIGHT, buff=0)
-        dl_yes.next_to(dl_q, DOWN, buff=0.25, aligned_edge=LEFT)
-        dl_gen.next_to(dl_yes, DOWN, buff=0.25, aligned_edge=LEFT)
+        dl_gen.next_to(dl_q, DOWN, buff=0.2, aligned_edge=LEFT)
         zhang = headline(r"Understanding deep learning requires\\rethinking generalization",
-                         "Zhang, Bengio, Hardt, Recht \\& Vinyals", 2017, "ICLR").move_to(DOWN * 1.75)
+                         "Zhang, Bengio, Hardt, Recht \\& Vinyals", 2017, "ICLR").move_to(DOWN * 1.35)
         why = T(r"This video builds intuition for \emph{why}.", 44, HIGHLIGHT)
         promise = T(r"By the end, you'll know when piling on parameters\\\emph{helps}, and when it \emph{hurts}.", 40)
         VGroup(why, promise).arrange(DOWN, buff=0.6).move_to(UP * 0.3)
@@ -98,19 +96,18 @@ class Title(BlogScene):
             self.play(FadeIn(stats_txt), Create(wig_ax), LaggedStart(*[GrowFromCenter(d) for d in wig_pts], lag_ratio=0.1))
             self.play(Create(wiggle), run_time=1.5)
         self.wait(0.4)
-        with self.voiceover("Deep learning asked: how many parameters do we need?"):
+        with self.voiceover(
+            "Deep learning ignored the warning. It piled on far more parameters than data, "
+            "<bookmark mark='g'/>and it still generalized!"
+        ):
             self.play(FadeIn(deep_net), FadeIn(dl_q))
-        self.wait(0.7)
-        with self.voiceover("Yes."):
-            self.play(FadeIn(dl_yes, scale=1.2), run_time=0.5)
-        self.wait(0.5)
-        with self.voiceover("They piled on far more parameters than data points, and it still generalized!"):
+            self.wait_until_bookmark("g")
             self.play(FadeIn(dl_gen, shift=UP * 0.1))
         self.wait(0.4)
         with self.voiceover("Researchers said the success of deep learning required rethinking generalization itself."):
             self.play(FadeIn(zhang, shift=UP * 0.15))
         self.wait(0.8)
-        self.play(FadeOut(wig, stats_txt, deep_net, dl_q, dl_yes, dl_gen, zhang))
+        self.play(FadeOut(wig, stats_txt, deep_net, dl_q, dl_gen, zhang))
         with self.voiceover(
             "This video builds intuition for why. <bookmark mark='p'/>By the end, you'll know when "
             "piling on parameters helps, and when it hurts."
@@ -154,10 +151,12 @@ class ClassicalPicture(BlogScene):
         clip = Group(img, SurroundingRectangle(img, buff=0, color=GREY_B, stroke_width=2))
         nod = T(r"a new visualization for intuition about why: the companion\\post and video \emph{Spotlight on the bias-variance trade-off}", 24, GREY_B)
         nod.next_to(clip, DOWN, buff=0.12)
+        data_note = T(r"Data: the classic mtcars set, predicting fuel efficiency (mpg)\\"
+                      r"from 10 training cars. Details in the description.", 24, GREY_B).move_to(RIGHT * 3.7 + DOWN * 1.9)
         with self.voiceover(
             "Why did statisticians think piling on parameters was risky? There's a theory with the "
-            "math, but for intuition, let's simulate it on real data. Here's the classical picture "
-            "of the bias-variance trade-off: predicting cars' fuel efficiency from 10 training cars. As a model gets more parameters, its test "
+            "math, but for intuition, <bookmark mark='s'/>let's simulate it on real data. As a model "
+            "gets more parameters, its test "
             "error <bookmark mark='f'/>first falls, <bookmark mark='c'/>then climbs, and "
             "<bookmark mark='t'/>explodes at the interpolation threshold, where the model can fit "
             "every training point, noise and all. <bookmark mark='x'/>Adding more parameters than "
@@ -166,14 +165,16 @@ class ClassicalPicture(BlogScene):
             "bias-variance trade-off, provide a new visualization to build intuition about why."
         ):
             self.play(Create(plot), run_time=1)
+            self.wait_until_bookmark("s")
+            self.play(LaggedStart(*[GrowFromCenter(p) for p in dots[:3]], lag_ratio=0.3), FadeIn(data_note), run_time=1)
             self.wait_until_bookmark("f")
-            self.play(LaggedStart(*[GrowFromCenter(p) for p in dots[:3]], lag_ratio=0.3), GrowArrow(fall), run_time=1)
+            self.play(GrowArrow(fall), run_time=0.8)
             self.wait_until_bookmark("c")
             self.play(LaggedStart(*[GrowFromCenter(p) for p in dots[3:8]], lag_ratio=0.2), GrowArrow(climb), run_time=1.2)
             self.wait_until_bookmark("t")
             self.play(GrowFromCenter(dots[8]), GrowArrow(up), Create(line), FadeIn(line_lab))
             self.wait_until_bookmark("x")
-            self.play(FadeIn(expect, shift=UP * 0.15))
+            self.play(FadeIn(expect, shift=UP * 0.15), FadeOut(data_note))
             self.wait_until_bookmark("h")
             self.play(FadeIn(clip, shift=UP * 0.2), FadeIn(nod))
         # The question (Minto: situation -> question), asked in the empty space past the threshold.
