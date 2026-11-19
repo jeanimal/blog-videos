@@ -40,20 +40,20 @@ Next: How double descent breaks the shackles of the interpolation threshold (com
 
 Chapters
 0:00 Piling on parameters: statistics vs. deep learning
-0:33 The classical bias-variance trade-off
-1:18 From simple neural nets to AlexNet
-1:48 Researchers asked: why?
+0:34 The classical bias-variance trade-off
+1:19 From simple neural nets to AlexNet
+1:49 Researchers asked: why?
 2:02 Far past the threshold
-2:14 Is double descent special to neural nets?
-2:31 The plan
-2:50 Two kinds of data
-3:38 Many weak signals: locating a phone
+2:15 Is double descent special to neural nets?
+2:32 The plan
+2:51 Two kinds of data
+3:39 Many weak signals: locating a phone
 4:19 What "mis-specified" means
-4:50 The experiment: a grab bag of columns
+4:51 The experiment: a grab bag of columns
 5:29 Results: well-specified vs. mis-specified
 6:19 Why it works
-7:08 Practical advice, without the math
-7:46 Try it yourself
+7:09 Practical advice, without the math
+7:47 Try it yourself
 
 Data: the classic mtcars data set (32 cars). Each model is trained on 10 randomly chosen cars to predict fuel efficiency (mpg) and tested on the other 22, averaged over 1,000 random splits.
 
