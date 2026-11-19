@@ -7,462 +7,450 @@ How millions of parameters can avoid overfitting.
 Statistics says: pile on too many parameters, and the model overfits.
 
 3
-00:00:10,532 --> 00:00:14,080
-Deep learning asked: how many parameters do we need?
+00:00:10,516 --> 00:00:13,922
+Deep learning ignored the warning. It piled on far
 
 4
-00:00:14,880 --> 00:00:16,652
-Yes.
+00:00:14,022 --> 00:00:17,568
+more parameters than data, and it still generalized!
 
 5
-00:00:17,252 --> 00:00:19,864
-They piled on far more parameters than
-
-6
-00:00:19,964 --> 00:00:22,576
-data points, and it still generalized!
-
-7
-00:00:23,068 --> 00:00:25,322
+00:00:18,066 --> 00:00:20,320
 Researchers said the success of deep
 
-8
-00:00:25,422 --> 00:00:28,656
+6
+00:00:20,420 --> 00:00:23,654
 learning required rethinking generalization itself.
 
-9
-00:00:30,552 --> 00:00:34,126
+7
+00:00:25,550 --> 00:00:29,124
 This video builds intuition for why. By the end, you'll
 
-10
-00:00:34,226 --> 00:00:37,868
+8
+00:00:29,224 --> 00:00:32,866
 know when piling on parameters helps, and when it hurts.
 
+9
+00:00:34,350 --> 00:00:38,456
+Why did statisticians think piling on parameters was risky? There's
+
+10
+00:00:38,556 --> 00:00:42,035
+a theory with the math, but for intuition, let's simulate
+
 11
-00:00:39,300 --> 00:00:43,411
-Why did statisticians think piling on parameters was risky? There's a
+00:00:42,135 --> 00:00:45,111
+it on real data. As a model gets more parameters,
 
 12
-00:00:43,511 --> 00:00:47,135
-theory with the math, but for intuition, let's simulate it on
+00:00:45,211 --> 00:00:48,627
+its test error first falls, then climbs, and explodes at
 
 13
-00:00:47,235 --> 00:00:52,140
-real data. Here's the classical picture of the bias-variance trade-off: predicting
+00:00:48,727 --> 00:00:52,833
+the interpolation threshold, where the model can fit every training
 
 14
-00:00:52,240 --> 00:00:55,802
-cars' fuel efficiency from 10 training cars. As a model gets
+00:00:52,933 --> 00:00:57,039
+point, noise and all. Adding more parameters than the interpolation
 
 15
-00:00:55,902 --> 00:01:00,075
-more parameters, its test error first falls, then climbs, and explodes
+00:00:57,139 --> 00:01:01,685
+threshold should lead to overfitting, due to increasing sampling variance.
 
 16
-00:01:00,175 --> 00:01:04,348
-at the interpolation threshold, where the model can fit every training
+00:01:01,785 --> 00:01:06,143
+The companion post and video, Spotlight on the bias-variance trade-off,
 
 17
-00:01:04,448 --> 00:01:09,048
-point, noise and all. Adding more parameters than the interpolation threshold
+00:01:06,243 --> 00:01:09,722
+provide a new visualization to build intuition about why.
 
 18
-00:01:09,148 --> 00:01:13,809
-should lead to overfitting, due to increasing sampling variance. The companion
-
-19
-00:01:13,909 --> 00:01:18,143
-post and video, Spotlight on the bias-variance trade-off, provide a new
-
-20
-00:01:18,243 --> 00:01:20,768
-visualization to build intuition about why.
-
-21
-00:01:20,866 --> 00:01:24,263
+00:01:09,816 --> 00:01:13,213
 So what happens far past the threshold, with many
 
-22
-00:01:24,363 --> 00:01:28,758
+19
+00:01:13,313 --> 00:01:17,708
 times more parameters than examples? By this picture: disaster.
 
-23
-00:01:30,033 --> 00:01:35,490
+20
+00:01:19,000 --> 00:01:24,457
 Deep learning ran that experiment. Researchers moved from simple neural nets,
 
-24
-00:01:35,590 --> 00:01:39,171
+21
+00:01:24,557 --> 00:01:28,138
 with one layer and a few neurons, to deep nets with
 
-25
-00:01:39,271 --> 00:01:43,502
+22
+00:01:28,238 --> 00:01:32,469
 many layers, and in 2012, to AlexNet: trained on 1.2 million
 
-26
-00:01:43,602 --> 00:01:49,349
+23
+00:01:32,569 --> 00:01:38,316
 images, with sixty million parameters, fifty times more parameters than examples.
 
-27
-00:01:50,641 --> 00:01:55,740
+24
+00:01:39,612 --> 00:01:44,711
 Researchers believed such deep nets were doomed to overfit. Instead,
 
-28
-00:01:55,840 --> 00:01:59,181
+25
+00:01:44,811 --> 00:01:48,152
 AlexNet won a major contest by a wide margin.
 
-29
-00:02:00,350 --> 00:02:03,622
+26
+00:01:49,317 --> 00:01:52,589
 Researchers asked why. In 2017, one paper put
 
-30
-00:02:03,722 --> 00:02:09,243
+27
+00:01:52,689 --> 00:01:58,210
 it plainly: understanding deep learning requires rethinking generalization.
 
-31
-00:02:09,343 --> 00:02:12,466
+28
+00:01:58,310 --> 00:02:01,433
 Many others grappled with the same mystery.
 
-32
-00:02:13,650 --> 00:02:17,471
+29
+00:02:02,617 --> 00:02:06,438
 One part of the answer: past the threshold, test error
 
-33
-00:02:17,571 --> 00:02:21,320
+30
+00:02:06,538 --> 00:02:10,287
 can come back down, a second descent. But not always.
 
-34
-00:02:21,420 --> 00:02:24,806
+31
+00:02:10,387 --> 00:02:13,773
 Sometimes it stays high. It depends on the data.
 
-35
-00:02:26,283 --> 00:02:29,567
+32
+00:02:15,250 --> 00:02:18,534
 Was double descent something special about neural networks?
 
-36
-00:02:30,667 --> 00:02:33,643
+33
+00:02:19,634 --> 00:02:22,610
 No. In 2019, it turned up in plain linear
 
-37
-00:02:33,743 --> 00:02:38,446
+34
+00:02:22,710 --> 00:02:27,413
 regression, with no regularization at all. And linear regression
 
-38
-00:02:38,546 --> 00:02:41,823
+35
+00:02:27,513 --> 00:02:30,790
 is simple enough that we can see exactly how.
 
-39
-00:02:43,300 --> 00:02:46,820
+36
+00:02:32,267 --> 00:02:35,787
 The punchline: more parameters can help when the features
 
-40
-00:02:46,920 --> 00:02:50,821
+37
+00:02:35,887 --> 00:02:39,788
 are mis-specified: many weak signals, each carrying a different
 
-41
-00:02:50,921 --> 00:02:54,823
+38
+00:02:39,888 --> 00:02:43,790
 piece of the picture. We'll see when overparameterization helps
 
-42
-00:02:54,923 --> 00:02:57,744
+39
+00:02:43,890 --> 00:02:46,711
 using two kinds of data, an experiment, why it
 
-43
-00:02:57,844 --> 00:03:00,984
+40
+00:02:46,811 --> 00:02:49,951
 works, and some practical advice, without the math.
 
-44
-00:03:02,433 --> 00:03:06,825
+41
+00:02:51,400 --> 00:02:55,792
 Here's an example. Suppose we want to predict a student's university
 
-45
-00:03:06,925 --> 00:03:10,392
+42
+00:02:55,892 --> 00:02:59,359
 entrance exam score, and we have one of two data sets.
 
-46
-00:03:10,492 --> 00:03:14,554
+43
+00:02:59,459 --> 00:03:03,521
 The exam-scores data set has scores from earlier tests in math,
 
-47
-00:03:14,654 --> 00:03:19,046
+44
+00:03:03,621 --> 00:03:08,013
 science, reasoning and language: a few features, each carrying a lot
 
-48
-00:03:19,146 --> 00:03:23,671
+45
+00:03:08,113 --> 00:03:12,638
 of signal. The social-media data set has each student's activity logs:
 
-49
-00:03:23,771 --> 00:03:27,437
+46
+00:03:12,738 --> 00:03:16,404
 hundreds of features, each carrying just a little signal.
 
-50
-00:03:29,128 --> 00:03:33,044
+47
+00:03:18,104 --> 00:03:22,019
 Now add features one at a time. With exam scores, four features
 
-51
-00:03:33,144 --> 00:03:37,761
+48
+00:03:22,119 --> 00:03:26,736
 capture everything there is to get; more parameters can only add variance.
 
-52
-00:03:37,861 --> 00:03:41,968
+49
+00:03:26,836 --> 00:03:30,943
 With social media, each feature adds a little, so a few parameters
 
-53
-00:03:42,068 --> 00:03:45,856
+50
+00:03:31,043 --> 00:03:34,832
 can't do well, and the model keeps improving as it gets more.
 
-54
-00:03:45,956 --> 00:03:48,852
+51
+00:03:34,932 --> 00:03:37,828
 Maybe one of them is a homework-help chat room.
 
-55
-00:03:50,033 --> 00:03:54,138
+52
+00:03:38,983 --> 00:03:43,088
 Another example: suppose we're trying to locate a cell phone.
 
-56
-00:03:54,238 --> 00:03:58,206
+53
+00:03:43,188 --> 00:03:47,156
 In theory, if authorization were granted, we could use logs
 
-57
-00:03:58,306 --> 00:04:03,309
+54
+00:03:47,256 --> 00:03:52,259
 from cell towers, nearby wifi hotspots, bluetooth, social media check-ins,
 
-58
-00:04:03,409 --> 00:04:07,445
+55
+00:03:52,359 --> 00:03:56,395
 even security cameras. None of these is the phone's position
 
-59
-00:04:07,545 --> 00:04:09,997
+56
+00:03:56,495 --> 00:03:58,947
 directly. Each is a weak, fuzzy hint.
 
-60
-00:04:10,097 --> 00:04:14,000
+57
+00:03:59,047 --> 00:04:02,950
 Combine three, and the estimate is still rough. But add more
 
-61
-00:04:14,100 --> 00:04:17,871
+58
+00:04:03,050 --> 00:04:06,821
 and more weak sources, a hundred instead of three, and the
 
-62
-00:04:17,971 --> 00:04:22,208
+59
+00:04:06,921 --> 00:04:11,158
 estimate tightens around the phone. Each feature is weak and none
 
-63
-00:04:22,308 --> 00:04:25,678
+60
+00:04:11,258 --> 00:04:14,628
 is the phone's x, y, and z directly. In the language
 
-64
-00:04:25,778 --> 00:04:29,749
+61
+00:04:14,728 --> 00:04:18,699
 of the paper, they're mis-specified. But together, they work.
 
-65
-00:04:30,917 --> 00:04:35,478
+62
+00:04:19,867 --> 00:04:24,428
 That's what mis-specified means. The things that really drive the outcome
 
-66
-00:04:35,578 --> 00:04:40,267
+63
+00:04:24,528 --> 00:04:29,217
 aren't among the model's features. Instead, each feature carries a partial,
 
-67
-00:04:40,367 --> 00:04:44,035
+64
+00:04:29,317 --> 00:04:32,985
 indirect slice of the signal. A small model built from such
 
-68
-00:04:44,135 --> 00:04:48,505
+65
+00:04:33,085 --> 00:04:37,455
 features is badly mis-specified, so adding more of them keeps helping.
 
-69
-00:04:48,605 --> 00:04:51,164
+66
+00:04:37,555 --> 00:04:40,114
 As Dar and colleagues put it: when the
 
-70
-00:04:51,264 --> 00:04:55,713
+67
+00:04:40,214 --> 00:04:44,663
 features are poorly chosen, overparameterization helps even more,
 
-71
-00:04:55,813 --> 00:04:59,353
+68
+00:04:44,763 --> 00:04:48,303
 because the small models are so badly mis-specified.
 
-72
-00:05:02,033 --> 00:05:05,205
+69
+00:04:50,983 --> 00:04:54,155
 To test this, here are two data sets built from the
 
-73
-00:05:05,305 --> 00:05:10,337
+70
+00:04:54,255 --> 00:04:59,287
 classic mtcars data, predicting cars' fuel efficiency. The well-specified one is
 
-74
-00:05:10,437 --> 00:05:14,058
+71
+00:04:59,387 --> 00:05:03,008
 just the ten mtcars columns, like the exam scores. For the
 
-75
-00:05:14,158 --> 00:05:18,421
+72
+00:05:03,108 --> 00:05:07,371
 mis-specified one, add twenty columns of pure random noise, and have
 
-76
-00:05:18,521 --> 00:05:22,206
+73
+00:05:07,471 --> 00:05:11,156
 each model draw its columns at random from all thirty. It's
 
-77
-00:05:22,306 --> 00:05:24,709
+74
+00:05:11,256 --> 00:05:13,659
 a grab bag, like the social media logs.
 
-78
-00:05:24,799 --> 00:05:28,568
+75
+00:05:13,758 --> 00:05:17,527
 A model with only three columns usually misses most of
 
-79
-00:05:28,668 --> 00:05:32,151
+76
+00:05:17,627 --> 00:05:21,110
 the real ones. With ten, it gets about three. With
 
-80
-00:05:32,251 --> 00:05:36,594
+77
+00:05:21,210 --> 00:05:25,552
 twenty, about seven. With all thirty, all ten. More parameters
 
-81
-00:05:36,694 --> 00:05:39,603
+78
+00:05:25,652 --> 00:05:28,562
 means more chances to hit the real signal.
 
-82
-00:05:40,750 --> 00:05:43,978
+79
+00:05:29,700 --> 00:05:32,928
 Here are the results. Train on ten cars, test on the
 
-83
-00:05:44,078 --> 00:05:49,098
+80
+00:05:33,028 --> 00:05:38,048
 other twenty-two, and average over a thousand random samples. The well-specified
 
-84
-00:05:49,198 --> 00:05:52,938
+81
+00:05:38,148 --> 00:05:41,888
 data gives the classic U, best at four parameters, and blows
 
-85
-00:05:53,038 --> 00:05:57,546
+82
+00:05:41,988 --> 00:05:46,496
 up at the interpolation threshold, ten parameters for ten training cars.
 
-86
-00:05:57,646 --> 00:06:02,067
+83
+00:05:46,596 --> 00:05:51,017
 The mis-specified data starts worse, also blows up at the threshold,
 
-87
-00:06:02,167 --> 00:06:05,857
+84
+00:05:51,117 --> 00:05:54,807
 and then keeps going. Its error falls, and falls, all the
 
-88
-00:06:05,957 --> 00:06:09,714
+85
+00:05:54,907 --> 00:05:58,664
 way out to thirty-one parameters. That's a second descent.
 
-89
-00:06:09,814 --> 00:06:16,453
+86
+00:05:58,764 --> 00:06:05,403
 Compare the bests. The mis-specified data's biggest model, at 4.97, beats its
 
-90
-00:06:16,553 --> 00:06:22,317
+87
+00:06:05,503 --> 00:06:11,267
 own best small model, at 5.96. More parameters really did help. But
 
-91
-00:06:22,417 --> 00:06:27,306
+88
+00:06:11,367 --> 00:06:16,256
 it still loses to the well-specified sweet spot, at 4.06.
 
-92
-00:06:30,800 --> 00:06:34,461
+89
+00:06:19,733 --> 00:06:23,394
 Dar and colleagues explain it by splitting the error further.
 
-93
-00:06:34,561 --> 00:06:38,470
+90
+00:06:23,494 --> 00:06:27,403
 A misspecification error falls as the model gets more parameters,
 
-94
-00:06:38,570 --> 00:06:41,615
+91
+00:06:27,503 --> 00:06:30,548
 because more of the real signal gets in. A variance
 
-95
-00:06:41,715 --> 00:06:45,253
+92
+00:06:30,648 --> 00:06:34,186
 term peaks at the interpolation threshold, where the fit is
 
-96
-00:06:45,353 --> 00:06:48,953
+93
+00:06:34,286 --> 00:06:37,886
 poorly conditioned. Add them up, and you get double descent.
 
-97
-00:06:49,053 --> 00:06:53,208
+94
+00:06:37,986 --> 00:06:42,141
 In their words, poor conditioning creates the interpolation peak, and
 
-98
-00:06:53,308 --> 00:06:57,340
+95
+00:06:42,241 --> 00:06:46,273
 decreasing misspecification can make the second descent beneficial.
 
-99
-00:06:59,033 --> 00:07:02,872
+96
+00:06:47,973 --> 00:06:51,811
 The paper also spells out when fitting a huge model exactly is
 
-100
-00:07:02,972 --> 00:07:07,255
+97
+00:06:51,911 --> 00:06:56,195
 harmless. Roughly: the signal lives in a few strong directions of the
 
-101
-00:07:07,355 --> 00:07:11,321
+98
+00:06:56,295 --> 00:07:00,261
 data, the data has a low effective dimension, and there are lots
 
-102
-00:07:11,421 --> 00:07:15,196
+99
+00:07:00,361 --> 00:07:04,136
 of weak, but not zero, directions for the noise to spread out
 
-103
-00:07:15,296 --> 00:07:19,453
+100
+00:07:04,236 --> 00:07:08,393
 over. Misspecification then gives the second descent an extra push.
 
-104
-00:07:20,617 --> 00:07:24,282
+101
+00:07:09,550 --> 00:07:13,215
 So what should you do? If your features are well chosen, find
 
-105
-00:07:24,382 --> 00:07:28,357
+102
+00:07:13,315 --> 00:07:17,290
 the few that work, and stay in the classical regime. More features
 
-106
-00:07:28,457 --> 00:07:32,246
+103
+00:07:17,390 --> 00:07:21,179
 won't help. If you have a huge pile of low-signal features, use
 
-107
-00:07:32,346 --> 00:07:36,321
+104
+00:07:21,279 --> 00:07:25,254
 as many as you can, and go deep into the overparameterized regime.
 
-108
-00:07:36,421 --> 00:07:40,149
+105
+00:07:25,354 --> 00:07:29,082
 And if you don't know which kind of data you have, experiment.
 
-109
-00:07:41,246 --> 00:07:43,840
+106
+00:07:30,182 --> 00:07:32,776
 Why did we only discover double descent now, if
 
-110
-00:07:43,940 --> 00:07:46,306
+107
+00:07:32,876 --> 00:07:35,242
 it doesn't even require neural nets to see?
 
-111
-00:07:47,606 --> 00:07:51,667
+108
+00:07:36,542 --> 00:07:40,603
 Look at the data sets. Our digital world produces a flood of
 
-112
-00:07:51,767 --> 00:07:56,938
+109
+00:07:40,703 --> 00:07:45,874
 massive, low-signal data sets, and only a trickle of carefully curated ones.
 
-113
-00:07:58,083 --> 00:08:01,407
+110
+00:07:47,017 --> 00:07:50,341
 The code for these experiments is on the author's GitHub,
 
-114
-00:08:01,507 --> 00:08:05,192
+111
+00:07:50,441 --> 00:07:54,126
 linked in the description. The ideas come from Dar, Muthukumar,
 
-115
-00:08:05,292 --> 00:08:08,857
+112
+00:07:54,226 --> 00:07:57,791
 and Baraniuk, from Belkin and colleagues, and from Hastie and
 
-116
-00:08:08,957 --> 00:08:11,982
+113
+00:07:57,891 --> 00:08:00,916
 colleagues. In the next video: why that spike at the
 
-117
-00:08:12,082 --> 00:08:15,647
+114
+00:08:01,016 --> 00:08:04,581
 threshold happens, and how to escape it. Thanks for watching.
 

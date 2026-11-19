@@ -11,7 +11,7 @@ Bias-Variance: How millions of parameters can avoid overfitting").
 
 | What | File |
 |---|---|
-| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:28, 1080p60, ends with the series card) |
+| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:17, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -40,20 +40,22 @@ Next: How double descent breaks the shackles of the interpolation threshold (com
 
 Chapters
 0:00 Piling on parameters: statistics vs. deep learning
-0:38 The classical bias-variance trade-off
-1:29 From simple neural nets to AlexNet
-1:59 Researchers asked: why?
-2:13 Far past the threshold
-2:25 Is double descent special to neural nets?
-2:42 The plan
-3:01 Two kinds of data
-3:49 Many weak signals: locating a phone
-4:30 What "mis-specified" means
-5:01 The experiment: a grab bag of columns
-5:40 Results: well-specified vs. mis-specified
-6:30 Why it works
-7:20 Practical advice, without the math
-7:57 Try it yourself
+0:33 The classical bias-variance trade-off
+1:18 From simple neural nets to AlexNet
+1:48 Researchers asked: why?
+2:02 Far past the threshold
+2:14 Is double descent special to neural nets?
+2:31 The plan
+2:50 Two kinds of data
+3:38 Many weak signals: locating a phone
+4:19 What "mis-specified" means
+4:50 The experiment: a grab bag of columns
+5:29 Results: well-specified vs. mis-specified
+6:19 Why it works
+7:08 Practical advice, without the math
+7:46 Try it yourself
+
+Data: the classic mtcars data set (32 cars). Each model is trained on 10 randomly chosen cars to predict fuel efficiency (mpg) and tested on the other 22, averaged over 1,000 random splits.
 
 Blog post: [POST]
 Data experiments (R): https://github.com/jeanimal/farewell_bias_variance
@@ -77,7 +79,7 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 ```
 
 Before pasting, check:
-- **Chapter times** match the final render. They're from the 8:28 render of 2026-11-18; recompute
+- **Chapter times** match the final render. They're from the 8:17 render of 2026-11-18; recompute
   after any change (see "Recomputing chapters").
 - **The corrected-split sentence** is optional; it's there so a reader who runs the R code and
   gets a different blue curve isn't confused (see `../blog-errata.md`, item 1). Drop it once the
