@@ -153,28 +153,50 @@ class ClassicalPicture(BlogScene):
         nod.next_to(clip, DOWN, buff=0.12)
         data_note = T(r"Data: the classic mtcars set, predicting fuel efficiency (mpg)\\"
                       r"from 10 training cars. Details in the description.", 24, GREY_B).move_to(RIGHT * 3.7 + DOWN * 1.9)
+        # The question first, alone on screen; then the chart; then one dot per model size, with a counter.
+        opening = T(r"Why did statisticians think\\piling on parameters was risky?", 48, HIGHLIGHT).move_to(UP * 0.3)
+        params = [int(v) for v in d["params"]]
+        counter = VGroup(T("parameters:", 34), Integer(params[0], font_size=48, color=HIGHLIGHT)
+                         ).arrange(RIGHT, buff=0.2).move_to(RIGHT * 3.7 + UP * 0.6)
+
+        def show_dot(i, run_time):
+            self.play(GrowFromCenter(dots[i]), counter[1].animate.set_value(params[i]), run_time=run_time)
+
+        with self.voiceover("Why did statisticians think piling on parameters was risky?"):
+            self.play(FadeIn(opening, shift=UP * 0.15))
+        self.wait(0.3)
         with self.voiceover(
-            "Why did statisticians think piling on parameters was risky? There's a theory with the "
-            "math, but for intuition, <bookmark mark='s'/>let's simulate it on real data. As a model "
-            "gets more parameters, its test "
-            "error <bookmark mark='f'/>first falls, <bookmark mark='c'/>then climbs, and "
-            "<bookmark mark='t'/>explodes at the interpolation threshold, where the model can fit "
-            "every training point, noise and all. <bookmark mark='x'/>Adding more parameters than "
-            "the interpolation threshold should lead to overfitting, due to increasing sampling "
-            "variance. <bookmark mark='h'/>The companion post and video, Spotlight on the "
-            "bias-variance trade-off, provide a new visualization to build intuition about why."
+            "There's a theory with the math, but for intuition, <bookmark mark='s'/>let's simulate "
+            "it on real data."
         ):
+            self.play(FadeOut(opening))
             self.play(Create(plot), run_time=1)
             self.wait_until_bookmark("s")
-            self.play(LaggedStart(*[GrowFromCenter(p) for p in dots[:3]], lag_ratio=0.3), FadeIn(data_note), run_time=1)
+            self.play(FadeIn(data_note))
+        with self.voiceover(
+            "As a model gets more parameters, its test error <bookmark mark='f'/>first falls, "
+            "<bookmark mark='c'/>then climbs, and <bookmark mark='t'/>explodes at the interpolation "
+            "threshold, where the model can fit every training point, noise and all."
+        ):
+            self.play(FadeIn(counter), run_time=0.3)
+            for i in range(3):                  # 2, 3, 4 parameters: error falls
+                show_dot(i, 0.5)
             self.wait_until_bookmark("f")
-            self.play(GrowArrow(fall), run_time=0.8)
+            self.play(GrowArrow(fall), run_time=0.6)
             self.wait_until_bookmark("c")
-            self.play(LaggedStart(*[GrowFromCenter(p) for p in dots[3:8]], lag_ratio=0.2), GrowArrow(climb), run_time=1.2)
+            for i in range(3, 8):               # 5 to 9 parameters: error climbs
+                show_dot(i, 0.35)
+            self.play(GrowArrow(climb), run_time=0.5)
             self.wait_until_bookmark("t")
-            self.play(GrowFromCenter(dots[8]), GrowArrow(up), Create(line), FadeIn(line_lab))
-            self.wait_until_bookmark("x")
-            self.play(FadeIn(expect, shift=UP * 0.15), FadeOut(data_note))
+            self.play(GrowFromCenter(dots[8]), counter[1].animate.set_value(params[8]), GrowArrow(up),
+                      Create(line), FadeIn(line_lab))
+        with self.voiceover(
+            "Adding more parameters than the interpolation threshold should lead to overfitting, due "
+            "to increasing sampling variance. <bookmark mark='h'/>The companion post and video, "
+            "Spotlight on the bias-variance trade-off, provide a new visualization to build intuition "
+            "about why."
+        ):
+            self.play(FadeIn(expect, shift=UP * 0.15), FadeOut(data_note, counter))
             self.wait_until_bookmark("h")
             self.play(FadeIn(clip, shift=UP * 0.2), FadeIn(nod))
         # The question (Minto: situation -> question), asked in the empty space past the threshold.

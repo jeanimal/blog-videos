@@ -186,3 +186,4 @@ Fixes for small net → AlexNet:
   promise. Video now 8:25. Open: drop the repeated Zhang headline in WhyHeadlines?
 - 2026-11-18: title-card image (U + '?'), byline removed, transition 'Why did statisticians think piling on parameters was risky? There's a theory with the math, but for intuition, let's simulate it on real data.', Belkin sentence cut (Belkin, Hsu & Xu 2020 in credits and description). Video 8:28.
 - 2026-11-18: hook B ('Deep learning ignored the warning. It piled on far more parameters than data, and it still generalized!' in one take; the 'Yes.' joke is gone). Classical chart: data-set sentence moved to an on-screen note; dots start on 'let's simulate it' (first dot ~7.5 s, was ~14 s).
+- 2026-11-18: hook says 'far more parameters than training examples'. Classical slide (option C): the question alone on screen first, then the axes, then one dot per model size at a steady beat with a 'parameters: 2…10' counter; arrows follow the dots.
