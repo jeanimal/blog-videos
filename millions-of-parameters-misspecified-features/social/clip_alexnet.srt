@@ -1,31 +1,39 @@
 1
-00:00:00,059 --> 00:00:03,456
+00:00:00,063 --> 00:00:03,460
 So what happens far past the threshold, with many
 
 2
-00:00:03,556 --> 00:00:07,951
+00:00:03,560 --> 00:00:07,955
 times more parameters than examples? By this picture: disaster.
 
 3
-00:00:09,243 --> 00:00:14,700
+00:00:09,230 --> 00:00:14,687
 Deep learning ran that experiment. Researchers moved from simple neural nets,
 
 4
-00:00:14,800 --> 00:00:18,381
+00:00:14,787 --> 00:00:18,368
 with one layer and a few neurons, to deep nets with
 
 5
-00:00:18,481 --> 00:00:22,712
+00:00:18,468 --> 00:00:22,699
 many layers, and in 2012, to AlexNet: trained on 1.2 million
 
 6
-00:00:22,812 --> 00:00:28,559
+00:00:22,799 --> 00:00:28,546
 images, with sixty million parameters, fifty times more parameters than examples.
 
 7
-00:00:29,843 --> 00:00:34,942
-Researchers believed such deep nets were doomed to overfit. Instead,
+00:00:29,830 --> 00:00:33,866
+Researchers believed such deep nets were doomed to overfit.
 
 8
-00:00:35,042 --> 00:00:38,383
-AlexNet won a major contest by a wide margin.
+00:00:33,966 --> 00:00:37,091
+Instead, AlexNet won a major contest by a wide
+
+9
+00:00:37,191 --> 00:00:41,438
+margin. AlexNet used tricks like dropout, but networks trained
+
+10
+00:00:41,538 --> 00:00:44,874
+later without such techniques did nearly as well.

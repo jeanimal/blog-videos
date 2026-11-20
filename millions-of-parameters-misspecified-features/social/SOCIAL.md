@@ -21,7 +21,7 @@ Both videos go public the same day; the announcements are spread out:
 |---|---|
 | `square_1080.jpg` | LinkedIn, Facebook and Instagram feeds (1:1) |
 | `landscape_1200x675.jpg` | X, Bluesky, Threads, Mastodon (16:9) |
-| `clip_alexnet.mp4` | 39-second clip, "What happens far past the threshold?" through the to-scale AlexNet strip and "won by a wide margin". Native video for LinkedIn, X, Bluesky, Facebook (not in git: on the GitHub release, or re-cut it; see below) |
+| `clip_alexnet.mp4` | 45-second clip, "What happens far past the threshold?" through the to-scale AlexNet strip, "won by a wide margin" and the dropout footnote. Native video for LinkedIn, X, Bluesky, Facebook (not in git: on the GitHub release, or re-cut it; see below) |
 | `clip_alexnet.srt` | Captions for the clip |
 | `../youtube/thumbnail.jpg` | The YouTube thumbnail, if you prefer it |
 
@@ -94,13 +94,13 @@ why huge models break it."
 ## Re-cutting the clip
 
 From `millions-of-parameters-misspecified-features/`, after a 1080p render. The clip runs from the
-question at the end of "The classical bias-variance trade-off" (70.44 s) to the end of the AlexNet
-scene (Title + ClassicalPicture + DeepNets lengths, minus 0.1 s; 109.30 s in the 2026-11-18
+question at the end of "The classical bias-variance trade-off" (68.12 s) to the end of the AlexNet
+scene (Title + ClassicalPicture + DeepNets lengths, minus 0.1 s; 113.48 s in the 2026-11-19
 render). Captions are sliced from `../youtube/captions_en.srt` with the same offsets.
 
 ```sh
-ffmpeg -ss 70.44 -to 109.30 -i media/millions_of_parameters_draft_1080p60.mp4 -map 0:v -map 0:a \
-  -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k -af "afade=t=out:st=38.42:d=0.4" \
+ffmpeg -ss 68.12 -to 113.48 -i media/millions_of_parameters_draft_1080p60.mp4 -map 0:v -map 0:a \
+  -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k -af "afade=t=out:st=44.96:d=0.4" \
   -movflags +faststart social/clip_alexnet.mp4
 ```
 

@@ -11,7 +11,7 @@ Bias-Variance: How millions of parameters can avoid overfitting").
 
 | What | File |
 |---|---|
-| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:17, 1080p60, ends with the series card) |
+| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:23, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -28,7 +28,7 @@ A "Part 2" title keeps the two apart; see "The 2022 videos" below.
 ## Description
 
 ```
-The bias-variance trade-off says that past a point, more parameters mean more overfitting. Then deep learning ran that experiment: AlexNet had fifty times more parameters than training examples, and it won a major contest by a wide margin. Researchers asked why.
+The bias-variance trade-off says that past a point, more parameters mean more overfitting. Then deep learning ran that experiment: AlexNet had fifty times more parameters than training examples, and it won a major contest by a wide margin (with help from dropout and data augmentation; later networks did nearly as well without them). Researchers asked why.
 
 Part of the answer is "double descent": past the interpolation threshold, test error can come back down. It doesn't need neural nets; it shows up in plain linear regression with no regularization. This video shows when it happens, using real data (the classic mtcars data set), and why: more parameters help most when the features are mis-specified, many weak signals that each carry a different piece of the picture.
 
@@ -40,20 +40,20 @@ Next: How double descent breaks the shackles of the interpolation threshold (com
 
 Chapters
 0:00 Piling on parameters: statistics vs. deep learning
-0:34 The classical bias-variance trade-off
-1:19 From simple neural nets to AlexNet
-1:49 Researchers asked: why?
-2:02 Far past the threshold
-2:15 Is double descent special to neural nets?
-2:32 The plan
-2:51 Two kinds of data
-3:39 Many weak signals: locating a phone
-4:19 What "mis-specified" means
-4:51 The experiment: a grab bag of columns
-5:29 Results: well-specified vs. mis-specified
-6:19 Why it works
-7:09 Practical advice, without the math
-7:47 Try it yourself
+0:37 The classical bias-variance trade-off
+1:16 From simple neural nets to AlexNet
+1:53 Researchers asked: why?
+2:06 Far past the threshold
+2:19 Is double descent special to neural nets?
+2:36 The plan
+2:56 Two kinds of data
+3:44 Many weak signals: locating a phone
+4:25 What "mis-specified" means
+4:56 The experiment: a grab bag of columns
+5:35 Results: well-specified vs. mis-specified
+6:25 Why it works
+7:15 Practical advice, without the math
+7:52 Try it yourself
 
 Data: the classic mtcars data set (32 cars). Each model is trained on 10 randomly chosen cars to predict fuel efficiency (mpg) and tested on the other 22, averaged over 1,000 random splits.
 
@@ -79,7 +79,7 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 ```
 
 Before pasting, check:
-- **Chapter times** match the final render. They're from the 8:17 render of 2026-11-18; recompute
+- **Chapter times** match the final render. They're from the 8:23 render of 2026-11-19; recompute
   after any change (see "Recomputing chapters").
 - **The corrected-split sentence** is optional; it's there so a reader who runs the R code and
   gets a different blue curve isn't confused (see `../blog-errata.md`, item 1). Drop it once the
