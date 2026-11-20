@@ -557,78 +557,125 @@ class MovingSpike(DDScene):
 # ---------------------------------------------------------------------------
 # 5. The shackles: lines in the plane, then noise
 # ---------------------------------------------------------------------------
+def spring(p, q, color, coils=6, amp=0.06):
+    """A zigzag spring drawn from screen point p to screen point q."""
+    p, q = np.array(p), np.array(q)
+    d = q - p
+    length = np.linalg.norm(d)
+    if length < 0.05:
+        return VMobject()
+    u = d / length
+    n = np.array([-u[1], u[0], 0])
+    lead = 0.15 * length
+    pts = [p, p + u * lead]
+    k = 2 * coils
+    for j in range(1, k):
+        pts.append(p + u * (lead + (length - 2 * lead) * j / k) + n * amp * (1 if j % 2 else -1))
+    pts += [q - u * lead, q]
+    return VMobject(color=color, stroke_width=2.5).set_points_as_corners(pts)
+
+
 class ThreeCases(DDScene):
     X_RANGE = (-0.5, 4.5)
     Y_RANGE = (-0.5, 3.5)
     UNIT = 0.84
     SIGMA = 0.7
+    STILL = False   # True: a static still for the blog (no narration, no noise)
 
-    # Each equation a*x + b*y = c. A and B are nearly parallel (about 6 degrees apart).
+    # Each equation a*w1 + b*w2 = c.
+    # Left panel: three lines forming an even triangle around (2, 1.5), each 0.8 away from it, so the
+    # least-squares point sits in the middle and all three springs are long enough to see.
+    L1 = (0.0, 1.0, 2.3)
+    L2 = (0.866, 0.5, 1.682)
+    L3 = (0.866, -0.5, 1.782)
+    # Middle panel: two nearly parallel lines (about 6 degrees apart), so the crossing swings.
     A = (2.0, 4.0, 10.0)
     B = (2.5, 4.0, 11.0)
-    C = (1.0, -1.0, 1.1)
 
     def build(self):
-        self.show_roadmap(2, "That's the evidence. Now, why does the spike happen?")
-        title = self.slide_title("Why? The shackles")
-        intro = T(r"Two unknowns, $x$ and $y$: each equation is a line.", 32).next_to(title, DOWN)
-        with self.voiceover(
-            "Think back to algebra class, solving for two unknowns, x and y. "
-            "Each equation is a line in the plane."
-        ):
-            self.play(FadeIn(intro))
+        if not self.STILL:
+            self.show_roadmap(2, "That's the evidence. Now, why does the spike happen?")
+        title = T(r"Three cases: too many, exactly enough, too few equations", TITLE_SIZE).to_edge(UP, buff=0.3)
+        if self.STILL:
+            self.add(title)
+        else:
+            title = self.slide_title(r"Three cases: too many, exactly enough, too few equations")
+        intro = T(r"Two unknowns, the model's weights $w_1$ and $w_2$: each equation is a line.", 32).move_to(UP * 2.6)
+        if not self.STILL:
+            with self.voiceover(
+                "Think back to algebra class, solving for two unknowns. Here the unknowns are a "
+                "model's two weights, w-one and w-two, and each equation is a line in the plane."
+            ):
+                self.play(FadeIn(intro))
 
         t = ValueTracker(0)
         phases = [(1.3, 0.0, 2.9, 1.0), (1.1, 2.0, 2.3, 0.4), (1.7, 4.0, 3.1, 2.5)]
 
-        def noisy(eq, i):
-            w1, p1, w2, p2 = phases[i]
+        def noisy(eq, k, sigma=None):
+            w1, p1, w2, p2 = phases[k]
             v = t.get_value()
             n = (np.sin(w1 * v + p1) + 0.6 * np.sin(w2 * v + p2)) / 1.6
-            return eq[0], eq[1], eq[2] + self.SIGMA * n
+            return eq[0], eq[1], eq[2] + (self.SIGMA if sigma is None else sigma) * n
 
         def make_plane():
-            return NumberPlane(
+            plane = NumberPlane(
                 x_range=[*self.X_RANGE, 1], y_range=[*self.Y_RANGE, 1],
                 x_length=(self.X_RANGE[1] - self.X_RANGE[0]) * self.UNIT,
                 y_length=(self.Y_RANGE[1] - self.Y_RANGE[0]) * self.UNIT,
                 background_line_style={"stroke_opacity": 0.25},
                 axis_config={"stroke_opacity": 0.6},
             )
+            return plane
 
-        planes = VGroup(make_plane(), make_plane(), make_plane()).arrange(RIGHT, buff=0.45).shift(DOWN * 0.5)
-        equations = [[self.A, self.B, self.C], [self.A, self.B], [self.A]]
+        planes = VGroup(make_plane(), make_plane(), make_plane()).arrange(RIGHT, buff=0.45).move_to(UP * 0.35)
+        axis_labs = VGroup(*[VGroup(MathTex("w_1", font_size=26).next_to(pl.c2p(self.X_RANGE[1], 0), DOWN, buff=0.08),
+                                    MathTex("w_2", font_size=26).next_to(pl.c2p(0, self.Y_RANGE[1]), LEFT, buff=0.08))
+                             for pl in planes])
+        equations = [[self.L1, self.L2, self.L3], [self.A, self.B], [self.A]]
+        sigmas = [0.25, self.SIGMA, self.SIGMA]
         colors = [BLUE, TEAL, PURPLE_B]
         captions = VGroup(
             VGroup(T("3 equations, 2 unknowns", 26), T("no exact solution", 26, GREY_B),
-                   T("least squares picks one", 26, HIGHLIGHT)),
+                   T("least squares: the springs balance", 26, HIGHLIGHT)),
             VGroup(T("2 equations, 2 unknowns", 26), T("exactly one solution", 26, RED),
-                   T("no choice", 26, RED)),
+                   T("forced to fit the noise", 26, RED)),
             VGroup(T("1 equation, 2 unknowns", 26), T("infinitely many solutions", 26, GREY_B),
                    T("pick the closest to (0, 0)", 26, HIGHLIGHT)),
         )
         for cap, plane in zip(captions, planes):
-            cap.arrange(DOWN, buff=0.08).next_to(plane, DOWN, buff=0.2)
+            cap.arrange(DOWN, buff=0.06).next_to(plane, DOWN, buff=0.15)
+
+        def eqs_now(i):
+            return [noisy(eq, k, sigmas[i]) for k, eq in enumerate(equations[i])]
 
         def lines_for(i):
-            plane = planes[i]
             return VGroup(*[
-                clipped_line(plane, *noisy(eq, k), colors[k], self.X_RANGE, self.Y_RANGE, stroke_width=3)
-                for k, eq in enumerate(equations[i])
+                clipped_line(planes[i], *eq, colors[k], self.X_RANGE, self.Y_RANGE, stroke_width=3)
+                for k, eq in enumerate(eqs_now(i))
             ])
 
         def chosen_point(i):
-            eqs = [noisy(eq, k) for k, eq in enumerate(equations[i])]
+            eqs = eqs_now(i)
             M = np.array([[a, b] for a, b, _ in eqs])
             rhs = np.array([c for _, _, c in eqs])
             if i == 1:
                 return np.linalg.solve(M, rhs)
             return np.linalg.lstsq(M, rhs, rcond=None)[0]  # least squares or minimum norm
 
+        def springs():
+            # From the least-squares point to the nearest point on each line.
+            P = chosen_point(0)
+            group = VGroup()
+            for k, (a, b, c) in enumerate(eqs_now(0)):
+                foot = P - (a * P[0] + b * P[1] - c) / (a * a + b * b) * np.array([a, b])
+                group.add(spring(planes[0].c2p(*P), planes[0].c2p(*foot), colors[k]))
+            return group
+
         point_colors = [HIGHLIGHT, RED, HIGHLIGHT]
         lines = [always_redraw(lambda i=i: lines_for(i)) for i in range(3)]
         points = [always_redraw(lambda i=i: Dot(planes[i].c2p(*chosen_point(i)), color=point_colors[i],
                                                 radius=0.09)) for i in range(3)]
+        spring_group = always_redraw(springs)
         # Third panel: a circle grows from the origin until it touches the line; the touching
         # point is the minimum-norm solution. Later the circle follows the wobbling line.
         circle_r = ValueTracker(0.01)
@@ -640,15 +687,24 @@ class ThreeCases(DDScene):
             center = planes[2].c2p(0, 0)
             if r < 0.5:
                 return Circle(radius=r * self.UNIT, color=HIGHLIGHT, stroke_width=2.5).move_to(center)
-            # Clip to the panel: the box edges x = -0.5 and y = -0.5 cut the circle.
+            # Clip to the panel: the box edges w1 = -0.5 and w2 = -0.5 cut the circle.
             a0, a1 = -np.arcsin(0.5 / r), np.arccos(-0.5 / r)
             return Arc(radius=r * self.UNIT, start_angle=a0, angle=a1 - a0, arc_center=center,
                        color=HIGHLIGHT, stroke_width=2.5)
 
         circle = always_redraw(min_norm_circle)
+        payoff = T(r"Those are the shackles: one exact solution, \emph{doomed to follow the noise}.", 32, RED).move_to(UP * 2.6)
+
+        if self.STILL:
+            circle_r.set_value(abs(self.A[2]) / a_norm)
+            circle.update()
+            self.add(planes, axis_labs, *lines, spring_group, *points, circle, captions)
+            return
+
         with self.voiceover(
             "With <bookmark mark='p2'/>more equations than unknowns, the lines don't all meet, so "
-            "there's no exact solution, and least squares picks the point that comes closest. "
+            "there's no exact solution. Least squares picks the point where the misses balance, "
+            "<bookmark mark='sp'/>as if springs pulled it toward each line. "
             "With <bookmark mark='p1'/>exactly as many equations as unknowns, two lines cross at "
             "exactly one point. No choice. "
             "And with <bookmark mark='p0'/>fewer equations than unknowns, every point on the line "
@@ -659,8 +715,12 @@ class ThreeCases(DDScene):
             self.play(FadeOut(intro))
             for i, mark in ((0, "p2"), (1, "p1"), (2, "p0")):
                 self.wait_until_bookmark(mark)
-                self.play(Create(planes[i]), FadeIn(lines[i]), run_time=1)
-                if i == 2:
+                self.play(Create(planes[i]), FadeIn(axis_labs[i]), FadeIn(lines[i]), run_time=1)
+                if i == 0:
+                    self.play(FadeIn(points[0], scale=2), FadeIn(captions[0][0]), FadeIn(captions[0][1]), run_time=0.8)
+                    self.wait_until_bookmark("sp")
+                    self.play(Create(spring_group), FadeIn(captions[0][2]), run_time=1)
+                elif i == 2:
                     self.play(FadeIn(captions[i][0]), FadeIn(captions[i][1]), run_time=0.8)
                     self.wait_until_bookmark("grow")
                     self.add(circle)
@@ -679,15 +739,22 @@ class ThreeCases(DDScene):
         self.add(traces)
         with self.voiceover(
             "Now add noise. Real measurements wobble, so each line wobbles a little. "
-            "Watch the chosen points. With extra equations, least squares averages the noise out, "
-            "and its point barely moves. With extra unknowns, the circle keeps touching the line "
-            "as it shifts, so the closest point barely moves either. But with exactly as many equations as unknowns, there's no "
-            "choice: the one solution is wherever the lines cross. When the lines are nearly "
-            "parallel, as they often are right at the threshold, a tiny wobble sends it flying. "
-            "Those are the shackles."
+            "Watch the chosen points. With extra equations, the springs stretch and relax, but the "
+            "least-squares point barely moves: it averages the noise out. With extra unknowns, the "
+            "circle keeps touching the line as it shifts, so the closest point barely moves either. "
+            "But with exactly as many equations as unknowns, there's no choice: the one solution "
+            "is wherever the lines cross. When the lines are nearly parallel, as they often are "
+            "right at the threshold, a tiny wobble sends it flying. <bookmark mark='sh'/>Those are "
+            "the shackles: one exact solution, doomed to follow the noise."
         ) as tracker:
             self.play(t.animate.set_value(14), run_time=tracker.duration, rate_func=linear)
-        self.wait(0.5)
+        self.play(FadeIn(payoff))
+        self.wait(2)
+
+
+class ThreeCasesStill(ThreeCases):
+    """Blog image: the three cases with springs and the circle, no noise. Render with -s -qh."""
+    STILL = True
 
 
 class Underparameterized(DDScene):

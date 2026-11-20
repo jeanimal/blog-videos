@@ -30,6 +30,16 @@ up exactly that question.
 3. **The open question in `VIDEO_PLAN.md`:** keep the claim that the lines "tend to be nearly
    parallel right at the threshold" (standard ill-conditioning, not in the blog)?
 
+## Progress
+
+- 2026-11-20 `ThreeCases` reworked: title "Three cases: too many, exactly enough, too few equations";
+  unknowns are weights w₁, w₂; least squares shown as springs (new even triangle of lines so the
+  springs are visible; left-panel noise reduced so its point "barely moves" as narrated); middle
+  caption "exactly one solution / forced to fit the noise"; payoff "Those are the shackles: one
+  exact solution, doomed to follow the noise."; "as they often are right at the threshold";
+  captions now clear of the caption zone. Blog images in `blog-images/`.
+- Still open: RMSE vs. MAE (recommended RMSE).
+
 ## Phase 1: open feedback from `VIDEO_PLAN.md` (2026-10-29)
 
 1. **Visible shackles** in `ThreeCases`: springs (least squares), shackles (exact solution), bead
