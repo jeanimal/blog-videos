@@ -284,7 +284,7 @@ class DeepNets(BlogScene):
         square_arrow = Arrow(square_lab.get_left() + LEFT * 0.05, square.get_top(), buff=0.05, color=RED, stroke_width=3,
                              max_tip_length_to_length_ratio=0.25)
         alex = VGroup(
-            T(r"\textbf{AlexNet} (Krizhevsky, Sutskever \& Hinton, 2012): 8 layers", 30),
+            T(r"\textbf{AlexNet} (Krizhevsky, Sutskever \& Hinton, 2012)", 30),
             T(r"$\approx$ \textbf{60 million} parameters, $\approx$ 1.2 million training images", 30, HIGHLIGHT),
             VGroup(T(r"believed: doomed to overfit.", 30, TEST_COLOR),
                    T(r"result: \textbf{won by a wide margin}", 30, TEST_COLOR)).arrange(RIGHT, buff=0.4),
@@ -421,7 +421,7 @@ class Twist(BlogScene):
         clip = headline(r"Surprises in high-dimensional\\ridgeless least squares interpolation",
                         "Hastie, Montanari, Rosset \\& Tibshirani", 2019).move_to(DOWN * 0.35)
         note = T(r"``ridgeless'' $=$ no regularization", 30, GREY_A).next_to(clip, DOWN, buff=0.25)
-        punch = T(r"Simple enough to see \emph{how}.", 40, HIGHLIGHT).next_to(note, DOWN, buff=0.35)
+        punch = T(r"This video: double descent on real data,\\with plain linear regression.", 36, HIGHLIGHT).next_to(note, DOWN, buff=0.3)
         with self.voiceover("Was double descent something special about neural networks?"):
             self.play(FadeIn(net))
         self.wait(1.0)
@@ -429,7 +429,7 @@ class Twist(BlogScene):
             "<bookmark mark='c'/>No. "
             "In 2019, it turned up in <bookmark mark='r'/>plain linear regression, with no "
             "regularization at all. <bookmark mark='p'/>"
-            "And linear regression is simple enough that we can see exactly how."
+            "So this video reproduces double descent on a real data set, with plain linear regression."
         ):
             self.wait_until_bookmark("c")
             self.play(Transform(net, small_net), FadeIn(net_lab))
@@ -661,18 +661,22 @@ class GrabBag(BlogScene):
                          for _ in range(20)])
         cols = VGroup(*real, *noise).arrange(RIGHT, buff=0.07).shift(DOWN * 0.2)
         real_lab = T("10 mtcars columns", 32, WELL_COLOR).next_to(real, UP)
+        model_lab = T("each model: a plain linear regression, not a neural net", 28, GREY_A).move_to(UP * 2.6)
         noise_lab = T("+ 20 columns of pure noise", 32, GREY_B).next_to(noise, UP).align_to(real_lab, DOWN)
         well = T(r"well-specified: just the mtcars columns", 32, WELL_COLOR)
         mis = T(r"mis-specified: draw columns at random from all 30", 32, MIS_COLOR)
         VGroup(well, mis).arrange(DOWN, aligned_edge=LEFT, buff=0.2).next_to(cols, DOWN, buff=0.4)
         with self.voiceover(
             "To test this, here are two data sets built from the classic mtcars data, predicting "
-            "cars' fuel efficiency. <bookmark mark='well'/>The well-specified one is just the ten "
+            "cars' fuel efficiency. <bookmark mark='lr'/>Each model is a plain linear regression, not a "
+            "neural net. <bookmark mark='well'/>The well-specified one is just the ten "
             "mtcars columns, like the exam scores. For the <bookmark mark='mis'/>mis-specified one, "
             "add twenty columns of pure random noise, and have each model draw its columns at "
             "random from all thirty. It's a grab bag, like the social media logs."
         ):
             self.play(FadeIn(real, lag_ratio=0.1), FadeIn(real_lab))
+            self.wait_until_bookmark("lr")
+            self.play(FadeIn(model_lab))
             self.wait_until_bookmark("well")
             self.play(FadeIn(well))
             self.wait_until_bookmark("mis")
@@ -807,6 +811,9 @@ class Why(BlogScene):
             label(r"total test error: double descent", WHITE, (19.5, 2.85), (19.5, total(19.5)), DOWN),
         )
         source = T(r"schematic, after Dar et al.\ (2021), Fig.~4", 26, GREY_B).to_corner(DR, buff=0.3)
+        why_here = T(r"Why exactly here?\\(next video)", 28, HIGHLIGHT).move_to(ax.c2p(4.6, 5.5))
+        why_arrow = Arrow(why_here.get_right(), ax.c2p(THRESHOLD - 0.25, 5.1), buff=0.12, color=HIGHLIGHT, stroke_width=3,
+                          max_tip_length_to_length_ratio=0.3)
         with self.voiceover(
             "Dar and colleagues explain it by splitting the error further. A "
             "<bookmark mark='m'/>misspecification error falls as the model gets more parameters, "
@@ -814,7 +821,8 @@ class Why(BlogScene):
             "the interpolation threshold, where the fit is poorly conditioned. "
             "<bookmark mark='t'/>Add them up, and you get double descent. In their words, poor "
             "conditioning creates the interpolation peak, and decreasing misspecification can make "
-            "the second descent beneficial."
+            "the second descent beneficial. <bookmark mark='nx'/>Why does the spike sit exactly at the "
+            "threshold? The next video shows why, with linear algebra."
         ):
             self.play(Create(ax), FadeIn(x_lab, y_lab, source))
             self.wait_until_bookmark("m")
@@ -823,8 +831,10 @@ class Why(BlogScene):
             self.play(Create(var_c), FadeIn(legend[1]))
             self.wait_until_bookmark("t")
             self.play(Create(total_c), FadeIn(legend[2]), run_time=1.5)
+            self.wait_until_bookmark("nx")
+            self.play(FadeIn(why_here), GrowArrow(why_arrow))
 
-        self.play(FadeOut(ax, x_lab, y_lab, miss_c, var_c, total_c, legend, source))
+        self.play(FadeOut(ax, x_lab, y_lab, miss_c, var_c, total_c, legend, source, why_here, why_arrow))
         self.slide_title("When is a huge model harmless?")
         conds = VGroup(
             T(r"1. the signal lives in a few strong directions of the data", 36),
@@ -873,8 +883,19 @@ class WhatToDo(BlogScene):
             self.play(cards[2][1][1].animate.set_opacity(1))
         why_q = T(r"Why did we only discover double descent now,\\if it doesn't even require neural nets to see?",
                   40, HIGHLIGHT).move_to(UP * 0.9)
-        why_a = T(r"Our digital world produces a flood of low-signal data,\\"
-                  r"and only a trickle of carefully curated data.", 36).next_to(why_q, DOWN, buff=0.8)
+        # Then: a few carefully measured features (a ruler, four tall bars). Now: a flood of weak signals.
+        ruler = VGroup(Rectangle(width=2.6, height=0.32, color=GREY_A, stroke_width=2, fill_color=GREY_E, fill_opacity=1),
+                       *[Line([-1.2 + 0.2 * i, 0.16, 0], [-1.2 + 0.2 * i, 0.16 - (0.16 if i % 5 == 0 else 0.09), 0],
+                              color=GREY_A, stroke_width=2) for i in range(13)])
+        then_bars = signal_bars(np.array([1.0, 0.75, 0.5, 0.25]), 2.6, 1.7, GREEN, gap=0.2)
+        then_lab = T(r"\textbf{Then:} a trickle of\\carefully measured data", 30, GREEN)
+        then = VGroup(then_lab, ruler, then_bars).arrange(DOWN, buff=0.3).move_to(LEFT * 3.4 + DOWN * 0.55)
+        flood_vals = np.random.default_rng(5).exponential(1.0, 120)
+        now_bars = signal_bars(0.6 * flood_vals / flood_vals.max(), 5.0, 1.7, MIS_COLOR, gap=0.008)
+        now_lab = T(r"\textbf{Now:} a flood of\\low-signal data", 30, MIS_COLOR)
+        now = VGroup(now_lab, now_bars).arrange(DOWN, buff=0.5).move_to(RIGHT * 3.2 + DOWN * 0.55)
+        now_bars.align_to(then_bars, DOWN)
+        now_lab.align_to(then_lab, UP)
         self.play(FadeOut(cards))
         with self.voiceover(
             "Why did we only discover double descent now, if it doesn't even require neural nets "
@@ -883,11 +904,18 @@ class WhatToDo(BlogScene):
             self.play(FadeIn(why_q))
         self.wait(1.2)
         with self.voiceover(
-            "Look at the data sets. Our digital world produces a flood of massive, low-signal "
-            "data sets, and only a trickle of carefully curated ones."
+            "Look at the data. <bookmark mark='then'/>We used to have a trickle of carefully measured "
+            "data. <bookmark mark='now'/>Now our digital world produces a flood of massive, "
+            "low-signal data sets."
         ):
-            self.play(FadeIn(why_a, shift=UP * 0.15))
-        self.wait(0.5)
+            self.play(why_q.animate.scale(0.75).move_to(UP * 2.55))
+            self.wait_until_bookmark("then")
+            self.play(FadeIn(then_lab), FadeIn(ruler), LaggedStart(*[GrowFromEdge(b, DOWN) for b in then_bars], lag_ratio=0.3),
+                      run_time=1.5)
+            self.wait_until_bookmark("now")
+            self.play(FadeIn(now_lab), LaggedStart(*[FadeIn(b, shift=DOWN * 1.5) for b in now_bars], lag_ratio=0.03),
+                      run_time=3)
+        self.wait(0.8)
 
 
 class Credits(BlogScene):
@@ -903,12 +931,14 @@ class Credits(BlogScene):
             T(r"Hastie, Montanari, Rosset \& Tibshirani (2019), \emph{Surprises in}\\"
               r"\emph{high-dimensional ridgeless least squares interpolation}", 30, GREY_A),
         ).arrange(DOWN, buff=0.28).shift(UP * 0.3)
-        nxt = T(r"Next: \emph{why} the spike happens, and how to escape it", 36, HIGHLIGHT).next_to(lines, DOWN, buff=0.4)
+        lines.shift(UP * 0.35)
+        nxt = T(r"Next: deeper intuition on \emph{why} the spike happens\\exactly at the interpolation threshold", 32,
+                HIGHLIGHT).next_to(lines, DOWN, buff=0.35)
         with self.voiceover(
-            "The code for these experiments is on the author's GitHub, linked in the description. The ideas come from Dar, "
-            "Muthukumar, and Baraniuk, from Belkin and colleagues, and from Hastie and colleagues. "
-            "<bookmark mark='next'/>In the next video: why that spike at the threshold happens, and "
-            "how to escape it. Thanks for watching."
+            "The code for these experiments is on the author's GitHub, linked in the description. The ideas "
+            "come from the papers listed here. <bookmark mark='next'/>In the next video: deeper "
+            "intuition on why the spike happens exactly at the interpolation threshold. "
+            "Thanks for watching."
         ):
             self.play(FadeIn(lines, lag_ratio=0.25))
             self.wait_until_bookmark("next")

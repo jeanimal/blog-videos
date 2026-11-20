@@ -195,3 +195,9 @@ Fixes for small net → AlexNet:
   can help" and the narration says "Here's one reason, among several"; the spotlight plug is "The
   previous video visualizes why."
 - 2026-11-19: AlexNet caveat is a silent footnote under the result line (2.5 s to read), not spoken (option A).
+- 2026-11-20: AlexNet heading without "8 layers"; scope made explicit (Twist: "This video: double
+  descent on real data, with plain linear regression"; GrabBag: "Each model is a plain linear
+  regression, not a neural net"); "Why exactly here? (next video)" pointer at the spike in Why it
+  works; "why now" answered with a then/now picture (ruler and four strong bars vs. a flood of
+  weak ones); credits say "the papers listed here" and promise "deeper intuition on why the spike
+  happens exactly at the interpolation threshold".
