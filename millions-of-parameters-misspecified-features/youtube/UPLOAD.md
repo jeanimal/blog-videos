@@ -36,7 +36,7 @@ TL;DR: The "impossible" phenomenon of minimizing test error with "too many" para
 
 Part 2 of a series on why huge models can avoid overfitting.
 Part 1, Spotlight on the bias-variance trade-off: [PART1]
-Next: How double descent breaks the shackles of the interpolation threshold, deeper intuition on why the spike happens exactly at the interpolation threshold (coming soon).
+Next (coming soon): How double descent breaks the shackles of the interpolation threshold, with deeper intuition on why the spike happens exactly there.
 
 Chapters
 0:00 Piling on parameters: statistics vs. deep learning
