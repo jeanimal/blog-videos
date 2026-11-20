@@ -14,10 +14,8 @@ up exactly that question.
 
 ## Phase 0: decisions to ask for first (one short message)
 
-1. **Font.** Thin Computer Modern is hard for the user to read (memory: readable-fonts). Render one
-   comparison frame with 3 options (CM Bright, Fira Sans + Fira Math, stroke-thickened CM, all with
-   bigger minimum sizes) and let the user pick. Apply it to video 3 only, or to the whole series?
-   (Videos 1 and 2 are done in CM; changing them means re-rendering both.)
+1. **Font: decided 2026-11-20.** Same as videos 1 and 2 (Computer Modern via `common/`), for
+   consistency. (A 5-font comparison is in `font_compare.py` if ever needed.)
 2. **Overlap with video 2.** Video 3's `UCurve` and `DoubleDescent` scenes re-run an mtcars
    experiment that video 2 already shows, but with different settings (video 3: MAE, 15 and 7
    training rows; video 2: RMSE, 10 training rows). Options:
