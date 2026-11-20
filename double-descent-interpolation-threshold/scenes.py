@@ -591,11 +591,22 @@ class ThreeCases(DDScene):
         t = ValueTracker(0)
         phases = [(1.3, 0.0, 2.9, 1.0), (1.1, 2.0, 2.3, 0.4), (1.7, 4.0, 3.1, 2.5)]
 
-        def noisy(eq, k, sigma=None):
+        center = np.array([2.0, 1.5])
+
+        def noisy(eq, k, sigma=None, tilt=0.0):
+            """The line shifted by noise and tilted a little about its point nearest the panel's middle."""
             w1, p1, w2, p2 = phases[k]
             v = t.get_value()
             n = (np.sin(w1 * v + p1) + 0.6 * np.sin(w2 * v + p2)) / 1.6
-            return eq[0], eq[1], eq[2] + (self.SIGMA if sigma is None else sigma) * n
+            a, b, c = eq[0], eq[1], eq[2] + (self.SIGMA if sigma is None else sigma) * n
+            if tilt:
+                theta = tilt * (1 if k % 2 else -1) * np.sin(0.9 * w2 * v)   # 0 at the start: lines begin untilted
+                nrm = np.array([a, b])
+                x0 = center - (nrm @ center - c) / (nrm @ nrm) * nrm
+                ct, st = np.cos(theta), np.sin(theta)
+                a, b = ct * a - st * b, st * a + ct * b
+                c = a * x0[0] + b * x0[1]
+            return a, b, c
 
         def make_plane():
             plane = NumberPlane(
@@ -613,6 +624,7 @@ class ThreeCases(DDScene):
                              for pl in planes])
         equations = [[self.L1, self.L2, self.L3], [self.A, self.B], [self.A]]
         sigmas = [0.25, self.SIGMA, self.SIGMA]
+        tilts = [0.09, 0.02, 0.06]   # radians; smallest where the lines are nearly parallel
         colors = [BLUE, TEAL, PURPLE_B]
         captions = VGroup(
             VGroup(T("3 equations, 2 unknowns", 26), T("no exact solution", 26, GREY_B),
@@ -626,7 +638,7 @@ class ThreeCases(DDScene):
             cap.arrange(DOWN, buff=0.06).next_to(plane, DOWN, buff=0.15)
 
         def eqs_now(i):
-            return [noisy(eq, k, sigmas[i]) for k, eq in enumerate(equations[i])]
+            return [noisy(eq, k, sigmas[i], tilts[i]) for k, eq in enumerate(equations[i])]
 
         def lines_for(i):
             return VGroup(*[
@@ -642,9 +654,18 @@ class ThreeCases(DDScene):
                 return np.linalg.solve(M, rhs)
             return np.linalg.lstsq(M, rhs, rcond=None)[0]  # least squares or minimum norm
 
-        def springs():
-            # From the least-squares point to the nearest point on each line.
+        wander = ValueTracker(0)
+        settle = ValueTracker(0)   # 0: wandering, unsure; 1: held by the springs at the balance point
+
+        def left_dot_pos():
             P = chosen_point(0)
+            w = wander.get_value()
+            drift = np.array([0.9 * np.sin(1.3 * w) + 0.3 * np.sin(3.1 * w + 1), 0.7 * np.cos(1.7 * w + 0.5)])
+            return P + (1 - settle.get_value()) * drift
+
+        def springs():
+            # From the (left) dot to the nearest point on each line.
+            P = left_dot_pos()
             group = VGroup()
             for k, (a, b, c) in enumerate(eqs_now(0)):
                 foot = P - (a * P[0] + b * P[1] - c) / (a * a + b * b) * np.array([a, b])
@@ -653,8 +674,10 @@ class ThreeCases(DDScene):
 
         point_colors = [HIGHLIGHT, RED, HIGHLIGHT]
         lines = [always_redraw(lambda i=i: lines_for(i)) for i in range(3)]
-        points = [always_redraw(lambda i=i: Dot(planes[i].c2p(*chosen_point(i)), color=point_colors[i],
-                                                radius=0.09)) for i in range(3)]
+        points = [always_redraw(lambda i=i: Dot(planes[i].c2p(*(left_dot_pos() if i == 0 else chosen_point(i))),
+                                                color=point_colors[i], radius=0.09)) for i in range(3)]
+        # Middle panel: a closed padlock chained to the one exact solution.
+        lock = always_redraw(lambda: padlock(open_=False, scale=0.55).next_to(points[1], UR, buff=0.05))
         spring_group = always_redraw(springs)
         # Third panel: a circle grows from the origin until it touches the line; the touching
         # point is the minimum-norm solution. Later the circle follows the wobbling line.
@@ -663,7 +686,11 @@ class ThreeCases(DDScene):
         a_norm = np.hypot(self.A[0], self.A[1])
 
         def min_norm_circle():
-            r = abs(noisy(self.A, 0)[2]) / a_norm if follow_noise[0] else circle_r.get_value()
+            if follow_noise[0]:
+                a_, b_, c_ = eqs_now(2)[0]
+                r = abs(c_) / np.hypot(a_, b_)
+            else:
+                r = circle_r.get_value()
             center = planes[2].c2p(0, 0)
             if r < 0.5:
                 return Circle(radius=r * self.UNIT, color=HIGHLIGHT, stroke_width=2.5).move_to(center)
@@ -676,9 +703,12 @@ class ThreeCases(DDScene):
         payoff = T(r"Those are the shackles: one exact solution, \emph{doomed to follow the noise}.", 32, RED).move_to(UP * 2.6)
 
         if self.STILL:
+            settle.set_value(1)
             circle_r.set_value(abs(self.A[2]) / a_norm)
             circle.update()
-            self.add(planes, axis_labs, *lines, spring_group, *points, circle, captions)
+            for m in (*points, spring_group, lock):
+                m.update()
+            self.add(planes, axis_labs, *lines, spring_group, *points, circle, captions, lock)
             return
 
         with self.voiceover(
@@ -697,9 +727,13 @@ class ThreeCases(DDScene):
                 self.wait_until_bookmark(mark)
                 self.play(Create(planes[i]), FadeIn(axis_labs[i]), FadeIn(lines[i]), run_time=1)
                 if i == 0:
+                    wander.add_updater(lambda m, dt: m.increment_value(dt))
+                    self.add(wander)
                     self.play(FadeIn(points[0], scale=2), FadeIn(captions[0][0]), FadeIn(captions[0][1]), run_time=0.8)
                     self.wait_until_bookmark("sp")
-                    self.play(Create(spring_group), FadeIn(captions[0][2]), run_time=1)
+                    self.play(Create(spring_group), FadeIn(captions[0][2]), run_time=0.6)
+                    self.play(settle.animate.set_value(1), run_time=1.6, rate_func=rate_functions.ease_out_back)
+                    wander.clear_updaters()
                 elif i == 2:
                     self.play(FadeIn(captions[i][0]), FadeIn(captions[i][1]), run_time=0.8)
                     self.wait_until_bookmark("grow")
@@ -708,7 +742,7 @@ class ThreeCases(DDScene):
                     self.play(FadeIn(points[i], scale=2), FadeIn(captions[i][2]), run_time=0.8)
                 else:
                     self.play(FadeIn(points[i], scale=2), FadeIn(captions[i][0]), FadeIn(captions[i][1]),
-                              FadeIn(captions[i][2]), run_time=0.8)
+                              FadeIn(captions[i][2]), FadeIn(lock), run_time=0.8)
         follow_noise[0] = True
 
         traces = VGroup(*[
