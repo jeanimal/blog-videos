@@ -12,7 +12,8 @@ import numpy as np
 from manim import *
 from manim_voiceover import VoiceoverScene
 
-from edge_tts_service import EdgeTTSService
+from common.voice import EdgeTTSService
+from common.style import end_card
 
 DATA = Path(__file__).parent / "data"
 
@@ -717,7 +718,7 @@ class ThreeCases(DDScene):
                        color=HIGHLIGHT, stroke_width=2.5)
 
         circle = always_redraw(min_norm_circle)
-        payoff = T(r"Those are the shackles: one exact solution, \emph{doomed to follow the noise}.", 32, RED).move_to(UP * 2.6)
+        payoff = T(r"Those are the shackles: one exact solution, \emph{bound to follow the noise}.", 32, RED).move_to(UP * 2.6)
 
         if self.STILL:
             settle.set_value(1)
@@ -777,7 +778,7 @@ class ThreeCases(DDScene):
             "But with exactly as many equations as unknowns, there's no choice: the one solution "
             "is wherever the lines cross. When the lines are nearly parallel, as they often are "
             "right at the threshold, a tiny wobble sends it flying. <bookmark mark='sh'/>Those are "
-            "the shackles: one exact solution, doomed to follow the noise."
+            "the shackles: one exact solution, bound to follow the noise."
         ) as tracker:
             self.play(t.animate.set_value(14), run_time=tracker.duration, rate_func=linear)
         self.play(FadeIn(payoff))
@@ -792,17 +793,17 @@ class ThreeCasesStill(ThreeCases):
 class Underparameterized(DDScene):
     def build(self):
         self.slide_title("Underparameterized: least squares chooses")
-        eqs = MathTex(r"10 &= 2x \\ 10 &= 5x", font_size=50).to_corner(UL).shift(RIGHT * 0.5 + DOWN * 0.9)
+        eqs = MathTex(r"10 &= 2w \\ 10 &= 5w", font_size=50).to_corner(UL).shift(RIGHT * 0.5 + DOWN * 0.9)
         nl = NumberLine(x_range=[0, 6, 1], length=8, include_numbers=True, font_size=28).shift(DOWN * 0.5)
         a = Dot(nl.n2p(5), color=BLUE, radius=0.11)
         b = Dot(nl.n2p(2), color=TEAL, radius=0.11)
-        a_lab = MathTex(r"10 = 2x \Rightarrow x = 5", color=BLUE, font_size=32).next_to(a, UP)
-        b_lab = MathTex(r"10 = 5x \Rightarrow x = 2", color=TEAL, font_size=32).next_to(b, UP)
+        a_lab = MathTex(r"10 = 2w \Rightarrow w = 5", color=BLUE, font_size=32).next_to(a, UP)
+        b_lab = MathTex(r"10 = 5w \Rightarrow w = 2", color=TEAL, font_size=32).next_to(b, UP)
         q = T("?", 60, HIGHLIGHT).next_to(nl.n2p(3.5), UP, buff=0.4)
         with self.voiceover(
-            "Let's look at each case up close, with just one unknown, x. First, the "
-            "underparameterized case: two equations, ten equals two x, and ten equals five x. The <bookmark mark='a'/>first says x is 5, the "
-            "<bookmark mark='b'/>second says x is 2. No x satisfies both. So which x best captures "
+            "Let's look at each case up close, with just one unknown, a single weight w. First, the "
+            "underparameterized case: two equations, ten equals two w, and ten equals five w. The <bookmark mark='a'/>first says w is 5, the "
+            "<bookmark mark='b'/>second says w is 2. No w satisfies both. So which w best captures "
             "the signal?"
         ):
             self.play(Write(eqs), Create(nl))
@@ -813,10 +814,10 @@ class Underparameterized(DDScene):
             self.play(FadeIn(q, scale=1.5))
         self.play(FadeOut(nl, a, b, a_lab, b_lab, q))
 
-        ax = Axes(x_range=[0, 5.5, 1], y_range=[0, 250, 50], x_length=7.5, y_length=4.4, tips=False,
-                  axis_config={"include_numbers": True, "font_size": 24}).to_edge(RIGHT).shift(DOWN * 0.7)
-        x_lab = MathTex("x").next_to(ax.x_axis, RIGHT)
-        rss_tex = MathTex(r"\text{RSS}(x) = (2x - 10)^2 + (5x - 10)^2", font_size=36).next_to(ax, UP)
+        ax = Axes(x_range=[0, 5.5, 1], y_range=[0, 250, 50], x_length=7.5, y_length=3.9, tips=False,
+                  axis_config={"include_numbers": True, "font_size": 24}).to_edge(RIGHT).shift(DOWN * 0.35)
+        x_lab = MathTex("w").next_to(ax.x_axis, RIGHT)
+        rss_tex = MathTex(r"\text{RSS}(w) = (2w - 10)^2 + (5w - 10)^2", font_size=36).next_to(ax, UP)
 
         def rss(x):
             return (2 * x - 10) ** 2 + (5 * x - 10) ** 2
@@ -825,10 +826,10 @@ class Underparameterized(DDScene):
         xt = ValueTracker(1.0)
         dot = always_redraw(lambda: Dot(ax.c2p(xt.get_value(), rss(xt.get_value())), color=WHITE))
         readout = always_redraw(lambda: MathTex(
-            rf"x = {xt.get_value():.2f}, \;\; \text{{RSS}} = {rss(xt.get_value()):.2f}",
+            rf"w = {xt.get_value():.2f}, \;\; \text{{RSS}} = {rss(xt.get_value()):.2f}",
             font_size=34).next_to(eqs, DOWN, buff=1, aligned_edge=LEFT))
         with self.voiceover(
-            "Ordinary least squares scores every candidate x by its residual sum of squares: "
+            "Ordinary least squares scores every candidate w by its residual sum of squares: "
             "square each equation's miss, and add them up."
         ):
             self.play(Create(ax), FadeIn(x_lab), Write(rss_tex))
@@ -837,8 +838,8 @@ class Underparameterized(DDScene):
         x_star = 140 / 58
         star = Dot(ax.c2p(x_star, rss(x_star)), color=HIGHLIGHT, radius=0.1)
         with self.voiceover(
-            "Slide x along, and the RSS bottoms out at 140 over 58, about 2.41. "
-            "No x is a true solution, but this one gets closest. Without an exact solution, "
+            "Slide w along, and the RSS bottoms out at 140 over 58, about 2.41. "
+            "No w is a true solution, but this one gets closest. Without an exact solution, "
             "the analyst has freedom to choose a method, and a good method can generalize well."
         ) as tracker:
             self.play(xt.animate.set_value(4.5), run_time=tracker.duration * 0.25)
@@ -848,27 +849,27 @@ class Underparameterized(DDScene):
 
 
 class Overparameterized(DDScene):
-    UNIT = 0.9
+    UNIT = 0.76
 
     def build(self):
         self.slide_title("Overparameterized: pick the smallest weights")
-        eq = MathTex(r"10 = 2x + 4y", font_size=50).to_corner(UL).shift(RIGHT * 0.3 + DOWN * 0.9)
+        eq = MathTex(r"10 = 2w_1 + 4w_2", font_size=50).to_corner(UL).shift(RIGHT * 0.3 + DOWN * 0.9)
         plane = NumberPlane(
             x_range=[-1, 5.5, 1], y_range=[-2.5, 3.5, 1],
             x_length=6.5 * self.UNIT, y_length=6 * self.UNIT,
             background_line_style={"stroke_opacity": 0.35},
             axis_config={"include_numbers": True, "font_size": 22},
-        ).to_edge(RIGHT, buff=0.8).shift(DOWN * 0.65)
-        x_lab = MathTex("x").next_to(plane.x_axis, RIGHT)
-        y_lab = MathTex("y").next_to(plane.y_axis, UP)
+        ).to_edge(RIGHT, buff=0.8).shift(DOWN * 0.3)
+        x_lab = MathTex("w_1").next_to(plane.x_axis, RIGHT)
+        y_lab = MathTex("w_2").next_to(plane.y_axis, UP)
 
         def on_line(x):
             return plane.c2p(x, (10 - 2 * x) / 4)
 
         line = Line(on_line(-0.6), on_line(5.4), color=PURPLE_B)
         with self.voiceover(
-            "Now the overparameterized case: one equation, two unknowns. Ten equals two x plus "
-            "four y. Every point on this line is an exact solution: infinitely many of them, "
+            "Now the overparameterized case: one equation, two unknowns, the weights w-one and w-two. "
+            "Ten equals two w-one plus four w-two. Every point on this line is an exact solution: infinitely many of them, "
             "and every one has an RSS of zero."
         ) as tracker:
             self.play(Write(eq))
@@ -878,7 +879,7 @@ class Overparameterized(DDScene):
         xt = ValueTracker(3.5)
         dot = always_redraw(lambda: Dot(on_line(xt.get_value()), color=WHITE))
         readout = always_redraw(lambda: MathTex(
-            rf"(x, y) = ({xt.get_value():.2f},\ {(10 - 2 * xt.get_value()) / 4:.2f})"
+            rf"(w_1, w_2) = ({xt.get_value():.2f},\ {(10 - 2 * xt.get_value()) / 4:.2f})"
             r"\quad \text{RSS} = 0", font_size=32).next_to(eq, DOWN, buff=0.6, aligned_edge=LEFT))
         with self.voiceover(
             "So RSS can't help us choose. But having so many solutions is good news: "
@@ -893,11 +894,11 @@ class Overparameterized(DDScene):
                                .move_to(origin))
         norm = VGroup(
             T("pick the solution closest to (0, 0):", 32),
-            MathTex(r"\min\; x^2 + y^2", font_size=40, color=HIGHLIGHT),
+            MathTex(r"\min\; w_1^2 + w_2^2", font_size=40, color=HIGHLIGHT),
         ).arrange(DOWN, aligned_edge=LEFT).next_to(readout, DOWN, buff=0.5, aligned_edge=LEFT)
         with self.voiceover(
             "A common rule: pick the solution closest to the origin, the one with the smallest "
-            "weights, measured by x squared plus y squared. Grow a circle from the origin "
+            "weights, measured by w-one squared plus w-two squared. Grow a circle from the origin "
             "until it just touches the line."
         ) as tracker:
             self.play(Write(norm))
@@ -907,7 +908,7 @@ class Overparameterized(DDScene):
         best = Dot(plane.c2p(1, 2), color=HIGHLIGHT, radius=0.1)
         best_lab = MathTex(r"(1, 2)", color=HIGHLIGHT).next_to(best, UR, buff=0.1)
         with self.voiceover(
-            "It touches at x equals 1, y equals 2: the minimum-norm solution. "
+            "It touches at w-one equals 1, w-two equals 2: the minimum-norm solution. "
             "The Moore-Penrose pseudoinverse finds it directly, and it's what scikit-learn's "
             "linear regression returns when there are more columns than rows. "
             "Small weights. Remember that."
@@ -953,12 +954,12 @@ class Weights(DDScene):
                       Indicate(test[10:], color=WHITE, scale_factor=1.6), run_time=2)
 
         irony = T(r"Algebra's best case, $N$ equations in $N$ unknowns,\\"
-                  r"is the worst case for noisy data.", 34, HIGHLIGHT).to_edge(DOWN, buff=0.25)
+                  r"is the worst case for noisy data.", 34, HIGHLIGHT).to_edge(UP, buff=0.25)
         with self.voiceover(
             "It's a little ironic. In algebra class, N equations in N unknowns is the nice case, "
             "with one clean answer. With noisy data, it's the worst case."
         ):
-            self.play(Write(irony))
+            self.play(FadeOut(header), Write(irony))
         self.wait(0.5)
 
 
@@ -968,16 +969,17 @@ class Weights(DDScene):
 class Ridge1D(DDScene):
     def build(self):
         self.show_roadmap(3, "Finally, the escape.")
-        title = T("Escape through regularization", TITLE_SIZE).to_edge(UP, buff=0.3)
+        title = T("The escape: charge for big weights", TITLE_SIZE).to_edge(UP, buff=0.3)
         ridge = MathTex(r"\text{ridge} = \text{RSS} + \alpha \,\lVert w \rVert^2", font_size=44).next_to(title, DOWN)
-        ax = Axes(x_range=[0, 7, 1], y_range=[0, 60, 10], x_length=8, y_length=4.3, tips=False,
-                  axis_config={"include_numbers": True, "font_size": 24}).shift(DOWN * 1.1 + LEFT * 0.8)
-        x_lab = MathTex("x").next_to(ax.x_axis, RIGHT)
-        eq = MathTex(r"10 = 2x", font_size=40).to_corner(UL).shift(DOWN * 1.3)
+        ax = Axes(x_range=[0, 7, 1], y_range=[0, 60, 10], x_length=8, y_length=3.6, tips=False,
+                  axis_config={"include_numbers": True, "font_size": 24}).shift(DOWN * 0.55 + LEFT * 0.8)
+        x_lab = MathTex("w").next_to(ax.x_axis, RIGHT)
+        eq = MathTex(r"10 = 2w", font_size=40).to_corner(UL).shift(DOWN * 1.3)
         with self.voiceover(
-            "There's a cheaper way out of the shackles: regularization. Ridge regression "
-            "minimizes the RSS plus alpha times the squared size of the weights. It trades a little "
-            "training error for smaller weights. We'll use alpha equals one."
+            "At the threshold, the weights blow up. So here's a cheaper way out of the shackles: "
+            "charge a price for big weights. That's ridge regression. It minimizes the RSS plus "
+            "alpha times the squared size of the weights, trading a little training error for "
+            "smaller weights. We'll use alpha equals one."
         ):
             self.play(FadeIn(title), Write(ridge))
             self.play(FadeIn(eq), Create(ax), FadeIn(x_lab))
@@ -987,15 +989,16 @@ class Ridge1D(DDScene):
         l2_c = ax.plot(lambda x: x ** 2, x_range=[0, 7], color=PENALTY_COLOR)
         sum_c = ax.plot(lambda x: 5 * x ** 2 - 40 * x + 100, x_range=[4 - np.sqrt(8), 4 + np.sqrt(8)],
                         color=HIGHLIGHT)
+        # Direct labels next to their curves.
         legend = VGroup(
-            MathTex(r"\text{RSS} = (2x-10)^2", color=ORANGE, font_size=32),
-            MathTex(r"\text{penalty} = x^2", color=PENALTY_COLOR, font_size=32),
-            MathTex(r"\text{ridge} = \text{RSS} + x^2", color=HIGHLIGHT, font_size=32),
-        ).arrange(DOWN, aligned_edge=LEFT).next_to(ax, RIGHT, buff=0.3).shift(UP * 0.8)
+            MathTex(r"\text{RSS} = (2w-10)^2", color=ORANGE, font_size=30).next_to(ax.c2p(7, 16), RIGHT, buff=0.15),
+            MathTex(r"\text{penalty} = w^2", color=PENALTY_COLOR, font_size=30).next_to(ax.c2p(7, 46), RIGHT, buff=0.15),
+            MathTex(r"\text{ridge} = \text{RSS} + w^2", color=HIGHLIGHT, font_size=30).next_to(ax.c2p(6.85, 60), RIGHT, buff=0.15),
+        )
         with self.voiceover(
-            "Take the simplest shackled case: one equation, one unknown, ten equals two x. "
-            "Its one exact solution is x equals 5, and the <bookmark mark='rss'/>RSS, in "
-            "orange, is zero only there. The <bookmark mark='pen'/>penalty, x squared, "
+            "Take the simplest shackled case: one equation, one unknown weight, ten equals two w. "
+            "Its one exact solution is w equals 5, and the <bookmark mark='rss'/>RSS, in "
+            "orange, is zero only there. The <bookmark mark='pen'/>penalty, w squared, "
             "pulls toward zero. Their <bookmark mark='sum'/>sum, in yellow, has its minimum "
             "somewhere else."
         ):
@@ -1007,13 +1010,13 @@ class Ridge1D(DDScene):
             self.play(Create(sum_c), FadeIn(legend[2]))
 
         old = Dot(ax.c2p(5, 0), color=FORCED_COLOR, radius=0.1)
-        old_lab = MathTex(r"x = 5", color=FORCED_COLOR, font_size=32).next_to(old, UR, buff=0.1)
+        old_lab = MathTex(r"w = 5", color=FORCED_COLOR, font_size=32).next_to(old, UR, buff=0.1)
         new = Dot(ax.c2p(4, 20), color=HIGHLIGHT, radius=0.1)
-        new_lab = MathTex(r"x = 4", color=HIGHLIGHT).next_to(new, UP)
+        new_lab = MathTex(r"w = 4", color=HIGHLIGHT).next_to(new, UP)
         shrink = Arrow(ax.c2p(4.95, 9), ax.c2p(4.1, 9), buff=0, color=HIGHLIGHT, stroke_width=4,
                        max_tip_length_to_length_ratio=0.3)
         with self.voiceover(
-            "The ridge minimum is at <bookmark mark='four'/>x equals 4. Ridge has "
+            "The ridge minimum is at <bookmark mark='four'/>w equals 4. Ridge has "
             "<bookmark mark='pull'/>pulled the weight from 5 toward zero. It no longer fits the "
             "equation exactly, and that's the point: if the 10 was a noisy measurement, the model "
             "no longer has to absorb all of that noise into its weight."
@@ -1100,6 +1103,107 @@ class Ridge2D(DDScene):
         self.wait(0.5)
 
 
+class RidgeShackles(DDScene):
+    """Ridge in the shackled case: one more spring, to the origin, turns the shackles into springs."""
+    X_RANGE = (-0.5, 4.5)
+    Y_RANGE = (-0.5, 3.5)
+    UNIT = 0.95
+    SIGMA = 0.7
+    ALPHA = 1.0
+    A = (2.0, 4.0, 10.0)
+    B = (2.5, 4.0, 11.0)
+
+    def build(self):
+        self.slide_title("Ridge turns the shackles into springs")
+        t = ValueTracker(0)
+        phases = [(1.3, 0.0, 2.9, 1.0), (1.1, 2.0, 2.3, 0.4)]
+        center = np.array([2.0, 1.5])
+
+        def noisy(eq, k):   # same noise as the three cases: a shift plus a small tilt
+            w1, p1, w2, p2 = phases[k]
+            v = t.get_value()
+            n = (np.sin(w1 * v + p1) + 0.6 * np.sin(w2 * v + p2)) / 1.6
+            a, b, c = eq[0], eq[1], eq[2] + self.SIGMA * n
+            theta = 0.02 * (1 if k % 2 else -1) * np.sin(0.9 * w2 * v)
+            nrm = np.array([a, b])
+            x0 = center - (nrm @ center - c) / (nrm @ nrm) * nrm
+            a, b = np.cos(theta) * a - np.sin(theta) * b, np.sin(theta) * a + np.cos(theta) * b
+            return a, b, a * x0[0] + b * x0[1]
+
+        def eqs():
+            return [noisy(self.A, 0), noisy(self.B, 1)]
+
+        def make_plane():
+            return NumberPlane(x_range=[*self.X_RANGE, 1], y_range=[*self.Y_RANGE, 1],
+                               x_length=(self.X_RANGE[1] - self.X_RANGE[0]) * self.UNIT,
+                               y_length=(self.Y_RANGE[1] - self.Y_RANGE[0]) * self.UNIT,
+                               background_line_style={"stroke_opacity": 0.25}, axis_config={"stroke_opacity": 0.6})
+
+        planes = VGroup(make_plane(), make_plane()).arrange(RIGHT, buff=1.0).move_to(UP * 0.25)
+        labs = VGroup(*[VGroup(MathTex("w_1", font_size=26).next_to(pl.c2p(self.X_RANGE[1], 0), DOWN, buff=0.08),
+                               MathTex("w_2", font_size=26).next_to(pl.c2p(0, self.Y_RANGE[1]), LEFT, buff=0.08))
+                        for pl in planes])
+        caps = VGroup(
+            VGroup(T("exact solution", 28, RED), T("shackled to the crossing", 28, GREY_B)),
+            VGroup(T(r"ridge, $\alpha = 1$", 28, HIGHLIGHT), T("one more spring, to the origin", 28, GREY_B)),
+        )
+        for cap, pl in zip(caps, planes):
+            cap.arrange(DOWN, buff=0.06).next_to(pl, DOWN, buff=0.15)
+        colors = [BLUE, TEAL]
+
+        def lines(i):
+            return VGroup(*[clipped_line(planes[i], *eq, colors[k], self.X_RANGE, self.Y_RANGE, stroke_width=3)
+                            for k, eq in enumerate(eqs())])
+
+        def exact():
+            M = np.array([[a, b] for a, b, _ in eqs()])
+            return np.linalg.solve(M, np.array([c for *_, c in eqs()]))
+
+        def ridge():
+            M = np.array([[a, b] for a, b, _ in eqs()])
+            r = np.array([c for *_, c in eqs()])
+            return np.linalg.solve(M.T @ M + self.ALPHA * np.eye(2), M.T @ r)
+
+        def ridge_springs():
+            P = ridge()
+            g = VGroup()
+            for k, (a, b, c) in enumerate(eqs()):
+                foot = P - (a * P[0] + b * P[1] - c) / (a * a + b * b) * np.array([a, b])
+                g.add(spring(planes[1].c2p(*P), planes[1].c2p(*foot), colors[k], coils=4, amp=0.05))
+            g.add(spring(planes[1].c2p(*P), planes[1].c2p(0, 0), HIGHLIGHT, coils=9, amp=0.06))
+            return g
+
+        lines_l = always_redraw(lambda: lines(0))
+        lines_r = always_redraw(lambda: lines(1))
+        red = always_redraw(lambda: Dot(planes[0].c2p(*exact()), color=RED, radius=0.09))
+        lock = always_redraw(lambda: padlock(open_=False, scale=0.55).next_to(red, UR, buff=0.05))
+        yellow = always_redraw(lambda: Dot(planes[1].c2p(*ridge()), color=HIGHLIGHT, radius=0.09))
+        springs_r = always_redraw(ridge_springs)
+        origin = Dot(planes[1].c2p(0, 0), color=HIGHLIGHT, radius=0.06)
+        with self.voiceover(
+            "Back to the shackled case: two equations, two unknown weights. On the left, the exact "
+            "solution, locked to the crossing. <bookmark mark='r'/>On the right, ridge. The penalty "
+            "acts like one more spring, pulling the weights toward the origin. Now the point "
+            "doesn't have to sit exactly on the crossing: it balances all the pulls."
+        ):
+            self.play(Create(planes[0]), FadeIn(labs[0]), FadeIn(lines_l), FadeIn(red), FadeIn(lock), FadeIn(caps[0]))
+            self.wait_until_bookmark("r")
+            self.play(Create(planes[1]), FadeIn(labs[1]), FadeIn(lines_r), FadeIn(origin), FadeIn(caps[1]))
+            self.add(springs_r)
+            self.play(FadeIn(yellow, scale=2))
+        traces = VGroup(TracedPath(red.get_center, stroke_color=RED, stroke_width=2.5, stroke_opacity=0.8),
+                        TracedPath(yellow.get_center, stroke_color=HIGHLIGHT, stroke_width=2.5, stroke_opacity=0.8))
+        self.add(traces)
+        payoff = T("The noise still wobbles the lines, but the weights stay put.", 32, HIGHLIGHT).move_to(UP * 2.6)
+        with self.voiceover(
+            "Now add the same noise. The exact solution swings far along the nearly parallel lines. "
+            "The ridge solution barely moves. <bookmark mark='p'/>The shackles have become springs."
+        ) as tracker:
+            self.play(t.animate.set_value(14), run_time=tracker.duration, rate_func=linear)
+        self.play(FadeIn(payoff))
+        self.wait(1.5)
+
+
 class RidgeData(DDScene):
     def build(self):
         d = load("double_descent_7rows.csv")
@@ -1108,8 +1212,11 @@ class RidgeData(DDScene):
         ols = self.dots(ax, d["columns"], d["test"], OLS_COLOR)
         ridge = self.dots(ax, d["columns"], d["test_ridge"], RIDGE_COLOR)
         self.slide_title("Ridge on the car data")
-        legend = self.legend(("ordinary least squares", OLS_COLOR),
-                             ("ridge, alpha = 1", RIDGE_COLOR)).to_corner(UR).shift(DOWN * 1.1)
+        # Direct labels (redrawn for the zoomed chart below).
+        def labels(axes, ols_dots, ridge_dots):
+            return VGroup(T("ordinary least squares", 28, OLS_COLOR).next_to(ols_dots[6], RIGHT, buff=0.2),
+                          T(r"ridge, $\alpha = 1$", 28, RIDGE_COLOR).next_to(ridge_dots[2], DOWN, buff=0.25))
+        legend = labels(ax, ols, ridge)
         with self.voiceover(
             "Does it help on real data? Here's the seven-row cars-plus-noise experiment again. "
             "Ordinary least squares, in orange, spikes at the interpolation threshold."
@@ -1130,13 +1237,14 @@ class RidgeData(DDScene):
         zridge = self.dots(zax, d["columns"], d["test_ridge"], RIDGE_COLOR)
         arrow = self.off_chart(zols[5], OLS_COLOR)
         with self.voiceover(
-            "Zoom in, and ridge is lower than ordinary least squares at every size up to about "
-            "twenty columns. After that, both level off near 3.8 miles per gallon. "
+            "Zoom in, and ridge is lower than ordinary least squares at nearly every size up to "
+            "about twenty-five columns. After that, both level off near 4.9 miles per gallon. "
             "Far past the threshold, plain least squares, with its minimum-norm solutions, "
             "has caught up with ridge."
         ):
             self.play(ReplacementTransform(plot, zplot), ReplacementTransform(ols, zols),
-                      ReplacementTransform(ridge, zridge), run_time=2)
+                      ReplacementTransform(ridge, zridge), ReplacementTransform(legend, labels(zax, zols, zridge)),
+                      run_time=2)
             self.play(GrowArrow(arrow))
         self.wait(0.5)
 
@@ -1177,11 +1285,11 @@ class Conclusion(DDScene):
         captions = [
             T(r"1. Linear regression shows\\double descent too", 28),
             T(r"2. The spike sits where\\parameters = training rows", 28),
-            T(r"3. $N$ equations, $N$ unknowns:\\one solution, no freedom", 28),
+            T(r"3. $N$ equations, $N$ unknowns: one\\solution, bound to follow the noise", 28),
             T(r"4. Ridge: the cheap escape.\\Double descent: the expensive one", 28),
         ]
         cells = VGroup(*[VGroup(p, c).arrange(DOWN, buff=0.25) for p, c in zip([p1, p2, p3, p4], captions)])
-        cells.arrange_in_grid(rows=2, cols=2, buff=(1.2, 0.5)).scale_to_fit_height(6.0).shift(DOWN * 0.45)
+        cells.arrange_in_grid(rows=2, cols=2, buff=(1.2, 0.5)).scale_to_fit_height(5.5).move_to(DOWN * 0.15)
         self.slide_title("What we learned")
 
         with self.voiceover(
@@ -1223,9 +1331,12 @@ class Conclusion(DDScene):
             self.slide_title("Try it yourself")
             self.play(FadeIn(end))
         self.wait(1)
+        card = end_card()
+        self.play(FadeOut(end), FadeOut(self._title), FadeIn(card), run_time=1)
+        self.wait(10)
 
 
 SCENE_ORDER = [
     Title, ColdOpen, Roadmap, Setup, DoubleDescent, MovingSpike, ThreeCases, Underparameterized,
-    Overparameterized, Weights, Ridge1D, Ridge2D, RidgeData, Conclusion,
+    Overparameterized, Weights, Ridge1D, RidgeShackles, RidgeData, Conclusion,
 ]
