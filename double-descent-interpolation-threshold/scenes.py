@@ -248,6 +248,7 @@ class ColdOpen(DDScene):
             "<bookmark mark='fall'/>it falls again, ending up lower than where it started."
         ) as tracker:
             self.wait_until_bookmark("more")
+            self.play(FadeOut(intro), run_time=0.5)   # out of the way once the points start
             for p in test[:5]:
                 self.play(GrowFromCenter(p), run_time=0.45)
             self.wait_until_bookmark("boom")
