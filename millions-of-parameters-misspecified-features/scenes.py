@@ -65,19 +65,29 @@ class Title(BlogScene):
         self.wait(0.6)
 
         # Hook: piling on parameters, statistics vs. deep learning; a researchers' headline; the promise.
-        wig_ax = Axes(x_range=[0, 7, 1], y_range=[0, 8, 1], x_length=2.0, y_length=1.15, tips=False,
+        wig_ax = Axes(x_range=[0, 7, 1], y_range=[0, 7, 1], x_length=2.6, y_length=1.5, tips=False,
                       axis_config={"include_ticks": False, "stroke_width": 2})
         px = np.arange(1, 7)
         py = np.array([2.0, 3.3, 2.6, 4.6, 4.0, 5.6])
         coef = np.polyfit(px, py, len(px) - 1)   # degree 5 through 6 points: fits every one, wiggles between
-        wiggle = wig_ax.plot(lambda x: float(np.clip(np.polyval(coef, x), 0.1, 7.9)), x_range=[0.7, 6.3, 0.02],
+        wiggle = wig_ax.plot(lambda x: float(np.clip(np.polyval(coef, x), 0.1, 6.9)), x_range=[0.7, 6.3, 0.02],
                              color=RED, stroke_width=3)
         wig_pts = VGroup(*[Dot(wig_ax.c2p(x, y), radius=0.05, color=TEST_COLOR) for x, y in zip(px, py)])
-        wig = VGroup(wig_ax, wiggle, wig_pts)
+        # The truth is a straight line (dashed); new points near it show how badly the wiggle generalizes.
+        lin = np.polyfit(px, py, 1)
+        truth = DashedLine(wig_ax.c2p(0.4, np.polyval(lin, 0.4)), wig_ax.c2p(6.6, np.polyval(lin, 6.6)),
+                           color=GREY_B, stroke_width=2, dash_length=0.06)
+        truth_lab = T("truth", 22, GREY_B).move_to(wig_ax.c2p(2.75, 4.5))
+        new_xy = [(0.85, 2.05), (1.45, 2.35), (5.45, 4.95)]
+        new_pts = VGroup(*[Circle(radius=0.07, color=HIGHLIGHT, stroke_width=3).move_to(wig_ax.c2p(x, y)) for x, y in new_xy])
+        misses = VGroup(*[DashedLine(wig_ax.c2p(x, y), wig_ax.c2p(x, float(np.clip(np.polyval(coef, x), 0.1, 6.9))),
+                                     color=RED, stroke_width=3, dash_length=0.05) for x, y in new_xy])
+        wig = VGroup(wig_ax, truth, truth_lab, wiggle, wig_pts, new_pts, misses)
         deep_net = layered_net(3)[0]
         deep_net.scale(min(2.0 / deep_net.width, 1.15 / deep_net.height))
-        pic_x, text_x = -4.6, -3.1
-        stats_txt = T(r"\textbf{Statistics:} pile on too many parameters, and the model overfits.", 32)
+        pic_x, text_x = -4.85, -3.25
+        stats_txt = VGroup(T(r"\textbf{Statistics:} pile on too many parameters, and the model overfits\dots", 32),
+                           T(r"\dots and generalizes poorly to new data.", 32)).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
         dl_q = VGroup(T(r"\textbf{Deep learning:} ignored the warning, and piled on", 32, TEST_COLOR),
                       T(r"far more parameters than training examples\dots", 32, TEST_COLOR)).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
         dl_gen = T(r"\dots and it \textbf{still generalized!}", 32, HIGHLIGHT)
@@ -93,8 +103,13 @@ class Title(BlogScene):
         VGroup(why, promise).arrange(DOWN, buff=0.6).move_to(UP * 0.3)
         self.play(FadeOut(title, title_img))
         with self.voiceover("Statistics says: pile on too many parameters, and the model overfits."):
-            self.play(FadeIn(stats_txt), Create(wig_ax), LaggedStart(*[GrowFromCenter(d) for d in wig_pts], lag_ratio=0.1))
+            self.play(FadeIn(stats_txt[0]), Create(wig_ax), Create(truth), FadeIn(truth_lab),
+                      LaggedStart(*[GrowFromCenter(d) for d in wig_pts], lag_ratio=0.1))
             self.play(Create(wiggle), run_time=1.5)
+        self.wait(0.5)
+        with self.voiceover("It fits the noise, and generalizes poorly to new data."):
+            self.play(FadeIn(stats_txt[1]), LaggedStart(*[GrowFromCenter(c) for c in new_pts], lag_ratio=0.25), run_time=1)
+            self.play(LaggedStart(*[Create(m) for m in misses], lag_ratio=0.25), run_time=0.8)
         self.wait(0.4)
         with self.voiceover(
             "Deep learning ignored the warning. It piled on far more parameters than training examples, "
