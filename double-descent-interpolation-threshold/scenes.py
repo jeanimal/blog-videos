@@ -1337,6 +1337,32 @@ class Conclusion(DDScene):
         self.wait(10)
 
 
+class Thumbnail(DDScene):
+    """YouTube thumbnail (not part of the video): -s -qh; also -s -r 1200,675 for X/Bluesky."""
+    SQUARE = False
+
+    def construct(self):   # a still: no voice needed
+        if self.SQUARE:
+            pic = spike_picture(width=10.5, height=4.6, radius=0.13, lock_scale=2.0).move_to(DOWN * 2.6)
+            title = VGroup(T(r"\textbf{Why the spike?}", 120, HIGHLIGHT),
+                           T(r"one solution, bound to follow the noise", 54, GREY_A)).arrange(DOWN, buff=0.35)
+            title.move_to(UP * 3.6)
+        else:
+            pic = spike_picture(width=7.2, height=4.4, radius=0.13, lock_scale=1.8).to_corner(DL, buff=0.5)
+            title = VGroup(T(r"\textbf{Why the}", 120, HIGHLIGHT), T(r"\textbf{spike?}", 120, HIGHLIGHT),
+                           T(r"double descent,", 50, GREY_A), T(r"shackles and all", 50, GREY_A)
+                           ).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
+            title[2].shift(DOWN * 0.25)
+            title[3].shift(DOWN * 0.25)
+            title.to_corner(UR, buff=0.5)
+        self.add(pic, title)
+
+
+class SocialSquare(Thumbnail):
+    """Square social image: -s -r 1080,1080."""
+    SQUARE = True
+
+
 SCENE_ORDER = [
     Title, ColdOpen, Roadmap, Setup, DoubleDescent, MovingSpike, ThreeCases, Underparameterized,
     Overparameterized, Weights, Ridge1D, RidgeShackles, RidgeData, Conclusion,

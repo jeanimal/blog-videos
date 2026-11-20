@@ -43,6 +43,13 @@ up exactly that question.
   "Test error (RMSE, mpg)". The user will update the blog figures and notebook. Mention in the
   description: "The video measures error as RMSE; the post's figures use MAE." (until updated).
 
+- 2026-11-20 draft 5 (11:23): opening trimmed (compact Setup replaces the U-curve walkthrough, two
+  experiments, predict beat on the moving spike), title card with the open-padlock spike, cold open
+  names linear regression, spike dots blue; weights named w / w₁, w₂ throughout; ridge motivated by
+  the blown-up weights; new `RidgeShackles` scene (Ridge2D cut); direct labels; caption-safe
+  layouts; series end card; shared voice and join (exact-text captions); thumbnail, social images,
+  clip, `youtube/UPLOAD.md`, `social/SOCIAL.md`. Released as `double-descent-draft-5`.
+
 ## Phase 1: open feedback from `VIDEO_PLAN.md` (2026-10-29)
 
 1. **Visible shackles** in `ThreeCases`: springs (least squares), shackles (exact solution), bead

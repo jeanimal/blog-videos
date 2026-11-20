@@ -1,0 +1,17 @@
+# How double descent breaks the shackles of the interpolation threshold (Part 3)
+
+Video from the Medium post of the same name. Part 3 of the series (Part 1:
+`../bias-variance-spotlight/`, Part 2: `../millions-of-parameters-misspecified-features/`).
+
+| File | What |
+|---|---|
+| `scenes.py` | All scenes (`SCENE_ORDER`), plus `ThreeCasesStill`, `Thumbnail`, `SocialSquare` stills |
+| `render.sh` | `./render.sh qh` renders every scene and joins `media/double_descent_draft_1080p60.mp4` + `.srt` (shared `common/` voice and join) |
+| `simulate.py` | numpy re-run of the post's notebook (`double_descent_dar`), RMSE → `data/*.csv` |
+| `UPLOAD_READINESS_PLAN.md` | The plan and progress log for getting this video upload-ready |
+| `VIDEO_PLAN.md` | Earlier plan, scene list and review history (drafts 1–4) |
+| `blog-errata.md` | Problems found in the post, plus suggested additions |
+| `blog-images/` | Still and GIF of the three cases for the post (README inside) |
+| `youtube/UPLOAD.md` | Title, description with chapters, tags, settings; `thumbnail.jpg`, `captions_en.srt` |
+| `social/SOCIAL.md` | Posts, alt text, timing, clip; `square_1080.jpg`, `landscape_1200x675.jpg`, `clip_shackles.srt` (the `.mp4` is not in git) |
+| `font_compare.py` | One-off font comparison stills (the series kept Computer Modern) |
