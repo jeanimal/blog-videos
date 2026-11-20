@@ -133,13 +133,13 @@ def row_stripes(cols, rows, color=HIGHLIGHT):
 
 
 def roadmap():
-    """The story as a Minto pyramid: governing thought, four branches, three experiments."""
+    """The story as a Minto pyramid: governing thought, four branches, two experiments."""
     top_box = RoundedRectangle(width=12, height=1.3, corner_radius=0.15, color=HIGHLIGHT)
     top = VGroup(top_box, T(r"The spike sits where parameters $=$ training rows:\\"
                             r"exactly one solution, so the model must fit the noise.", 32).move_to(top_box))
     specs = [("Theory", r"test error depends\\on $p/N$ (Dar et al.)"),
              ("Test", r"resample one data set\\to control $p$ and $N$"),
-             ("Why", r"one solution,\\no freedom"),
+             ("Why", r"one solution,\\forced to fit noise"),
              ("Escape", r"regularization")]
     boxes = VGroup()
     for head, body in specs:
@@ -148,7 +148,7 @@ def roadmap():
         boxes.add(VGroup(box, text))
     boxes.arrange(RIGHT, buff=0.25)
     subs = VGroup()
-    for label in ["1. 15 rows: U curve", "2. + noise columns: spike", "3. vary rows: spike moves"]:
+    for label in ["1. + noise columns: spike", "2. vary rows: spike moves"]:
         box = RoundedRectangle(width=4.0, height=0.6, corner_radius=0.1, color=GREY_B)
         subs.add(VGroup(box, T(label, 26).move_to(box)))
     subs.arrange(DOWN, buff=0.12)
@@ -189,10 +189,8 @@ class Title(DDScene):
             T(r"How double descent breaks the shackles", 56),
             T(r"of the interpolation threshold", 56),
         ).arrange(DOWN, buff=0.3).shift(UP * 0.5)
-        byline = T(r"From the blog post by Jean Czerlinski Whitmore Ortega", 32, GREY_B).next_to(title, DOWN, buff=0.8)
         with self.voiceover("How double descent breaks the shackles of the interpolation threshold."):
             self.play(Write(title), run_time=2.5)
-            self.play(FadeIn(byline))
         self.wait(1)
 
 
@@ -242,8 +240,8 @@ class Roadmap(DDScene):
             "To back that up: first, <bookmark mark='b0'/>the theory, from Dar and colleagues. "
             "Test error depends on the ratio of parameters to training rows, p over N. "
             "Second, <bookmark mark='b1'/>a test. We resample one small data set so that we "
-            "control both p and N, and run <bookmark mark='subs'/>three experiments. "
-            "Third, <bookmark mark='b2'/>why the spike happens: one solution, no freedom. "
+            "control both p and N, and run <bookmark mark='subs'/>two experiments. "
+            "Third, <bookmark mark='b2'/>why the spike happens: one solution, forced to fit the noise. "
             "And fourth, <bookmark mark='b3'/>the escape: regularization."
         ):
             for i in range(4):
@@ -256,11 +254,11 @@ class Roadmap(DDScene):
 
 
 # ---------------------------------------------------------------------------
-# 2. Bias-variance U curve (blog figures 1 and 1b)
+# 2. The experiment, set up in one pass (data, noise columns, resampling)
 # ---------------------------------------------------------------------------
-class UCurve(DDScene):
+class Setup(DDScene):
     def build(self):
-        title = self.slide_title("The mtcars classic data set")
+        title = self.slide_title("The experiment")
         with open(DATA / "mt_cars.csv") as f:
             cars = list(csv.DictReader(f))[:4]
         shown = ["mpg", "cyl", "disp", "hp", "wt"]
@@ -270,109 +268,69 @@ class UCurve(DDScene):
             element_to_mobject=lambda s: T(s, 28),
             include_outer_lines=False,
             h_buff=0.6, v_buff=0.3,
-        ).scale(1.25).center().shift(UP * 0.1)
-        mpg_col = table.get_columns()[1]
-        feature_cols = VGroup(*table.get_columns()[2:])
-        mpg_box = SurroundingRectangle(mpg_col, color=HIGHLIGHT, buff=0.12)
+        ).scale(1.15).center().shift(UP * 0.2)
+        mpg_box = SurroundingRectangle(table.get_columns()[1], color=HIGHLIGHT, buff=0.12)
         mpg_lab = T("predict this", 30, HIGHLIGHT).next_to(mpg_box, DOWN)
-        feat_box = SurroundingRectangle(feature_cols, color=TEST_COLOR, buff=0.12)
-        feat_lab = T("from 10 columns", 30, TEST_COLOR).next_to(feat_box, DOWN)
-        mazda = SurroundingRectangle(table.get_rows()[1], color=ORANGE, buff=0.08)
-
+        feat_box = SurroundingRectangle(VGroup(*table.get_columns()[2:]), color=TEST_COLOR, buff=0.12)
+        feat_lab = T("from 10 columns: one weight each", 30, TEST_COLOR).next_to(feat_box, DOWN)
         with self.voiceover(
-            "Our test bed is the classic mtcars data set: 32 car models, and ten numeric columns, "
-            "like weight and horsepower, used to <bookmark mark='mpg'/>predict fuel efficiency in "
-            "miles per gallon. The <bookmark mark='mazda'/>Mazda RX4, for instance, gets 21. "
-            "In linear regression, <bookmark mark='feat'/>each column gets one weight, so the "
-            "number of columns we use sets the number of parameters."
+            "The data: the classic mtcars data set, 32 car models with ten numeric columns, like "
+            "weight and horsepower, used to <bookmark mark='mpg'/>predict fuel efficiency in miles "
+            "per gallon. In a linear regression, <bookmark mark='feat'/>each column gets one weight, "
+            "so the number of columns sets the number of parameters."
         ):
-            self.play(FadeIn(table), run_time=1.5)
+            self.play(FadeIn(table), run_time=1.2)
             self.wait_until_bookmark("mpg")
             self.play(Create(mpg_box), FadeIn(mpg_lab))
-            self.wait_until_bookmark("mazda")
-            self.play(Create(mazda))
             self.wait_until_bookmark("feat")
-            self.play(Create(feat_box), FadeIn(feat_lab), FadeOut(mazda))
+            self.play(Create(feat_box), FadeIn(feat_lab))
 
-        # The same data as a matrix: 32 cars (rows) by 10 columns.
-        cols = data_matrix(10, TEST_COLOR).shift(DOWN * 0.3)
-        cars_lab = T("32 cars", 30).rotate(PI / 2).next_to(cols, LEFT, buff=0.3)
-        cols_lab = T("10 columns", 30, TEST_COLOR).next_to(cols, UP, buff=0.2)
+        # The data as a grid: 32 cars by 10 real + 20 noise columns; 7 rows train.
+        real = data_matrix(10, TEST_COLOR)
+        noise = data_matrix(20, GREY_D)
+        cols = VGroup(*real, *noise).arrange(RIGHT, buff=CELL_W * 0.2).shift(LEFT * 1.6 + DOWN * 0.3)
+        real_lab = T("10 mtcars columns", 28, TEST_COLOR).next_to(real, UP)
+        noise_lab = T("+ 20 columns of random noise", 28, GREY_B).next_to(noise, UP).align_to(real_lab, DOWN)
+        cars_lab = T("32 cars", 28).rotate(PI / 2).next_to(cols, LEFT, buff=0.25)
         rng = np.random.default_rng(4)
 
         def pick_rows():
-            return sorted(rng.choice(32, 15, replace=False))
-
-        stripes = row_stripes(cols, pick_rows())
-        train_lab = T("train: 15 random cars", 30, HIGHLIGHT).next_to(cols, RIGHT, buff=0.5).shift(UP * 0.4)
-        test_lab = T("test: the other 17", 30).next_to(train_lab, DOWN, aligned_edge=LEFT)
+            return sorted(rng.choice(32, 7, replace=False))
 
         def column_pick(k):
-            chosen = set(rng.choice(10, k, replace=False))
-            return [c.animate.set_fill(opacity=0.85 if i in chosen else 0.15) for i, c in enumerate(cols)]
+            chosen = set(rng.choice(30, k, replace=False))
+            return [c.animate.set_fill(opacity=0.85 if i in chosen else 0.12) for i, c in enumerate(cols)]
 
-        cols_pick_lab = T("and a random 3 of the 10 columns", 30, TEST_COLOR).next_to(test_lab, DOWN, buff=0.4,
-                                                                                    aligned_edge=LEFT)
+        stripes = row_stripes(cols, pick_rows())
+        side = VGroup(T("train: 7 random cars", 28, HIGHLIGHT), T("test: the other 25", 28),
+                      T("columns: a random subset", 28, TEST_COLOR)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
+        side.next_to(cols, RIGHT, buff=0.45)
         counter = Integer(1).set_color(GREY_B)
-        counter_lab = VGroup(T("resample \#", 30, GREY_B), counter).arrange(RIGHT, buff=0.1).next_to(
-            cols, DOWN, buff=0.3)
-        title2 = T("The experiment: resample rows and columns", TITLE_SIZE).to_edge(UP, buff=0.3)
+        counter_lab = VGroup(T(r"resample \#", 28, GREY_B), counter).arrange(RIGHT, buff=0.1).next_to(side, DOWN, buff=0.4,
+                                                                                                     aligned_edge=LEFT)
         with self.voiceover(
-            "To test the theory, we need to control two numbers: the parameters, p, and the "
-            "training rows, N. So we resample this one data set. Each round, we "
-            "<bookmark mark='rows'/>pick 15 random cars to train on, and test on the other 17. "
-            "And, unusually, we <bookmark mark='cols'/>also pick a random subset of the columns. "
-            "Most people train on every column, but sampling columns is how we dial the number of "
-            "parameters up and down. Then we <bookmark mark='again'/>repeat that a thousand "
-            "times and average."
+            "We want to push the number of parameters past the number of training rows, so "
+            "<bookmark mark='noise'/>we add 20 columns of pure random noise, and "
+            "<bookmark mark='rows'/>train on just 7 cars, testing on the other 25. Each round, "
+            "the model also gets <bookmark mark='cols'/>a random subset of the columns. That's how "
+            "we dial the number of parameters up and down. Then we <bookmark mark='again'/>repeat "
+            "it a thousand times and average. Noise columns are also where Dar and colleagues found "
+            "double descent most likely: a little real signal, hidden among many noisy features."
         ):
             self.play(FadeOut(table, mpg_box, mpg_lab, feat_box, feat_lab),
-                      FadeIn(cols, lag_ratio=0.1), FadeIn(cars_lab, cols_lab),
-                      FadeTransform(title, title2))
-            self._title = title2
+                      FadeIn(real, lag_ratio=0.1), FadeIn(real_lab), FadeIn(cars_lab))
+            self.wait_until_bookmark("noise")
+            self.play(FadeIn(noise, lag_ratio=0.05), FadeIn(noise_lab))
             self.wait_until_bookmark("rows")
-            self.play(FadeIn(stripes, lag_ratio=0.1), FadeIn(train_lab, test_lab))
+            self.play(FadeIn(stripes, lag_ratio=0.2), FadeIn(side[0]), FadeIn(side[1]))
             self.wait_until_bookmark("cols")
-            self.play(*column_pick(3), FadeIn(cols_pick_lab))
+            self.play(*column_pick(6), FadeIn(side[2]))
             self.wait_until_bookmark("again")
             self.play(FadeIn(counter_lab))
-            for n in range(2, 6):
-                self.play(Transform(stripes, row_stripes(cols, pick_rows())), *column_pick(3),
+            for n in range(2, 7):
+                self.play(Transform(stripes, row_stripes(cols, pick_rows())), *column_pick(int(rng.integers(2, 25))),
                           counter.animate.set_value(n), run_time=0.45)
             self.play(counter.animate.set_value(1000), run_time=0.8)
-
-        # Shrink the data to the left and build the U curve beside it.
-        data = VGroup(cols, cars_lab, cols_lab, stripes)
-        self.play(FadeOut(train_lab, test_lab, cols_pick_lab, counter_lab),
-                  data.animate.scale(0.75).to_edge(LEFT, buff=0.5).shift(DOWN * 0.2))
-        d = load("u_curve_15rows.csv")
-        plot = self.error_axes(10.5, 8, 1, 2, x_length=8, y_length=4.5).to_edge(RIGHT, buff=0.5)
-        ax = plot[0]
-        test = self.dots(ax, d["columns"], d["test"], TEST_COLOR)
-        train = self.dots(ax, d["columns"], d["train"], TRAIN_COLOR)
-        legend = self.legend(("test", TEST_COLOR), ("train", TRAIN_COLOR)).move_to(ax.c2p(5.5, 7.2))
-        with self.voiceover(
-            "With 15 training rows and at most ten columns, p over N stays below one, so this "
-            "first experiment checks the classic regime. As we sample more columns, test error, "
-            "in blue, first falls, bottoms out at three or four columns, then climbs back up. "
-            "That's the <bookmark mark='bv'/>U shape of the bias-variance trade-off."
-        ) as tracker:
-            self.play(Create(plot), run_time=1.2)
-            step = max(0.3, (tracker.get_remaining_duration() - 4) / 10)
-            for k in range(1, 11):
-                self.play(*column_pick(k), Transform(stripes, row_stripes(cols, pick_rows())),
-                          GrowFromCenter(test[k - 1]), *([FadeIn(legend[0])] if k == 1 else []),
-                          run_time=step)
-            self.wait_until_bookmark("bv")
-            self.slide_title("The bias-variance trade-off")
-        with self.voiceover(
-            "Training error, in orange, just keeps going down. More parameters always fit the "
-            "training data better, a bit like memorizing the answers to an exam. "
-            "Test error measures whether the model learned the pattern instead, "
-            "like heavier cars getting fewer miles per gallon."
-        ) as tracker:
-            self.play(LaggedStart(*[GrowFromCenter(p) for p in train], lag_ratio=0.3),
-                      FadeIn(legend[1]), run_time=tracker.duration * 0.5)
         self.wait(0.5)
 
 
@@ -381,42 +339,13 @@ class UCurve(DDScene):
 # ---------------------------------------------------------------------------
 class DoubleDescent(DDScene):
     def build(self):
-        # The data matrix: 32 cars x (10 real + 20 noise) columns, 7 rows used for training.
-        self.slide_title("To reach the threshold, add columns")
-        real = data_matrix(10, TEST_COLOR)
-        noise = data_matrix(20, GREY_D)
-        cols = VGroup(*real, *noise).arrange(RIGHT, buff=CELL_W * 0.2).shift(DOWN * 0.4)
-        real_lab = T("10 mtcars columns", 30, TEST_COLOR).next_to(real, UP)
-        noise_lab = T("+ 20 columns of random noise", 30, GREY_B).next_to(noise, UP)
-        noise_lab.align_to(real_lab, DOWN)
-        stripes = row_stripes(cols, [2, 7, 11, 15, 21, 26, 29])
-        rows_lab = T("train on just 7 of the 32 cars", 30, HIGHLIGHT).next_to(cols, DOWN)
-        with self.voiceover(
-            "But the theory predicts more than a U. The interesting part happens when p over N "
-            "reaches one and goes beyond it, and with only <bookmark mark='ten'/>ten columns and "
-            "fifteen training rows, we can't get there. We need more columns than training rows. "
-            "So we add <bookmark mark='noise'/>20 columns of pure random noise, for 30 columns "
-            "in all, and <bookmark mark='rows'/>train on just 7 cars. Noise columns are also "
-            "where Dar and colleagues found double descent most likely: a little real signal, "
-            "hidden among many noisy features."
-        ):
-            self.play(FadeIn(real, lag_ratio=0.1), FadeIn(real_lab))
-            self.wait_until_bookmark("ten")
-            ratio_far = MathTex(r"p \le 11,\; N = 15:\;\; p/N < 1", font_size=40).next_to(real, RIGHT, buff=0.8)
-            self.play(FadeIn(ratio_far))
-            self.wait_until_bookmark("noise")
-            self.play(FadeOut(ratio_far), FadeIn(noise, lag_ratio=0.05), FadeIn(noise_lab))
-            self.wait_until_bookmark("rows")
-            self.play(FadeIn(stripes, lag_ratio=0.2), FadeIn(rows_lab))
-        self.play(FadeOut(VGroup(cols, real_lab, noise_lab, stripes, rows_lab)))
-
         d = load("double_descent_7rows.csv")
         plot = self.error_axes(31, 70, 5, 10)
         ax = plot[0]
         test = self.dots(ax, d["columns"], d["test"], TEST_COLOR)
         self.slide_title("Double descent")
         with self.voiceover(
-            "That's the experiment from the start. Test error rises at first. Then, at "
+            "Here's the result, the curve from the start. Test error rises at first. Then, at "
             "<bookmark mark='six'/>six columns, it explodes, and after the spike it falls, "
             "and keeps falling."
         ):
@@ -518,7 +447,7 @@ class MovingSpike(DDScene):
             arrow = self.off_chart(spike, RED) if d[f"test_{rows}rows"][rows - 2] > self.Y_CAP else VMobject()
             line = DashedLine(ax.c2p(rows - 1, 0), ax.c2p(rows - 1, self.Y_CAP), color=RED)
             label = MathTex(rf"\text{{spike at }} {rows - 1} \text{{ columns}}", font_size=34,
-                            color=RED).next_to(line, UP, buff=0.1)
+                            color=RED).next_to(ax.c2p(rows - 1, self.Y_CAP * 0.82), RIGHT, buff=0.15)
             return VGroup(pts, line, arrow, label)
 
         with self.voiceover(
@@ -533,8 +462,16 @@ class MovingSpike(DDScene):
             current = curve(3)
             self.play(FadeIn(current))
 
+        # Pause and predict.
+        predict = VGroup(T("4 training rows:", 34, HIGHLIGHT), T("spike at ? columns", 34, RED)
+                         ).arrange(DOWN, buff=0.1).move_to(VGroup(*row_rects[3:]))  # where rows 4-7 will grow
+        with self.voiceover("Now add a row. With four training rows, where will the spike land?"):
+            self.play(FadeIn(predict, shift=UP * 0.15))
+        self.wait(1.8)
+        self.play(FadeOut(predict))
         with self.voiceover(
-            "Add a row. <bookmark mark='r4'/>Four rows: the spike moves to three columns. "
+            "<bookmark mark='r4'/>Three columns, because three columns plus the intercept make four "
+            "parameters, for four rows. "
             "<bookmark mark='r5'/>Five rows: spike at four. <bookmark mark='r6'/>Six rows, spike at five. "
             "<bookmark mark='r7'/>Seven rows, spike at six. Each extra training row pushes the spike "
             "one column to the right. We control the interpolation threshold at will."
@@ -1195,6 +1132,6 @@ class Conclusion(DDScene):
 
 
 SCENE_ORDER = [
-    Title, ColdOpen, Roadmap, UCurve, DoubleDescent, MovingSpike, ThreeCases, Underparameterized,
+    Title, ColdOpen, Roadmap, Setup, DoubleDescent, MovingSpike, ThreeCases, Underparameterized,
     Overparameterized, Weights, Ridge1D, Ridge2D, RidgeData, Conclusion,
 ]
