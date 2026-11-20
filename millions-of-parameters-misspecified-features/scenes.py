@@ -107,7 +107,7 @@ class Title(BlogScene):
                       LaggedStart(*[GrowFromCenter(d) for d in wig_pts], lag_ratio=0.1))
             self.play(Create(wiggle), run_time=1.5)
         self.wait(0.5)
-        with self.voiceover("It fits the noise, and generalizes poorly to new data."):
+        with self.voiceover("It generalizes poorly to new data."):
             self.play(FadeIn(stats_txt[1]), LaggedStart(*[GrowFromCenter(c) for c in new_pts], lag_ratio=0.25), run_time=1)
             self.play(LaggedStart(*[Create(m) for m in misses], lag_ratio=0.25), run_time=0.8)
         self.wait(0.4)
@@ -164,7 +164,7 @@ class ClassicalPicture(BlogScene):
                    28, RED).move_to(RIGHT * 3.7 + UP * 2.2)
         img = ImageMobject(str(BV_INSETS / "InsetTooMany.png")).set_width(4.4).move_to(RIGHT * 3.7 + DOWN * 0.15)
         clip = Group(img, SurroundingRectangle(img, buff=0, color=GREY_B, stroke_width=2))
-        nod = T(r"a new visualization for intuition about why: the companion\\post and video \emph{Spotlight on the bias-variance trade-off}", 24, GREY_B)
+        nod = T(r"Visualized in the previous video:\\\emph{Spotlight on the bias-variance trade-off}", 26, GREY_B)
         nod.next_to(clip, DOWN, buff=0.12)
         data_note = T(r"Data: the classic mtcars set, predicting fuel efficiency (mpg)\\"
                       r"from 10 training cars. Details in the description.", 24, GREY_B).move_to(RIGHT * 3.7 + DOWN * 1.9)
@@ -207,9 +207,7 @@ class ClassicalPicture(BlogScene):
                       Create(line), FadeIn(line_lab))
         with self.voiceover(
             "Adding more parameters than the interpolation threshold should lead to overfitting, due "
-            "to increasing sampling variance. <bookmark mark='h'/>The companion post and video, "
-            "Spotlight on the bias-variance trade-off, provide a new visualization to build intuition "
-            "about why."
+            "to increasing sampling variance. <bookmark mark='h'/>The previous video visualizes why."
         ):
             self.play(FadeIn(expect, shift=UP * 0.15), FadeOut(data_note, counter))
             self.wait_until_bookmark("h")
@@ -292,7 +290,10 @@ class DeepNets(BlogScene):
                    T(r"result: \textbf{won by a wide margin}", 30, TEST_COLOR)).arrange(RIGHT, buff=0.4),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
         alex[0].to_edge(UP, buff=1.15)
-        alex[2].move_to(DOWN * 2.1)
+        alex[2].move_to(DOWN * 2.25)
+        footnote = T(r"AlexNet used dropout and data augmentation. Networks trained later\\"
+                     r"without such techniques still generalized nearly as well (Zhang et al., 2017).", 24, GREY_B
+                     ).move_to(DOWN * 1.3)
         with self.voiceover(
             "Deep learning ran that experiment. Researchers moved from simple neural nets, with one "
             "layer and a few neurons, <bookmark mark='g'/>to deep nets with many layers, "
@@ -325,11 +326,15 @@ class DeepNets(BlogScene):
         self.wait(1.2)  # let the to-scale strip sink in
         with self.voiceover(
             "Researchers believed such deep nets were doomed to overfit. "
-            "<bookmark mark='w'/>Instead, AlexNet won a major contest by a wide margin."
+            "<bookmark mark='w'/>Instead, AlexNet won a major contest by a wide margin. "
+            "<bookmark mark='n'/>AlexNet used tricks like dropout, but networks trained later without "
+            "such techniques did nearly as well."
         ):
             self.play(FadeIn(alex[2][0], shift=UP * 0.15))
             self.wait_until_bookmark("w")
             self.play(FadeIn(alex[2][1], shift=UP * 0.15))
+            self.wait_until_bookmark("n")
+            self.play(FadeIn(footnote))
         self.wait(0.5)
 
 
@@ -443,15 +448,15 @@ class Roadmap(BlogScene):
     def build(self):
         self.slide_title("The plan")
         top, boxes, links = pyramid(
-            r"More parameters can help when the features are \emph{mis-specified}:\\"
+            r"\textbf{One} reason more parameters can help: the features are \emph{mis-specified},\\"
             r"many weak signals, each carrying a different piece of the picture.",
             [("Two kinds of data", r"curated vs.\\grab bag"),
              ("The experiment", r"well- vs.\\mis-specified"),
              ("Why it works", r"misspecification\\shrinks"),
              ("Practical advice", r"without\\the math")])
         with self.voiceover(
-            "The punchline: <bookmark mark='top'/>more parameters can help when the features are "
-            "mis-specified: many weak signals, each carrying a different piece of the picture. We'll "
+            "Here's one reason, among several: <bookmark mark='top'/>more parameters can help when the "
+            "features are mis-specified: many weak signals, each carrying a different piece of the picture. We'll "
             "see when overparameterization helps using <bookmark mark='b0'/>two kinds of data, <bookmark mark='b1'/>an experiment, "
             "<bookmark mark='b2'/>why it works, and <bookmark mark='b3'/>some practical advice, "
             "without the math."
