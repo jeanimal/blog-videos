@@ -683,7 +683,7 @@ class ThreeCases(DDScene):
             "and its point barely moves. With extra unknowns, the circle keeps touching the line "
             "as it shifts, so the closest point barely moves either. But with exactly as many equations as unknowns, there's no "
             "choice: the one solution is wherever the lines cross. When the lines are nearly "
-            "parallel, as they tend to be right at the threshold, a tiny wobble sends it flying. "
+            "parallel, as they often are right at the threshold, a tiny wobble sends it flying. "
             "Those are the shackles."
         ) as tracker:
             self.play(t.animate.set_value(14), run_time=tracker.duration, rate_func=linear)

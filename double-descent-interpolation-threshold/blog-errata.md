@@ -76,3 +76,17 @@ doesn't match them:
     ittrained", "regressions" (ridge regressions), "controling", "inution", "a simple linear
     regressions" (intro; also "simple linear regression" usually means one predictor; "ordinary
     linear regression" may be clearer).
+
+## Suggested additions (recommendations, not errors)
+
+- **Why one exact solution swings so much (2026-11-20).** The post explains that at the threshold
+  there is exactly one solution, so it must fit the noise. Consider adding *why* that hurts so
+  much: at the threshold the equations are often nearly redundant (in two unknowns, the lines are
+  nearly parallel), so a tiny wobble in the data moves their crossing point a long way. In linear
+  algebra terms, a square system tends to be badly conditioned. This matches the post's own data:
+  the fitted weights blow up at the threshold. The video says "When the lines are nearly parallel,
+  as they often are right at the threshold, a tiny wobble sends it flying."
+- **Error metric (2026-11-20).** `double_descent_mtcars_reg.ipynb` sets
+  `metric = mean_absolute_error` (with `root_mean_squared_error` commented out), while its text
+  says "We will look at the train and test error with the root mean squared metric". The earlier
+  post's R code uses RMSE. Pick one; RMSE matches least squares and Error² = bias² + variance.
