@@ -659,10 +659,11 @@ class ThreeCases(DDScene):
         settle = ValueTracker(0)   # 0: wandering, unsure; 1: held by the springs at the balance point
 
         # Before the springs: the dot bounces around inside the triangle like a billiard ball.
-        # Precompute its path against the three (still noise-free) lines, a small margin inside.
-        tri = [np.array(eq, dtype=float) for eq in equations[0]]
+        # Precompute its path against the lines exactly as drawn at the start (they already carry
+        # their starting noise offset), bouncing when the ball's edge touches a line.
+        tri = [np.array(eq, dtype=float) for eq in eqs_now(0)]
         inside = [np.sign(a * center[0] + b * center[1] - c) for a, b, c in tri]
-        margin, dt_b, speed = 0.18, 0.002, 1.2
+        margin, dt_b, speed = 0.09 / self.UNIT, 0.002, 1.2   # margin = the dot's radius, in plot units
         pos, vel = center + np.array([0.35, -0.25]), np.array([0.8, 0.6]) * speed
         path = []
         for _ in range(int(40 / dt_b)):
