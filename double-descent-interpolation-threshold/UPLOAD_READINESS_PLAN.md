@@ -38,7 +38,10 @@ up exactly that question.
   caption "exactly one solution / forced to fit the noise"; payoff "Those are the shackles: one
   exact solution, doomed to follow the noise."; "as they often are right at the threshold";
   captions now clear of the caption zone. Blog images in `blog-images/`.
-- Still open: RMSE vs. MAE (recommended RMSE).
+- 2026-11-20 switched to RMSE (user's OK): `simulate.py` re-run; same shapes, values about 25%
+  higher, spikes in the same places; axis caps raised (55 to 70; zooms 12 to 14); y-axes say
+  "Test error (RMSE, mpg)". The user will update the blog figures and notebook. Mention in the
+  description: "The video measures error as RMSE; the post's figures use MAE." (until updated).
 
 ## Phase 1: open feedback from `VIDEO_PLAN.md` (2026-10-29)
 

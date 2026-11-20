@@ -7,6 +7,8 @@ numpy only, so the Manim venv needs no sklearn:
 - Ridge(alpha) == ridge on centered data, intercept unpenalized.
 - train_test_split_by_rows_and_cols(replace=False): sample num_columns columns without
   replacement, train on num_rows random rows, test on the rest.
+- Error: root mean squared error (RMSE), matching videos 1 and 2. The notebook sets
+  metric = mean_absolute_error; the curves have the same shape and the spikes the same place.
 
 Run:  ../.venv/bin/python simulate.py   (writes data/*.csv)
 """
@@ -42,12 +44,13 @@ def fit(X, y, alpha=0.0):
     return w, y_mean - x_mean @ w
 
 
-def mae(y, yhat):
-    return float(np.mean(np.abs(y - yhat)))
+def rmse(y, yhat):
+    """Root mean squared error: the same measure as videos 1 and 2 (the blog notebook used MAE)."""
+    return float(np.sqrt(np.mean((y - yhat) ** 2)))
 
 
 def sweep(X, y, num_rows, num_columns_list, num_samples, rng, alpha=0.0):
-    """Mean train and test MAE for each number of sampled columns."""
+    """Mean train and test RMSE for each number of sampled columns."""
     n = len(y)
     train_err, test_err = [], []
     for k in num_columns_list:
@@ -57,8 +60,8 @@ def sweep(X, y, num_rows, num_columns_list, num_samples, rng, alpha=0.0):
             perm = rng.permutation(n)
             tr, te = perm[:num_rows], perm[num_rows:]
             w, b = fit(X[np.ix_(tr, cols)], y[tr], alpha)
-            tr_sum += mae(y[tr], X[np.ix_(tr, cols)] @ w + b)
-            te_sum += mae(y[te], X[np.ix_(te, cols)] @ w + b)
+            tr_sum += rmse(y[tr], X[np.ix_(tr, cols)] @ w + b)
+            te_sum += rmse(y[te], X[np.ix_(te, cols)] @ w + b)
         train_err.append(tr_sum / num_samples)
         test_err.append(te_sum / num_samples)
     return train_err, test_err

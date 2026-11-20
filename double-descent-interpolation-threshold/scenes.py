@@ -50,7 +50,7 @@ class DDScene(VoiceoverScene):
         raise NotImplementedError
 
     def error_axes(self, x_max, y_max, x_step, y_step, x_length=10.5, y_length=4.8,
-                   y_title="Mean absolute error (mpg)"):
+                   y_title="Test error (RMSE, mpg)"):
         ax = Axes(
             x_range=[0, x_max, x_step],
             y_range=[0, y_max, y_step],
@@ -200,7 +200,7 @@ class ColdOpen(DDScene):
     def build(self):
         self.slide_title("A puzzle: more columns, less error?")
         d = load("double_descent_7rows.csv")
-        plot = self.error_axes(31, 55, 5, 10, y_title="Test error (mpg)")
+        plot = self.error_axes(31, 70, 5, 10)
         ax = plot[0]
         test = self.dots(ax, d["columns"], d["test"], TEST_COLOR)
         spike = test[5]
@@ -346,11 +346,11 @@ class UCurve(DDScene):
         self.play(FadeOut(train_lab, test_lab, cols_pick_lab, counter_lab),
                   data.animate.scale(0.75).to_edge(LEFT, buff=0.5).shift(DOWN * 0.2))
         d = load("u_curve_15rows.csv")
-        plot = self.error_axes(10.5, 6, 1, 1, x_length=8, y_length=4.5).to_edge(RIGHT, buff=0.5)
+        plot = self.error_axes(10.5, 8, 1, 2, x_length=8, y_length=4.5).to_edge(RIGHT, buff=0.5)
         ax = plot[0]
         test = self.dots(ax, d["columns"], d["test"], TEST_COLOR)
         train = self.dots(ax, d["columns"], d["train"], TRAIN_COLOR)
-        legend = self.legend(("test", TEST_COLOR), ("train", TRAIN_COLOR)).move_to(ax.c2p(5.5, 5.4))
+        legend = self.legend(("test", TEST_COLOR), ("train", TRAIN_COLOR)).move_to(ax.c2p(5.5, 7.2))
         with self.voiceover(
             "With 15 training rows and at most ten columns, p over N stays below one, so this "
             "first experiment checks the classic regime. As we sample more columns, test error, "
@@ -411,7 +411,7 @@ class DoubleDescent(DDScene):
         self.play(FadeOut(VGroup(cols, real_lab, noise_lab, stripes, rows_lab)))
 
         d = load("double_descent_7rows.csv")
-        plot = self.error_axes(31, 55, 5, 10)
+        plot = self.error_axes(31, 70, 5, 10)
         ax = plot[0]
         test = self.dots(ax, d["columns"], d["test"], TEST_COLOR)
         self.slide_title("Double descent")
@@ -887,12 +887,12 @@ class Overparameterized(DDScene):
 class Weights(DDScene):
     def build(self):
         d = load("double_descent_7rows.csv")
-        left = self.error_axes(31, 12, 5, 2, x_length=5.0, y_length=3.3,
-                               y_title="Test error (mpg)").to_edge(LEFT, buff=0.5).shift(UP * 0.2)
+        left = self.error_axes(31, 14, 5, 2, x_length=5.0, y_length=3.3,
+                               y_title="Test error (RMSE, mpg)").to_edge(LEFT, buff=0.5).shift(UP * 0.2)
         right = self.error_axes(31, 16, 5, 4, x_length=5.0, y_length=3.3,
                                 y_title=r"Size of weights, $\lVert w \rVert$").to_edge(RIGHT, buff=0.5).shift(UP * 0.2)
         lax, rax = left[0], right[0]
-        test = self.dots(lax, d["columns"], d["test"], TEST_COLOR, y_cap=12, radius=0.05)
+        test = self.dots(lax, d["columns"], d["test"], TEST_COLOR, y_cap=14, radius=0.05)
         arrow = self.off_chart(test[5], TEST_COLOR)
         norms = self.dots(rax, d["columns"], d["weight_norm"], HIGHLIGHT, radius=0.05)
         header = T("At the threshold, the weights blow up", TITLE_SIZE).to_edge(UP, buff=0.3)
@@ -1071,7 +1071,7 @@ class Ridge2D(DDScene):
 class RidgeData(DDScene):
     def build(self):
         d = load("double_descent_7rows.csv")
-        plot = self.error_axes(31, 55, 5, 10)
+        plot = self.error_axes(31, 70, 5, 10)
         ax = plot[0]
         ols = self.dots(ax, d["columns"], d["test"], OLS_COLOR)
         ridge = self.dots(ax, d["columns"], d["test_ridge"], RIDGE_COLOR)
@@ -1092,9 +1092,9 @@ class RidgeData(DDScene):
             self.play(LaggedStart(*[GrowFromCenter(p) for p in ridge], lag_ratio=0.1),
                       FadeIn(legend[1]), run_time=tracker.duration * 0.6)
 
-        zplot = self.error_axes(31, 12, 5, 2)
+        zplot = self.error_axes(31, 14, 5, 2)
         zax = zplot[0]
-        zols = self.dots(zax, d["columns"], d["test"], OLS_COLOR, y_cap=12)
+        zols = self.dots(zax, d["columns"], d["test"], OLS_COLOR, y_cap=14)
         zridge = self.dots(zax, d["columns"], d["test_ridge"], RIDGE_COLOR)
         arrow = self.off_chart(zols[5], OLS_COLOR)
         with self.voiceover(
@@ -1121,7 +1121,7 @@ class Conclusion(DDScene):
         d = load("double_descent_7rows.csv")
         cols = d["columns"]
 
-        ax1 = self.mini_axes(55)
+        ax1 = self.mini_axes(70)
         p1 = VGroup(ax1, self.dots(ax1, cols, d["test"], TEST_COLOR, radius=0.035))
         p1[1][5].set_color(RED)
 
@@ -1139,8 +1139,8 @@ class Conclusion(DDScene):
         l2 = clipped_line(plane, 2.5, 4, 11, TEAL, (-0.5, 4.5), (-0.5, 3.5))
         p3 = VGroup(plane, l1, l2, Dot(plane.c2p(2, 1.5), color=RED, radius=0.07))
 
-        ax4 = self.mini_axes(12)
-        p4 = VGroup(ax4, self.dots(ax4, cols, d["test"], OLS_COLOR, y_cap=12, radius=0.035),
+        ax4 = self.mini_axes(14)
+        p4 = VGroup(ax4, self.dots(ax4, cols, d["test"], OLS_COLOR, y_cap=14, radius=0.035),
                     self.dots(ax4, cols, d["test_ridge"], RIDGE_COLOR, radius=0.035))
 
         captions = [
