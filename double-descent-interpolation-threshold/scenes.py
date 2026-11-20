@@ -183,14 +183,43 @@ def clipped_line(plane, a, b, c, color, x_range, y_range, **kwargs):
 # ---------------------------------------------------------------------------
 # 1. Title, cold open on the real spike, and the roadmap
 # ---------------------------------------------------------------------------
+def padlock(color=RED, open_=True, scale=1.0):
+    """A padlock icon; open_ lifts and swings the shackle (the shackles broken)."""
+    body = RoundedRectangle(width=0.56, height=0.46, corner_radius=0.07, stroke_width=0,
+                            fill_color=color, fill_opacity=1)
+    hole = VGroup(Dot(radius=0.05, color=BLACK), Rectangle(width=0.04, height=0.12, stroke_width=0,
+                  fill_color=BLACK, fill_opacity=1).shift(DOWN * 0.06)).move_to(body).shift(DOWN * 0.02)
+    shackle = Arc(radius=0.18, start_angle=0, angle=PI, color=color, stroke_width=7)
+    legs = VGroup(Line(shackle.get_start(), shackle.get_start() + DOWN * 0.12, color=color, stroke_width=7),
+                  Line(shackle.get_end(), shackle.get_end() + DOWN * 0.12, color=color, stroke_width=7))
+    hoop = VGroup(shackle, legs).next_to(body, UP, buff=-0.04)
+    if open_:
+        hoop.rotate(0.45, about_point=hoop.get_corner(DL)).shift(UP * 0.12)
+    return VGroup(hoop, body, hole).scale(scale)
+
+
+def spike_picture(width=7.0, height=3.0, cap=30, radius=0.07, lock_scale=1.0):
+    """The double-descent result (7 training rows) with an open padlock at the spike."""
+    d = load("double_descent_7rows.csv")
+    ax = Axes(x_range=[0, 31, 5], y_range=[0, cap, 10], x_length=width, y_length=height, tips=False,
+              axis_config={"include_ticks": False, "stroke_width": 3})
+    pts = VGroup(*[Dot(ax.c2p(x, min(y, cap)), radius=radius, color=TEST_COLOR)
+                   for x, y in zip(d["columns"], d["test"])])
+    line = DashedLine(ax.c2p(6, 0), ax.c2p(6, cap), color=RED, stroke_width=3)
+    lock = padlock(scale=lock_scale).next_to(ax.c2p(6, cap), UP, buff=0.12)
+    return VGroup(ax, line, pts, lock)
+
+
 class Title(DDScene):
     def build(self):
         title = VGroup(
             T(r"How double descent breaks the shackles", 56),
             T(r"of the interpolation threshold", 56),
-        ).arrange(DOWN, buff=0.3).shift(UP * 0.5)
+        ).arrange(DOWN, buff=0.25).move_to(UP * 2.35)
+        pic = spike_picture().move_to(DOWN * 1.0)
         with self.voiceover("How double descent breaks the shackles of the interpolation threshold."):
-            self.play(Write(title), run_time=2.5)
+            self.play(Write(title), FadeIn(pic[:3]), run_time=2.5)
+            self.play(FadeIn(pic[3], shift=DOWN * 0.2, scale=1.3))
         self.wait(1)
 
 
@@ -202,23 +231,36 @@ class ColdOpen(DDScene):
         ax = plot[0]
         test = self.dots(ax, d["columns"], d["test"], TEST_COLOR)
         spike = test[5]
+        intro = VGroup(T("Not just in deep neural nets:", 34, GREY_A),
+                       T("plain linear regression", 34, HIGHLIGHT)).arrange(RIGHT, buff=0.25).move_to(ax.c2p(17, 52))
+        with self.voiceover(
+            "Many have heard of double descent in deep neural networks. <bookmark mark='lr'/>But "
+            "the same phenomenon shows up in plain linear regression."
+        ):
+            self.play(Create(plot), FadeIn(intro[0]), run_time=1.5)
+            self.wait_until_bookmark("lr")
+            self.play(FadeIn(intro[1]))
+        self.wait(0.4)
         with self.voiceover(
             "Here's a linear regression predicting the fuel efficiency of cars. "
-            "As we give it more and more columns of data, its test error creeps up, "
-            "then <bookmark mark='boom'/>explodes, and then, strangely, it falls again, "
-            "ending up lower than where it started."
+            "<bookmark mark='more'/>As we give it more and more columns of data, its test error "
+            "creeps up, then <bookmark mark='boom'/>explodes, and then, strangely, "
+            "<bookmark mark='fall'/>it falls again, ending up lower than where it started."
         ) as tracker:
-            self.play(Create(plot), run_time=1.5)
-            self.play(LaggedStart(*[GrowFromCenter(p) for p in test[:5]], lag_ratio=0.5), run_time=2.5)
+            self.wait_until_bookmark("more")
+            for p in test[:5]:
+                self.play(GrowFromCenter(p), run_time=0.45)
             self.wait_until_bookmark("boom")
-            self.play(GrowFromCenter(spike), spike.animate.set_color(RED), run_time=0.4)
+            self.play(GrowFromCenter(spike), run_time=0.4)
             self.play(Flash(spike, color=RED, flash_radius=0.4))
-            self.play(LaggedStart(*[GrowFromCenter(p) for p in test[6:]], lag_ratio=0.2),
-                      run_time=max(1, tracker.get_remaining_duration() - 0.5))
+            self.wait_until_bookmark("fall")
+            self.play(LaggedStart(*[GrowFromCenter(p) for p in test[6:]], lag_ratio=0.25),
+                      run_time=max(1.5, tracker.get_remaining_duration() - 0.3))
+        self.wait(0.6)
         label = T("double descent", 40, HIGHLIGHT).move_to(ax.c2p(19, 30))
         with self.voiceover(
-            "This is <bookmark mark='dd'/>double descent, and it's part of the reason a neural "
-            "network with billions of parameters can work at all."
+            "This is <bookmark mark='dd'/>double descent. And because it's plain linear regression, "
+            "we can see exactly why the spike happens."
         ):
             self.wait_until_bookmark("dd")
             self.play(Write(label))
@@ -352,7 +394,7 @@ class DoubleDescent(DDScene):
             self.play(Create(plot), run_time=1.5)
             self.play(LaggedStart(*[GrowFromCenter(p) for p in test[:5]], lag_ratio=0.3), run_time=1.5)
             self.wait_until_bookmark("six")
-            self.play(GrowFromCenter(test[5]), test[5].animate.set_color(RED), run_time=0.4)
+            self.play(GrowFromCenter(test[5]), run_time=0.4)
             self.play(Flash(test[5], color=RED, flash_radius=0.4),
                       LaggedStart(*[GrowFromCenter(p) for p in test[6:]], lag_ratio=0.1), run_time=2.5)
 
@@ -375,7 +417,7 @@ class DoubleDescent(DDScene):
             self.wait_until_bookmark("eq")
             self.play(Write(eq))
 
-        threshold = DashedLine(ax.c2p(6, 0), ax.c2p(6, 55), color=RED)
+        threshold = DashedLine(ax.c2p(6, 0), ax.c2p(6, 70), color=RED)
         th_lab = T("interpolation threshold", 28, RED).next_to(ax.c2p(6, 55), RIGHT, buff=0.15)
         under = T("under-\\\\parameterized", 28, GREY_A).move_to(ax.c2p(3, 32))
         over = T("overparameterized", 28, HIGHLIGHT).move_to(ax.c2p(18, 25))
@@ -443,8 +485,8 @@ class MovingSpike(DDScene):
 
         def curve(rows):
             pts = self.dots(ax, cols, d[f"test_{rows}rows"], TEST_COLOR, y_cap=self.Y_CAP)
-            spike = pts[rows - 2].set_color(RED)
-            arrow = self.off_chart(spike, RED) if d[f"test_{rows}rows"][rows - 2] > self.Y_CAP else VMobject()
+            spike = pts[rows - 2]   # stays blue, like every test-error point; the red line marks it
+            arrow = self.off_chart(spike, TEST_COLOR) if d[f"test_{rows}rows"][rows - 2] > self.Y_CAP else VMobject()
             line = DashedLine(ax.c2p(rows - 1, 0), ax.c2p(rows - 1, self.Y_CAP), color=RED)
             label = MathTex(rf"\text{{spike at }} {rows - 1} \text{{ columns}}", font_size=34,
                             color=RED).next_to(ax.c2p(rows - 1, self.Y_CAP * 0.82), RIGHT, buff=0.15)
@@ -1060,7 +1102,6 @@ class Conclusion(DDScene):
 
         ax1 = self.mini_axes(70)
         p1 = VGroup(ax1, self.dots(ax1, cols, d["test"], TEST_COLOR, radius=0.035))
-        p1[1][5].set_color(RED)
 
         m = load("moving_spike.csv")
         ax2 = Axes(x_range=[0, 14.5, 1], y_range=[0, 30, 30], x_length=4.2, y_length=1.9,
