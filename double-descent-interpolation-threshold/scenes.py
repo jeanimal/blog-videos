@@ -657,11 +657,28 @@ class ThreeCases(DDScene):
         wander = ValueTracker(0)
         settle = ValueTracker(0)   # 0: wandering, unsure; 1: held by the springs at the balance point
 
+        # Before the springs: the dot bounces around inside the triangle like a billiard ball.
+        # Precompute its path against the three (still noise-free) lines, a small margin inside.
+        tri = [np.array(eq, dtype=float) for eq in equations[0]]
+        inside = [np.sign(a * center[0] + b * center[1] - c) for a, b, c in tri]
+        margin, dt_b, speed = 0.18, 0.002, 1.2
+        pos, vel = center + np.array([0.35, -0.25]), np.array([0.8, 0.6]) * speed
+        path = []
+        for _ in range(int(40 / dt_b)):
+            path.append(pos.copy())
+            nxt = pos + vel * dt_b
+            for (a, b, c), sgn in zip(tri, inside):
+                n = np.array([a, b]) / np.hypot(a, b)
+                if sgn * (a * nxt[0] + b * nxt[1] - c) / np.hypot(a, b) < margin and sgn * (n @ vel) < 0:
+                    vel = vel - 2 * (n @ vel) * n   # reflect off this side
+            pos = pos + vel * dt_b
+        path = np.array(path)
+
         def left_dot_pos():
             P = chosen_point(0)
-            w = wander.get_value()
-            drift = np.array([0.9 * np.sin(1.3 * w) + 0.3 * np.sin(3.1 * w + 1), 0.7 * np.cos(1.7 * w + 0.5)])
-            return P + (1 - settle.get_value()) * drift
+            k = min(int(wander.get_value() / dt_b), len(path) - 1)
+            s_ = settle.get_value()
+            return s_ * P + (1 - s_) * path[k]
 
         def springs():
             # From the (left) dot to the nearest point on each line.
@@ -731,7 +748,8 @@ class ThreeCases(DDScene):
                     self.add(wander)
                     self.play(FadeIn(points[0], scale=2), FadeIn(captions[0][0]), FadeIn(captions[0][1]), run_time=0.8)
                     self.wait_until_bookmark("sp")
-                    self.play(Create(spring_group), FadeIn(captions[0][2]), run_time=0.6)
+                    self.add(spring_group)   # the springs appear already attached to the ball
+                    self.play(FadeIn(captions[0][2]), run_time=0.4)
                     self.play(settle.animate.set_value(1), run_time=1.6, rate_func=rate_functions.ease_out_back)
                     wander.clear_updaters()
                 elif i == 2:
