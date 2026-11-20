@@ -16,15 +16,17 @@ up exactly that question.
 
 1. **Font: decided 2026-11-20.** Same as videos 1 and 2 (Computer Modern via `common/`), for
    consistency. (A 5-font comparison is in `font_compare.py` if ever needed.)
-2. **Overlap with video 2.** Video 3's `UCurve` and `DoubleDescent` scenes re-run an mtcars
-   experiment that video 2 already shows, but with different settings (video 3: MAE, 15 and 7
-   training rows; video 2: RMSE, 10 training rows). Options:
-   - A (recommended): replace `UCurve` + most of `DoubleDescent` with a 20–30 s recap ("Last time:
-     test error spikes at the threshold, then can fall again. Why exactly there?"), and keep
-     `MovingSpike` as the key evidence that the threshold causes it.
-   - B: keep both scenes but say plainly they use a smaller training set and a different error
-     measure.
-   Must still work for viewers who skip video 2 (the user wants each video standalone).
+2. **Overlap with video 2: decided 2026-11-20.** No recap (each video must stand alone). Each video
+   keeps its own experiment but leans into its own question: video 2 = does the kind of data matter
+   (well- vs. mis-specified); video 3 = where exactly is the spike (it moves with the number of
+   training rows). In video 3, trim the `UCurve` walkthrough (~1.5 min) to a quick setup and make
+   `MovingSpike` the main event.
+2b. **Error metric (recommended, awaiting the user's OK):** switch video 3 from MAE to RMSE, so the
+   whole series uses one measure that matches least squares and Error² = bias² + variance. The
+   user's notebook (`double_descent_dar/double_descent_mtcars_reg.ipynb`) sets
+   `metric = mean_absolute_error` while its text says "root mean squared metric"; the R code behind
+   videos 1–2 uses RMSE. Re-run `simulate.py` with RMSE, cap axes with off-chart arrows. Add a blog
+   errata note (uncomment `root_mean_squared_error` and re-run the figures).
 3. **The open question in `VIDEO_PLAN.md`:** keep the claim that the lines "tend to be nearly
    parallel right at the threshold" (standard ill-conditioning, not in the blog)?
 
