@@ -11,7 +11,7 @@ Bias-Variance: How millions of parameters can avoid overfitting").
 
 | What | File |
 |---|---|
-| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:20, 1080p60, ends with the series card) |
+| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:31, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -36,7 +36,7 @@ TL;DR: The "impossible" phenomenon of minimizing test error with "too many" para
 
 Part 2 of a series on why huge models can avoid overfitting.
 Part 1, Spotlight on the bias-variance trade-off: [PART1]
-Next: How double descent breaks the shackles of the interpolation threshold (coming soon).
+Next: How double descent breaks the shackles of the interpolation threshold, deeper intuition on why the spike happens exactly at the interpolation threshold (coming soon).
 
 Chapters
 0:00 Piling on parameters: statistics vs. deep learning
@@ -45,15 +45,15 @@ Chapters
 1:50 Researchers asked: why?
 2:03 Far past the threshold
 2:16 Is double descent special to neural nets?
-2:33 The plan
-2:53 Two kinds of data
-3:41 Many weak signals: locating a phone
-4:22 What "mis-specified" means
-4:53 The experiment: a grab bag of columns
-5:32 Results: well-specified vs. mis-specified
-6:22 Why it works
-7:12 Practical advice, without the math
-7:49 Try it yourself
+2:35 The plan
+2:55 Two kinds of data
+3:43 Many weak signals: locating a phone
+4:24 What "mis-specified" means
+4:55 The experiment: a grab bag of columns
+5:38 Results: well-specified vs. mis-specified
+6:28 Why it works
+7:24 Practical advice, without the math
+8:02 Try it yourself
 
 Data: the classic mtcars data set (32 cars). Each model is trained on 10 randomly chosen cars to predict fuel efficiency (mpg) and tested on the other 22, averaged over 1,000 random splits.
 
@@ -79,7 +79,7 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 ```
 
 Before pasting, check:
-- **Chapter times** match the final render. They're from the 8:20 render of 2026-11-19; recompute
+- **Chapter times** match the final render. They're from the 8:31 render of 2026-11-20; recompute
   after any change (see "Recomputing chapters").
 - **The corrected-split sentence** is optional; it's there so a reader who runs the R code and
   gets a different blue curve isn't confused (see `../blog-errata.md`, item 1). Drop it once the
