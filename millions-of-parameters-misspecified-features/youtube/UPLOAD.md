@@ -11,7 +11,7 @@ Bias-Variance: How millions of parameters can avoid overfitting").
 
 | What | File |
 |---|---|
-| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:23, 1080p60, ends with the series card) |
+| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:20, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -42,18 +42,18 @@ Chapters
 0:00 Piling on parameters: statistics vs. deep learning
 0:37 The classical bias-variance trade-off
 1:16 From simple neural nets to AlexNet
-1:53 Researchers asked: why?
-2:06 Far past the threshold
-2:19 Is double descent special to neural nets?
-2:36 The plan
-2:56 Two kinds of data
-3:44 Many weak signals: locating a phone
-4:25 What "mis-specified" means
-4:56 The experiment: a grab bag of columns
-5:35 Results: well-specified vs. mis-specified
-6:25 Why it works
-7:15 Practical advice, without the math
-7:52 Try it yourself
+1:50 Researchers asked: why?
+2:03 Far past the threshold
+2:16 Is double descent special to neural nets?
+2:33 The plan
+2:53 Two kinds of data
+3:41 Many weak signals: locating a phone
+4:22 What "mis-specified" means
+4:53 The experiment: a grab bag of columns
+5:32 Results: well-specified vs. mis-specified
+6:22 Why it works
+7:12 Practical advice, without the math
+7:49 Try it yourself
 
 Data: the classic mtcars data set (32 cars). Each model is trained on 10 randomly chosen cars to predict fuel efficiency (mpg) and tested on the other 22, averaged over 1,000 random splits.
 
@@ -79,7 +79,7 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 ```
 
 Before pasting, check:
-- **Chapter times** match the final render. They're from the 8:23 render of 2026-11-19; recompute
+- **Chapter times** match the final render. They're from the 8:20 render of 2026-11-19; recompute
   after any change (see "Recomputing chapters").
 - **The corrected-split sentence** is optional; it's there so a reader who runs the R code and
   gets a different blue curve isn't confused (see `../blog-errata.md`, item 1). Drop it once the
