@@ -194,3 +194,4 @@ Fixes for small net → AlexNet:
   80.4% top-5 on ImageNet vs. AlexNet's 83.6%); Roadmap box starts "**One** reason more parameters
   can help" and the narration says "Here's one reason, among several"; the spotlight plug is "The
   previous video visualizes why."
+- 2026-11-19: AlexNet caveat is a silent footnote under the result line (2.5 s to read), not spoken (option A).

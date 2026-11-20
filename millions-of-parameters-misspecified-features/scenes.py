@@ -290,10 +290,10 @@ class DeepNets(BlogScene):
                    T(r"result: \textbf{won by a wide margin}", 30, TEST_COLOR)).arrange(RIGHT, buff=0.4),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
         alex[0].to_edge(UP, buff=1.15)
-        alex[2].move_to(DOWN * 2.25)
+        alex[2].move_to(DOWN * 1.3)
         footnote = T(r"AlexNet used dropout and data augmentation. Networks trained later\\"
                      r"without such techniques still generalized nearly as well (Zhang et al., 2017).", 24, GREY_B
-                     ).move_to(DOWN * 1.3)
+                     ).next_to(alex[2], DOWN, buff=0.3)
         with self.voiceover(
             "Deep learning ran that experiment. Researchers moved from simple neural nets, with one "
             "layer and a few neurons, <bookmark mark='g'/>to deep nets with many layers, "
@@ -326,15 +326,13 @@ class DeepNets(BlogScene):
         self.wait(1.2)  # let the to-scale strip sink in
         with self.voiceover(
             "Researchers believed such deep nets were doomed to overfit. "
-            "<bookmark mark='w'/>Instead, AlexNet won a major contest by a wide margin. "
-            "<bookmark mark='n'/>AlexNet used tricks like dropout, but networks trained later without "
-            "such techniques did nearly as well."
+            "<bookmark mark='w'/>Instead, AlexNet won a major contest by a wide margin."
         ):
             self.play(FadeIn(alex[2][0], shift=UP * 0.15))
             self.wait_until_bookmark("w")
             self.play(FadeIn(alex[2][1], shift=UP * 0.15))
-            self.wait_until_bookmark("n")
-            self.play(FadeIn(footnote))
+        self.play(FadeIn(footnote))   # silent footnote, with a moment to read it
+        self.wait(2.5)
         self.wait(0.5)
 
 
