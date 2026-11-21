@@ -11,7 +11,7 @@ interpolation threshold"), `[PART1]`, `[PART2]` = the earlier videos' YouTube li
 
 | What | File |
 |---|---|
-| Video | `../media/double_descent_draft_1080p60.mp4` (11:23, 1080p60, ends with the series card) |
+| Video | `../media/double_descent_draft_1080p60.mp4` (9:39, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -27,7 +27,7 @@ linear regression: why the spike, and how to escape it"
 ```
 Many have heard of double descent in deep neural networks. The same phenomenon shows up in plain linear regression, and there we can see exactly why it happens.
 
-Test error spikes right where the number of parameters equals the number of training rows: the interpolation threshold. This video reproduces that on the classic mtcars data set, moves the spike at will by changing the number of training rows, and then shows why. With exactly as many equations as unknowns, there is one exact solution, bound to follow the noise. With more equations, least squares balances the misses; with fewer, the minimum-norm rule picks the smallest weights. Finally: ridge regression, the cheap escape from the shackles.
+Test error spikes right where the number of parameters equals the number of training rows: the interpolation threshold. This video reproduces that on the classic mtcars data set, moves the spike at will by changing the number of training rows, and then shows why. With exactly as many equations as unknowns, there is one exact solution, bound to follow the noise. With more equations, least squares balances the misses; with fewer, the point closest to the origin has the smallest weights. Finally: ridge regression, the cheap escape from the shackles.
 
 Part 3 of a series on why huge models can avoid overfitting.
 Part 1, Spotlight on the bias-variance trade-off: [PART1]
@@ -40,13 +40,11 @@ Chapters
 2:02 Why six columns? The interpolation threshold
 3:08 Moving the spike
 3:51 Three cases: too many, exactly enough, too few equations
-5:24 Underparameterized: least squares chooses
-6:15 Overparameterized: the smallest weights
-7:12 At the threshold, the weights blow up
-7:59 The escape: charge for big weights
-8:57 Ridge turns the shackles into springs
-9:32 Ridge on the car data
-10:09 What we learned
+5:26 At the threshold, the weights blow up
+6:13 The escape: charge for big weights
+7:12 Ridge turns the shackles into springs
+7:48 Ridge on the car data
+8:25 What we learned
 
 Data: the classic mtcars data set (32 cars) plus 20 columns of random noise. Each model is a plain linear regression trained on a few random cars with a random subset of the columns, and tested on the rest, averaged over 1,000 random splits. Error is root mean squared error (RMSE), like the earlier videos.
 
@@ -65,7 +63,7 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 ```
 
 Before pasting, check:
-- **Chapter times** match the 11:23 render of 2026-11-20. Recompute after any change (below).
+- **Chapter times** match the 9:39 render of 2026-11-20. Recompute after any change (below).
 - **Error measure:** the post's figures use MAE until updated. If they still do when you upload, add:
   "The post's figures use mean absolute error; the curves have the same shape."
 
@@ -91,8 +89,8 @@ bias variance tradeoff, machine learning, statistics, linear algebra, mtcars, ma
 From the repo root, after a 1080p render:
 
 ```sh
-t=0; for n in Title ColdOpen Roadmap Setup DoubleDescent MovingSpike ThreeCases Underparameterized \
-  Overparameterized Weights Ridge1D RidgeShackles RidgeData Conclusion; do
+t=0; for n in Title ColdOpen Roadmap Setup DoubleDescent MovingSpike ThreeCases \
+  Weights Ridge1D RidgeShackles RidgeData Conclusion; do
   d=$(ffprobe -v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 \
     double-descent-interpolation-threshold/media/videos/scenes/1080p60/$n.mp4)
   printf "%s %d:%02d\n" $n $((${t%.*}/60)) $((${t%.*}%60)); t=$(echo "$t+$d" | bc); done

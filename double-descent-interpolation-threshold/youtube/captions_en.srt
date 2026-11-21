@@ -11,27 +11,27 @@ Many have heard of double descent in deep neural networks.
 But the same phenomenon shows up in plain linear regression.
 
 4
-00:00:12,987 --> 00:00:16,892
+00:00:12,991 --> 00:00:16,896
 Here's a linear regression predicting the fuel efficiency of cars.
 
 5
-00:00:16,992 --> 00:00:19,563
+00:00:16,996 --> 00:00:19,567
 As we give it more and more columns of data,
 
 6
-00:00:19,663 --> 00:00:23,265
+00:00:19,667 --> 00:00:23,269
 its test error creeps up, then explodes, and then, strangely,
 
 7
-00:00:23,365 --> 00:00:26,543
+00:00:23,369 --> 00:00:26,547
 it falls again, ending up lower than where it started.
 
 8
-00:00:27,228 --> 00:00:30,476
+00:00:27,245 --> 00:00:30,493
 This is double descent. And because it's plain linear
 
 9
-00:00:30,576 --> 00:00:33,824
+00:00:30,593 --> 00:00:33,841
 regression, we can see exactly why the spike happens.
 
 10
@@ -87,63 +87,63 @@ miles per gallon. In a linear regression, each column gets one weight,
 so the number of columns sets the number of parameters.
 
 23
-00:01:32,049 --> 00:01:36,327
+00:01:32,045 --> 00:01:36,323
 We want to push the number of parameters past the number of training
 
 24
-00:01:36,427 --> 00:01:40,254
+00:01:36,423 --> 00:01:40,249
 rows, so we add 20 columns of pure random noise, and train on
 
 25
-00:01:40,354 --> 00:01:44,374
+00:01:40,349 --> 00:01:44,369
 just 7 cars, testing on the other 25. Each round, the model also
 
 26
-00:01:44,474 --> 00:01:48,622
+00:01:44,469 --> 00:01:48,618
 gets a random subset of the columns. That's how we dial the number
 
 27
-00:01:48,722 --> 00:01:52,807
+00:01:48,718 --> 00:01:52,803
 of parameters up and down. Then we repeat it a thousand times and
 
 28
-00:01:52,907 --> 00:01:58,086
+00:01:52,903 --> 00:01:58,081
 average. Noise columns are also where Dar and colleagues found double descent most
 
 29
-00:01:58,186 --> 00:02:02,141
+00:01:58,181 --> 00:02:02,137
 likely: a little real signal, hidden among many noisy features.
 
 30
-00:02:03,333 --> 00:02:06,580
+00:02:03,317 --> 00:02:06,564
 Here's the result, the curve from the start. Test error
 
 31
-00:02:06,680 --> 00:02:09,867
+00:02:06,664 --> 00:02:09,851
 rises at first. Then, at six columns, it explodes, and
 
 32
-00:02:09,967 --> 00:02:12,545
+00:02:09,951 --> 00:02:12,529
 after the spike it falls, and keeps falling.
 
 33
-00:02:13,228 --> 00:02:17,736
+00:02:13,229 --> 00:02:17,736
 Why six? Look at training error, in orange. At six columns it
 
 34
-00:02:17,836 --> 00:02:22,796
+00:02:17,836 --> 00:02:22,797
 drops to zero: the model fits all 7 training cars perfectly. Linear
 
 35
-00:02:22,896 --> 00:02:28,159
+00:02:22,897 --> 00:02:28,159
 regression also fits an intercept, so six columns plus one intercept is
 
 36
-00:02:28,259 --> 00:02:33,144
+00:02:28,259 --> 00:02:33,145
 seven parameters, for seven rows. Seven equations, seven unknowns.
 
 37
-00:02:33,228 --> 00:02:37,943
+00:02:33,229 --> 00:02:37,943
 That point, where parameters equal training rows, is the interpolation
 
 38
@@ -155,7 +155,7 @@ threshold. To its left, the model is underparameterized: it can't
 fit the training data exactly. To its right, it's overparameterized,
 
 40
-00:02:47,190 --> 00:02:50,528
+00:02:47,190 --> 00:02:50,529
 with many ways to fit the training data perfectly.
 
 41
@@ -171,450 +171,358 @@ ratio: parameters, p, divided by training rows, N. Below one,
 underparameterized. Exactly one, the interpolation threshold. Above one, overparameterized.
 
 44
-00:03:08,967 --> 00:03:13,203
+00:03:08,933 --> 00:03:13,169
 If the spike really comes from N equations in N unknowns, we should
 
 45
-00:03:13,303 --> 00:03:17,021
+00:03:13,269 --> 00:03:16,987
 be able to move it. Train on just three rows, and the spike
 
 46
-00:03:17,121 --> 00:03:21,875
+00:03:17,087 --> 00:03:21,841
 lands at two columns: two columns plus the intercept make three parameters.
 
 47
-00:03:21,971 --> 00:03:27,031
+00:03:21,941 --> 00:03:27,001
 Now add a row. With four training rows, where will the spike land?
 
 48
-00:03:29,921 --> 00:03:34,629
+00:03:29,891 --> 00:03:34,599
 Three columns, because three columns plus the intercept make four
 
 49
-00:03:34,729 --> 00:03:38,772
+00:03:34,699 --> 00:03:38,742
 parameters, for four rows. Five rows: spike at four. Six
 
 50
-00:03:38,872 --> 00:03:42,545
+00:03:38,842 --> 00:03:42,515
 rows, spike at five. Seven rows, spike at six. Each
 
 51
-00:03:42,645 --> 00:03:46,466
+00:03:42,615 --> 00:03:46,436
 extra training row pushes the spike one column to the
 
 52
-00:03:46,566 --> 00:03:50,461
+00:03:46,536 --> 00:03:50,431
 right. We control the interpolation threshold at will.
 
 53
-00:03:51,850 --> 00:03:55,446
+00:03:51,800 --> 00:03:55,396
 That's the evidence. Now, why does the spike happen?
 
 54
-00:03:56,733 --> 00:04:00,663
+00:03:56,683 --> 00:04:00,613
 Think back to algebra class, solving for two unknowns. Here
 
 55
-00:04:00,763 --> 00:04:04,488
+00:04:00,713 --> 00:04:04,438
 the unknowns are a model's two weights, w-one and w-two,
 
 56
-00:04:04,588 --> 00:04:07,289
+00:04:04,538 --> 00:04:07,239
 and each equation is a line in the plane.
 
 57
-00:04:07,389 --> 00:04:11,945
-With more equations than unknowns, the lines don't all meet, so there's
+00:04:07,333 --> 00:04:11,990
+With more equations than unknowns, the lines don't all meet, so there's no
 
 58
-00:04:12,045 --> 00:04:16,797
-no exact solution. Least squares picks the point where the misses balance,
+00:04:12,090 --> 00:04:16,940
+exact solution. Least squares picks the point where the misses balance, as if
 
 59
-00:04:16,897 --> 00:04:20,863
-as if springs pulled it toward each line. With exactly as many
+00:04:17,040 --> 00:04:22,018
+springs pulled it toward each line. With exactly as many equations as unknowns,
 
 60
-00:04:20,963 --> 00:04:25,518
-equations as unknowns, two lines cross at exactly one point. No choice.
+00:04:22,118 --> 00:04:26,711
+two lines cross at exactly one point. No choice. And with fewer equations
 
 61
-00:04:25,618 --> 00:04:29,846
-And with fewer equations than unknowns, every point on the line is
+00:04:26,811 --> 00:04:30,954
+than unknowns, every point on the line is a solution, so the point
 
 62
-00:04:29,946 --> 00:04:33,650
-a solution, so we're free to pick one. A natural choice is
+00:04:31,054 --> 00:04:35,132
+could be anywhere along it, and we're free to pick one. A natural
 
 63
-00:04:33,750 --> 00:04:37,584
-the one closest to the origin: grow a circle from the origin
+00:04:35,232 --> 00:04:39,182
+choice is the one closest to the origin: grow a circle from the
 
 64
-00:04:37,684 --> 00:04:39,617
-until it just touches the line.
+00:04:39,282 --> 00:04:41,625
+origin until it just touches the line.
 
 65
-00:04:39,706 --> 00:04:44,424
+00:04:41,716 --> 00:04:46,434
 Now add noise. Real measurements wobble, so each line wobbles a little.
 
 66
-00:04:44,524 --> 00:04:49,649
+00:04:46,534 --> 00:04:51,660
 Watch the chosen points. With extra equations, the springs stretch and relax,
 
 67
-00:04:49,749 --> 00:04:54,603
+00:04:51,760 --> 00:04:56,614
 but the least-squares point barely moves: it averages the noise out. With
 
 68
-00:04:54,703 --> 00:04:59,150
+00:04:56,714 --> 00:05:01,161
 extra unknowns, the circle keeps touching the line as it shifts, so
 
 69
-00:04:59,250 --> 00:05:04,104
+00:05:01,261 --> 00:05:06,115
 the closest point barely moves either. But with exactly as many equations
 
 70
-00:05:04,204 --> 00:05:08,855
+00:05:06,215 --> 00:05:10,865
 as unknowns, there's no choice: the one solution is wherever the lines
 
 71
-00:05:08,955 --> 00:05:13,334
+00:05:10,965 --> 00:05:15,344
 cross. When the lines are nearly parallel, as they often are right
 
 72
-00:05:13,434 --> 00:05:17,541
+00:05:15,444 --> 00:05:19,552
 at the threshold, a tiny wobble sends it flying. Those are the
 
 73
-00:05:17,641 --> 00:05:21,342
+00:05:19,652 --> 00:05:23,352
 shackles: one exact solution, bound to follow the noise.
 
 74
-00:05:25,050 --> 00:05:31,020
-Let's look at each case up close, with just one unknown, a single weight
-
-75
-00:05:31,120 --> 00:05:38,271
-w. First, the underparameterized case: two equations, ten equals two w, and ten equals
-
-76
-00:05:38,371 --> 00:05:42,824
-five w. The first says w is 5, the second says w is 2.
-
-77
-00:05:42,924 --> 00:05:47,630
-No w satisfies both. So which w best captures the signal?
-
-78
-00:05:48,716 --> 00:05:53,077
-Ordinary least squares scores every candidate w by its residual sum
-
-79
-00:05:53,177 --> 00:05:56,872
-of squares: square each equation's miss, and add them up.
-
-80
-00:05:56,966 --> 00:06:00,888
-Slide w along, and the RSS bottoms out at 140 over
-
-81
-00:06:00,988 --> 00:06:04,828
-58, about 2.41. No w is a true solution, but this
-
-82
-00:06:04,928 --> 00:06:10,297
-one gets closest. Without an exact solution, the analyst has freedom
-
-83
-00:06:10,397 --> 00:06:14,962
-to choose a method, and a good method can generalize well.
-
-84
-00:06:16,150 --> 00:06:22,344
-Now the overparameterized case: one equation, two unknowns, the weights w-one
-
-85
-00:06:22,444 --> 00:06:27,249
-and w-two. Ten equals two w-one plus four w-two. Every point
-
-86
-00:06:27,349 --> 00:06:32,072
-on this line is an exact solution: infinitely many of them,
-
-87
-00:06:32,172 --> 00:06:34,770
-and every one has an RSS of zero.
-
-88
-00:06:34,866 --> 00:06:39,141
-So RSS can't help us choose. But having so many solutions is good
-
-89
-00:06:39,241 --> 00:06:43,382
-news: it gives us the freedom to pick one with some other rule.
-
-90
-00:06:43,466 --> 00:06:47,547
-A common rule: pick the solution closest to the origin, the one
-
-91
-00:06:47,647 --> 00:06:52,658
-with the smallest weights, measured by w-one squared plus w-two squared. Grow
-
-92
-00:06:52,758 --> 00:06:56,374
-a circle from the origin until it just touches the line.
-
-93
-00:06:56,466 --> 00:06:59,305
-It touches at w-one equals 1, w-two equals 2:
-
-94
-00:06:59,405 --> 00:07:04,334
-the minimum-norm solution. The Moore-Penrose pseudoinverse finds it directly,
-
-95
-00:07:04,434 --> 00:07:08,579
-and it's what scikit-learn's linear regression returns when there
-
-96
-00:07:08,679 --> 00:07:12,302
-are more columns than rows. Small weights. Remember that.
-
-97
-00:07:12,900 --> 00:07:15,849
+00:05:26,467 --> 00:05:29,416
 Back to the cars. On the left is the test error
 
-98
-00:07:15,949 --> 00:07:19,157
+75
+00:05:29,516 --> 00:05:32,724
 from before. On the right is the size of the fitted
 
-99
-00:07:19,257 --> 00:07:22,856
+76
+00:05:32,824 --> 00:05:36,423
 weights, as we add columns, still training on seven rows.
 
-100
-00:07:22,966 --> 00:07:27,503
+77
+00:05:36,533 --> 00:05:41,080
 Same shape. Below the threshold, the weights grow as least squares chases
 
-101
-00:07:27,603 --> 00:07:31,823
+78
+00:05:41,180 --> 00:05:45,408
 the data. At six columns, the one forced solution needs huge weights
 
-102
-00:07:31,923 --> 00:07:36,396
+79
+00:05:45,508 --> 00:05:49,991
 to thread exactly through seven noisy points, and huge weights make wild
 
-103
-00:07:36,496 --> 00:07:41,224
+80
+00:05:50,091 --> 00:05:54,828
 predictions on new cars. Past the threshold, there are infinitely many exact
 
-104
-00:07:41,324 --> 00:07:45,798
-fits, and the minimum-norm rule picks the one with the smallest weights,
+81
+00:05:54,928 --> 00:05:59,984
+fits, and the closest-to-the-origin rule picks the one with the smallest weights,
 
-105
-00:07:45,898 --> 00:07:48,402
+82
+00:06:00,084 --> 00:06:02,593
 smaller and smaller as columns are added.
 
-106
-00:07:48,500 --> 00:07:52,184
+83
+00:06:02,683 --> 00:06:06,367
 It's a little ironic. In algebra class, N equations
 
-107
-00:07:52,284 --> 00:07:55,151
+84
+00:06:06,467 --> 00:06:09,335
 in N unknowns is the nice case, with one
 
-108
-00:07:55,251 --> 00:07:58,936
+85
+00:06:09,435 --> 00:06:13,119
 clean answer. With noisy data, it's the worst case.
 
-109
-00:08:00,333 --> 00:08:02,081
+86
+00:06:14,517 --> 00:06:16,265
 Finally, the escape.
 
-110
-00:08:02,766 --> 00:08:06,397
+87
+00:06:16,950 --> 00:06:20,581
 At the threshold, the weights blow up. So here's a cheaper
 
-111
-00:08:06,497 --> 00:08:10,000
+88
+00:06:20,681 --> 00:06:24,184
 way out of the shackles: charge a price for big weights.
 
-112
-00:08:10,100 --> 00:08:14,246
+89
+00:06:24,284 --> 00:06:28,430
 That's ridge regression. It minimizes the RSS plus alpha times the
 
-113
-00:08:14,346 --> 00:08:18,363
+90
+00:06:28,530 --> 00:06:32,547
 squared size of the weights, trading a little training error for
 
-114
-00:08:18,463 --> 00:08:21,194
+91
+00:06:32,647 --> 00:06:35,378
 smaller weights. We'll use alpha equals one.
 
-115
-00:08:21,283 --> 00:08:27,352
+92
+00:06:35,467 --> 00:06:41,536
 Take the simplest shackled case: one equation, one unknown weight, ten equals
 
-116
-00:08:27,452 --> 00:08:31,518
+93
+00:06:41,636 --> 00:06:45,702
 two w. Its one exact solution is w equals 5, and the
 
-117
-00:08:31,618 --> 00:08:36,726
+94
+00:06:45,802 --> 00:06:50,910
 RSS, in orange, is zero only there. The penalty, w squared, pulls
 
-118
-00:08:36,826 --> 00:08:42,015
+95
+00:06:51,010 --> 00:06:56,199
 toward zero. Their sum, in yellow, has its minimum somewhere else.
 
-119
-00:08:42,099 --> 00:08:45,945
+96
+00:06:56,283 --> 00:07:00,129
 The ridge minimum is at w equals 4. Ridge has pulled the weight
 
-120
-00:08:46,045 --> 00:08:50,330
+97
+00:07:00,229 --> 00:07:04,514
 from 5 toward zero. It no longer fits the equation exactly, and that's
 
-121
-00:08:50,430 --> 00:08:54,401
+98
+00:07:04,614 --> 00:07:08,585
 the point: if the 10 was a noisy measurement, the model no longer
 
-122
-00:08:54,501 --> 00:08:57,407
+99
+00:07:08,685 --> 00:07:11,591
 has to absorb all of that noise into its weight.
 
-123
-00:08:58,600 --> 00:09:02,888
-Back to the shackled case: two equations, two unknown weights. On
+100
+00:07:12,783 --> 00:07:17,364
+Back to the shackled case: two equations, two unknown weights. On the
 
-124
-00:09:02,988 --> 00:09:06,940
-the left, the exact solution, locked to the crossing. On the
+101
+00:07:17,464 --> 00:07:22,114
+left, the exact solution, locked to the crossing. On the right, ridge.
 
-125
-00:09:07,040 --> 00:09:11,261
-right, ridge. The penalty acts like one more spring, pulling the
+102
+00:07:22,214 --> 00:07:26,796
+The penalty acts like one more spring, pulling the weights toward the
 
-126
-00:09:11,361 --> 00:09:15,312
-weights toward the origin. Now the point doesn't have to sit
+103
+00:07:26,896 --> 00:07:31,274
+origin. Now the point doesn't have to sit exactly on the crossing,
 
-127
-00:09:15,412 --> 00:09:18,756
-exactly on the crossing: it balances all the pulls.
+104
+00:07:31,374 --> 00:07:34,667
+marked by the red ring: it balances all the pulls.
 
-128
-00:09:18,850 --> 00:09:22,285
+105
+00:07:34,766 --> 00:07:38,202
 Now add the same noise. The exact solution swings
 
-129
-00:09:22,385 --> 00:09:26,254
+106
+00:07:38,302 --> 00:07:42,170
 far along the nearly parallel lines. The ridge solution
 
-130
-00:09:26,354 --> 00:09:29,646
+107
+00:07:42,270 --> 00:07:45,562
 barely moves. The shackles have become springs.
 
-131
-00:09:32,850 --> 00:09:35,199
+108
+00:07:48,767 --> 00:07:51,116
 Does it help on real data? Here's the
 
-132
-00:09:35,299 --> 00:09:39,832
+109
+00:07:51,216 --> 00:07:55,749
 seven-row cars-plus-noise experiment again. Ordinary least squares, in
 
-133
-00:09:39,932 --> 00:09:42,878
+110
+00:07:55,849 --> 00:07:58,795
 orange, spikes at the interpolation threshold.
 
-134
-00:09:42,983 --> 00:09:46,755
+111
+00:07:58,895 --> 00:08:02,667
 Ridge regression, in blue, has no spike at all. Its error
 
-135
-00:09:46,855 --> 00:09:51,715
+112
+00:08:02,767 --> 00:08:07,627
 falls steadily as columns are added. Regularization removed the shackles.
 
-136
-00:09:51,800 --> 00:09:56,043
+113
+00:08:07,710 --> 00:08:11,954
 Zoom in, and ridge is lower than ordinary least squares at nearly
 
-137
-00:09:56,143 --> 00:10:00,720
+114
+00:08:12,054 --> 00:08:16,631
 every size up to about twenty-five columns. After that, both level off
 
-138
-00:10:00,820 --> 00:10:05,464
+115
+00:08:16,731 --> 00:08:21,375
 near 4.9 miles per gallon. Far past the threshold, plain least squares,
 
-139
-00:10:05,564 --> 00:10:09,340
+116
+00:08:21,475 --> 00:08:25,250
 with its minimum-norm solutions, has caught up with ridge.
 
-140
-00:10:10,533 --> 00:10:13,866
+117
+00:08:26,450 --> 00:08:29,783
 So what did we learn? First, double descent isn't just a
 
-141
-00:10:13,966 --> 00:10:18,280
+118
+00:08:29,883 --> 00:08:34,197
 neural net phenomenon. Plain linear regression shows it too. Second, the
 
-142
-00:10:18,380 --> 00:10:22,266
+119
+00:08:34,297 --> 00:08:38,183
 error spike sits where the number of parameters equals the number
 
-143
-00:10:22,366 --> 00:10:25,025
+120
+00:08:38,283 --> 00:08:40,942
 of training rows, and we can move it at will.
 
-144
-00:10:25,116 --> 00:10:28,860
+121
+00:08:41,033 --> 00:08:44,777
 Third, the reason: N equations in N unknowns have exactly
 
-145
-00:10:28,960 --> 00:10:32,636
+122
+00:08:44,877 --> 00:08:48,553
 one solution, so there's no freedom to avoid fitting the
 
-146
-00:10:32,736 --> 00:10:36,143
+123
+00:08:48,653 --> 00:08:52,060
 noise. With fewer parameters or many more, we get to
 
-147
-00:10:36,243 --> 00:10:39,920
+124
+00:08:52,160 --> 00:08:55,837
 choose, with least squares or the minimum-norm solution.
 
-148
-00:10:40,016 --> 00:10:44,332
+125
+00:08:55,933 --> 00:09:00,249
 And fourth, regularization is the cheap way to break the shackles, though
 
-149
-00:10:44,432 --> 00:10:48,265
+126
+00:09:00,349 --> 00:09:04,182
 it takes a savvy analyst to tune. Double descent is the expensive
 
-150
-00:10:48,365 --> 00:10:51,774
+127
+00:09:04,282 --> 00:09:07,691
 way. It takes lots of data and compute, but when it works,
 
-151
-00:10:51,874 --> 00:10:55,828
+128
+00:09:07,791 --> 00:09:11,745
 as in today's giant neural nets, more parameters just keep helping.
 
-152
-00:10:56,416 --> 00:10:59,747
+129
+00:09:12,333 --> 00:09:15,695
 The code for these experiments is on the author's GitHub,
 
-153
-00:10:59,847 --> 00:11:02,878
+130
+00:09:15,795 --> 00:09:18,854
 linked in the description, so you can move the spike
 
-154
-00:11:02,978 --> 00:11:06,309
-yourself. It's based on the paper by Dar, Muthukumar, and
+131
+00:09:18,954 --> 00:09:22,499
+yourself. It's inspired by the paper by Dar, Muthukumar, and
 
-155
-00:11:06,409 --> 00:11:10,644
+132
+00:09:22,599 --> 00:09:26,873
 Baraniuk, A Farewell to the Bias-Variance Tradeoff? Thanks for watching.
 

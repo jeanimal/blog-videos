@@ -676,6 +676,17 @@ class ThreeCases(DDScene):
             pos = pos + vel * dt_b
         path = np.array(path)
 
+        slide = ValueTracker(0)
+        settle_r = ValueTracker(0)   # 0: sliding along the line, unsure; 1: settled where the circle touches
+        a_, b_, _ = self.A
+        along = np.array([b_, -a_]) / np.hypot(a_, b_)
+
+        def right_dot_pos():
+            P = chosen_point(2)
+            Q = P + 1.5 * np.sin(0.9 * slide.get_value() + 0.6) * along
+            s_ = settle_r.get_value()
+            return s_ * P + (1 - s_) * Q
+
         def left_dot_pos():
             P = chosen_point(0)
             k = min(int(wander.get_value() / dt_b), len(path) - 1)
@@ -693,8 +704,11 @@ class ThreeCases(DDScene):
 
         point_colors = [HIGHLIGHT, RED, HIGHLIGHT]
         lines = [always_redraw(lambda i=i: lines_for(i)) for i in range(3)]
-        points = [always_redraw(lambda i=i: Dot(planes[i].c2p(*(left_dot_pos() if i == 0 else chosen_point(i))),
-                                                color=point_colors[i], radius=0.09)) for i in range(3)]
+        def dot_pos(i):
+            return left_dot_pos() if i == 0 else right_dot_pos() if i == 2 else chosen_point(i)
+
+        points = [always_redraw(lambda i=i: Dot(planes[i].c2p(*dot_pos(i)), color=point_colors[i], radius=0.09))
+                  for i in range(3)]
         # Middle panel: a closed padlock chained to the one exact solution.
         lock = always_redraw(lambda: padlock(open_=False, scale=0.55).next_to(points[1], UR, buff=0.05))
         spring_group = always_redraw(springs)
@@ -723,6 +737,7 @@ class ThreeCases(DDScene):
 
         if self.STILL:
             settle.set_value(1)
+            settle_r.set_value(1)
             circle_r.set_value(abs(self.A[2]) / a_norm)
             circle.update()
             for m in (*points, spring_group, lock):
@@ -737,7 +752,8 @@ class ThreeCases(DDScene):
             "With <bookmark mark='p1'/>exactly as many equations as unknowns, two lines cross at "
             "exactly one point. No choice. "
             "And with <bookmark mark='p0'/>fewer equations than unknowns, every point on the line "
-            "is a solution, so we're free to pick one. A natural choice is the one "
+            "is a solution, so the point could be anywhere along it, and we're free to pick one. "
+            "A natural choice is the one "
             "<bookmark mark='grow'/>closest to the origin: grow a circle from the origin until it "
             "just touches the line."
         ):
@@ -755,11 +771,16 @@ class ThreeCases(DDScene):
                     self.play(settle.animate.set_value(1), run_time=1.6, rate_func=rate_functions.ease_out_back)
                     wander.clear_updaters()
                 elif i == 2:
-                    self.play(FadeIn(captions[i][0]), FadeIn(captions[i][1]), run_time=0.8)
+                    slide.add_updater(lambda m, dt: m.increment_value(dt))
+                    self.add(slide)
+                    self.play(FadeIn(points[2], scale=2), FadeIn(captions[i][0]), FadeIn(captions[i][1]), run_time=0.8)
                     self.wait_until_bookmark("grow")
                     self.add(circle)
-                    self.play(circle_r.animate.set_value(abs(noisy(self.A, 0)[2]) / a_norm), run_time=2)
-                    self.play(FadeIn(points[i], scale=2), FadeIn(captions[i][2]), run_time=0.8)
+                    r_touch = abs(eqs_now(2)[0][2]) / np.hypot(*eqs_now(2)[0][:2])
+                    self.play(circle_r.animate.set_value(r_touch), run_time=2)
+                    self.play(settle_r.animate.set_value(1), FadeIn(captions[i][2]), run_time=1.2,
+                              rate_func=rate_functions.ease_out_back)
+                    slide.clear_updaters()
                 else:
                     self.play(FadeIn(points[i], scale=2), FadeIn(captions[i][0]), FadeIn(captions[i][1]),
                               FadeIn(captions[i][2]), FadeIn(lock), run_time=0.8)
@@ -945,7 +966,7 @@ class Weights(DDScene):
             "At <bookmark mark='peak'/>six columns, the one forced solution needs huge weights to "
             "thread exactly through seven noisy points, and huge weights make wild predictions "
             "on new cars. <bookmark mark='past'/>Past the threshold, there are infinitely many "
-            "exact fits, and the minimum-norm rule picks the one with the smallest weights, "
+            "exact fits, and the closest-to-the-origin rule picks the one with the smallest weights, "
             "smaller and smaller as columns are added."
         ):
             self.wait_until_bookmark("peak")
@@ -1146,7 +1167,8 @@ class RidgeShackles(DDScene):
                         for pl in planes])
         caps = VGroup(
             VGroup(T("exact solution", 28, RED), T("shackled to the crossing", 28, GREY_B)),
-            VGroup(T(r"ridge, $\alpha = 1$", 28, HIGHLIGHT), T("one more spring, to the origin", 28, GREY_B)),
+            VGroup(T(r"ridge, $\alpha = 1$", 28, HIGHLIGHT), T("one more spring, to the origin", 28, GREY_B),
+                   T("red ring: where the lines cross", 26, RED)),
         )
         for cap, pl in zip(caps, planes):
             cap.arrange(DOWN, buff=0.06).next_to(pl, DOWN, buff=0.15)
@@ -1180,16 +1202,20 @@ class RidgeShackles(DDScene):
         lock = always_redraw(lambda: padlock(open_=False, scale=0.55).next_to(red, UR, buff=0.05))
         yellow = always_redraw(lambda: Dot(planes[1].c2p(*ridge()), color=HIGHLIGHT, radius=0.09))
         springs_r = always_redraw(ridge_springs)
+        # Mark where the two lines cross in the ridge panel, so it's clear the ridge point leaves it.
+        crossing = always_redraw(lambda: Circle(radius=0.11, color=RED, stroke_width=3).move_to(planes[1].c2p(*exact())))
         origin = Dot(planes[1].c2p(0, 0), color=HIGHLIGHT, radius=0.06)
         with self.voiceover(
             "Back to the shackled case: two equations, two unknown weights. On the left, the exact "
             "solution, locked to the crossing. <bookmark mark='r'/>On the right, ridge. The penalty "
             "acts like one more spring, pulling the weights toward the origin. Now the point "
-            "doesn't have to sit exactly on the crossing: it balances all the pulls."
+            "doesn't have to sit exactly on the crossing, marked by the red ring: it balances all "
+            "the pulls."
         ):
             self.play(Create(planes[0]), FadeIn(labs[0]), FadeIn(lines_l), FadeIn(red), FadeIn(lock), FadeIn(caps[0]))
             self.wait_until_bookmark("r")
-            self.play(Create(planes[1]), FadeIn(labs[1]), FadeIn(lines_r), FadeIn(origin), FadeIn(caps[1]))
+            self.play(Create(planes[1]), FadeIn(labs[1]), FadeIn(lines_r), FadeIn(origin), FadeIn(caps[1]),
+                      FadeIn(crossing))
             self.add(springs_r)
             self.play(FadeIn(yellow, scale=2))
         traces = VGroup(TracedPath(red.get_center, stroke_color=RED, stroke_width=2.5, stroke_opacity=0.8),
@@ -1277,7 +1303,8 @@ class Conclusion(DDScene):
                             background_line_style={"stroke_opacity": 0.2})
         l1 = clipped_line(plane, 2, 4, 10, BLUE, (-0.5, 4.5), (-0.5, 3.5))
         l2 = clipped_line(plane, 2.5, 4, 11, TEAL, (-0.5, 4.5), (-0.5, 3.5))
-        p3 = VGroup(plane, l1, l2, Dot(plane.c2p(2, 1.5), color=RED, radius=0.07))
+        x_dot = Dot(plane.c2p(2, 1.5), color=RED, radius=0.07)
+        p3 = VGroup(plane, l1, l2, x_dot, padlock(open_=False, scale=0.45).next_to(x_dot, UR, buff=0.04))
 
         ax4 = self.mini_axes(14)
         p4 = VGroup(ax4, self.dots(ax4, cols, d["test"], OLS_COLOR, y_cap=14, radius=0.035),
@@ -1320,12 +1347,12 @@ class Conclusion(DDScene):
 
         end = VGroup(
             T(r"Code: \texttt{github.com/jeanimal/double\_descent\_dar}", 36),
-            T(r"Based on: Dar, Muthukumar \& Baraniuk (2021),\\"
+            T(r"Inspired by: Dar, Muthukumar \& Baraniuk (2021),\\"
               r"\emph{A Farewell to the Bias-Variance Tradeoff?}", 32),
         ).arrange(DOWN, buff=0.6)
         with self.voiceover(
             "The code for these experiments is on the author's GitHub, linked in the description, so you can move the spike yourself. "
-            "It's based on the paper by Dar, Muthukumar, and Baraniuk, "
+            "It's inspired by the paper by Dar, Muthukumar, and Baraniuk, "
             "A Farewell to the Bias-Variance Tradeoff? Thanks for watching."
         ):
             self.play(FadeOut(cells))
@@ -1364,6 +1391,6 @@ class SocialSquare(Thumbnail):
 
 
 SCENE_ORDER = [
-    Title, ColdOpen, Roadmap, Setup, DoubleDescent, MovingSpike, ThreeCases, Underparameterized,
-    Overparameterized, Weights, Ridge1D, RidgeShackles, RidgeData, Conclusion,
+    Title, ColdOpen, Roadmap, Setup, DoubleDescent, MovingSpike, ThreeCases,
+    Weights, Ridge1D, RidgeShackles, RidgeData, Conclusion,
 ]

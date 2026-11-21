@@ -50,6 +50,11 @@ up exactly that question.
   layouts; series end card; shared voice and join (exact-text captions); thumbnail, social images,
   clip, `youtube/UPLOAD.md`, `social/SOCIAL.md`. Released as `double-descent-draft-5`.
 
+- 2026-11-20 draft 6 (9:39): cut the two drill-down scenes (Underparameterized, Overparameterized);
+  their slide-along-the-line + growing-circle animation moved into the three cases' right panel;
+  red ring marks the crossing in the ridge-springs scene; padlock in the recap's panel 3;
+  "Inspired by" Dar et al. on the last slide. Released as `double-descent-draft-6`.
+
 ## Phase 1: open feedback from `VIDEO_PLAN.md` (2026-10-29)
 
 1. **Visible shackles** in `ThreeCases`: springs (least squares), shackles (exact solution), bead

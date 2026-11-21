@@ -64,12 +64,12 @@ one line at a yellow point that barely moves.
 
 ## Re-cutting the clip
 
-From this folder, after a 1080p render: from "Now add noise" (279.6 s in the 2026-11-20 render) to
-the end of `ThreeCases` (324.35 s). Captions are sliced from `../youtube/captions_en.srt` with the
+From this folder, after a 1080p render: from "Now add noise" (281.66 s in the 2026-11-20 render) to
+the end of `ThreeCases` (326.37 s). Captions are sliced from `../youtube/captions_en.srt` with the
 same offsets.
 
 ```sh
-ffmpeg -ss 279.6 -to 324.35 -i media/double_descent_draft_1080p60.mp4 -map 0:v -map 0:a \
-  -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k -af "afade=t=out:st=44.35:d=0.4" \
+ffmpeg -ss 281.66 -to 326.37 -i media/double_descent_draft_1080p60.mp4 -map 0:v -map 0:a \
+  -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k -af "afade=t=out:st=44.31:d=0.4" \
   -movflags +faststart social/clip_shackles.mp4
 ```
