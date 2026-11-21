@@ -63,8 +63,9 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 
 Before pasting, check:
 - **Chapter times** match the 9:41 render of 2026-11-21. Recompute after any change (below).
-- **Error measure:** the post's figures use MAE until updated. If they still do when you upload, add:
-  "The post's figures use mean absolute error; the curves have the same shape."
+- **Error measure:** the user will switch the post's figures and notebook to RMSE before this video
+  is published (decided 2026-11-21), so no MAE note is needed in the description. If that slips,
+  add: "The post's figures use mean absolute error; the curves have the same shape."
 
 ## Tags
 
