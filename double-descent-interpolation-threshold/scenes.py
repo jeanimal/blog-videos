@@ -329,6 +329,24 @@ class Setup(DDScene):
             self.wait_until_bookmark("feat")
             self.play(Create(feat_box), FadeIn(feat_lab))
 
+        # Before modifying it: plain mtcars is well-specified, and shows the classic U.
+        u = load("u_curve_15rows.csv")
+        uplot = self.error_axes(10.5, 8, 1, 2, x_length=6.5, y_length=3.6).move_to(DOWN * 0.25)
+        uax = uplot[0]
+        udots = self.dots(uax, u["columns"], u["test"], TEST_COLOR)
+        ulab = T("plain mtcars, 15 training rows", 28, TEST_COLOR).next_to(uax.c2p(5.5, 8), DOWN, buff=0.1)
+        with self.voiceover(
+            "On its own, mtcars is a <bookmark mark='ws'/>well-specified data set: every column is a "
+            "real measurement of the car. With fifteen training rows, <bookmark mark='u'/>test error "
+            "traces the classic bias-variance U."
+        ) as tracker:
+            self.play(FadeOut(table, mpg_box, mpg_lab, feat_box, feat_lab), FadeIn(uplot), FadeIn(ulab))
+            self.wait_until_bookmark("u")
+            for dot in udots:
+                self.play(GrowFromCenter(dot), run_time=max(0.15, (tracker.get_remaining_duration() - 0.3) / 10))
+        self.wait(0.4)
+        self.play(FadeOut(uplot, udots, ulab))
+
         # The data as a grid: 32 cars by 10 real + 20 noise columns; 7 rows train.
         real = data_matrix(10, TEST_COLOR)
         noise = data_matrix(20, GREY_D)
@@ -336,7 +354,8 @@ class Setup(DDScene):
         real_lab = T("10 mtcars columns", 28, TEST_COLOR).next_to(real, UP)
         noise_lab = T("+ 20 columns of random noise", 28, GREY_B).next_to(noise, UP).align_to(real_lab, DOWN)
         cars_lab = T("32 cars", 28).rotate(PI / 2).next_to(cols, LEFT, buff=0.25)
-        motive = T(r"Built to match the theory: a little signal, many noisy features", 30, HIGHLIGHT).move_to(UP * 2.65)
+        motive = T(r"Modified to fit the conditions for double descent:\\a little signal, many noisy features",
+                   30, HIGHLIGHT).move_to(UP * 2.6)
         rng = np.random.default_rng(4)
 
         def pick_rows():
@@ -356,15 +375,14 @@ class Setup(DDScene):
         with self.voiceover(
             "Dar and colleagues' theory says when double descent is most likely: a little real "
             "signal, hidden among many noisy features, and more parameters than training rows. "
-            "So we <bookmark mark='build'/>deliberately build that kind of data set. "
+            "So we <bookmark mark='build'/>modify mtcars, on purpose, to fit those conditions. "
             "<bookmark mark='noise'/>We add 20 columns of pure random noise, and "
             "<bookmark mark='rows'/>train on just 7 cars, testing on the other 25. Each round, "
             "the model also gets <bookmark mark='cols'/>a random subset of the columns. That's how "
             "we dial the number of parameters up and down. Then we <bookmark mark='again'/>repeat "
             "it a thousand times and average."
         ):
-            self.play(FadeOut(table, mpg_box, mpg_lab, feat_box, feat_lab),
-                      FadeIn(real, lag_ratio=0.1), FadeIn(real_lab), FadeIn(cars_lab))
+            self.play(FadeIn(real, lag_ratio=0.1), FadeIn(real_lab), FadeIn(cars_lab))
             self.wait_until_bookmark("build")
             self.play(FadeIn(motive, shift=DOWN * 0.15))
             self.wait_until_bookmark("noise")

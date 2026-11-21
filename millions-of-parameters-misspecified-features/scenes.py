@@ -662,13 +662,22 @@ class GrabBag(BlogScene):
         cols = VGroup(*real, *noise).arrange(RIGHT, buff=0.07).shift(DOWN * 0.2)
         real_lab = T("10 mtcars columns", 32, WELL_COLOR).next_to(real, UP)
         model_lab = T("each model: a plain linear regression, not a neural net", 28, GREY_A).move_to(UP * 2.6)
+        # A small copy of the opening chart: plain mtcars is the well-specified data behind the classic U.
+        u0 = load_csv(BV_DATA / "u_curve.csv")
+        u_ax = Axes(x_range=[0, 11, 5], y_range=[0, U_CAP, 8], x_length=3.6, y_length=2.2, tips=False,
+                    axis_config={"include_ticks": False, "stroke_width": 2})
+        u_pts = VGroup(*[Dot(u_ax.c2p(x, min(y, U_CAP)), radius=0.05, color=TEST_COLOR) for x, y in zip(u0["params"], u0["test"])])
+        u_cap = T("plain mtcars: the classic U", 26, WELL_COLOR).next_to(u_ax, DOWN, buff=0.12)
+        mini_u = VGroup(u_ax, u_pts, u_cap).move_to(noise.get_center())
         noise_lab = T("+ 20 columns of pure noise", 32, GREY_B).next_to(noise, UP).align_to(real_lab, DOWN)
         well = T(r"well-specified: just the mtcars columns", 32, WELL_COLOR)
         mis = T(r"mis-specified: draw columns at random from all 30", 32, MIS_COLOR)
         VGroup(well, mis).arrange(DOWN, aligned_edge=LEFT, buff=0.2).next_to(cols, DOWN, buff=0.4)
         with self.voiceover(
             "To test this, here are two data sets built from the classic mtcars data, predicting "
-            "cars' fuel efficiency. <bookmark mark='lr'/>Each model is a plain linear regression, not a "
+            "cars' fuel efficiency. <bookmark mark='ws'/>On its own, mtcars is well-specified: it's the "
+            "data behind the classic U at the start of this video. "
+            "<bookmark mark='lr'/>Each model is a plain linear regression, not a "
             "neural net. <bookmark mark='well'/>The well-specified one is just the ten "
             "mtcars columns, like the exam scores. For the <bookmark mark='mis'/>mis-specified one, "
             "add twenty columns of pure random noise, and have each model draw its columns at "
@@ -677,14 +686,17 @@ class GrabBag(BlogScene):
             "and colleagues' theory, where each model sees only a random handful of the features."
         ):
             self.play(FadeIn(real, lag_ratio=0.1), FadeIn(real_lab))
+            self.wait_until_bookmark("ws")
+            self.play(FadeIn(mini_u, shift=LEFT * 0.2))
             self.wait_until_bookmark("lr")
+            self.play(FadeOut(mini_u), run_time=0.5)
             self.play(FadeIn(model_lab))
             self.wait_until_bookmark("well")
             self.play(FadeIn(well))
             self.wait_until_bookmark("mis")
             self.play(FadeIn(noise, lag_ratio=0.05), FadeIn(noise_lab), FadeIn(mis))
             self.wait_until_bookmark("why")
-            self.play(Transform(model_lab, T("built to match the mis-specified case in Dar et al.'s theory", 28,
+            self.play(Transform(model_lab, T("modified to fit the conditions for double descent (Dar et al.)", 28,
                                              HIGHLIGHT).move_to(model_lab)))
 
         rng = np.random.default_rng(11)  # draws give 1, 3, 7, 10 real columns, as narrated
