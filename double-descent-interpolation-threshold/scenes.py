@@ -336,6 +336,7 @@ class Setup(DDScene):
         real_lab = T("10 mtcars columns", 28, TEST_COLOR).next_to(real, UP)
         noise_lab = T("+ 20 columns of random noise", 28, GREY_B).next_to(noise, UP).align_to(real_lab, DOWN)
         cars_lab = T("32 cars", 28).rotate(PI / 2).next_to(cols, LEFT, buff=0.25)
+        motive = T(r"Built to match the theory: a little signal, many noisy features", 30, HIGHLIGHT).move_to(UP * 2.65)
         rng = np.random.default_rng(4)
 
         def pick_rows():
@@ -353,16 +354,19 @@ class Setup(DDScene):
         counter_lab = VGroup(T(r"resample \#", 28, GREY_B), counter).arrange(RIGHT, buff=0.1).next_to(side, DOWN, buff=0.4,
                                                                                                      aligned_edge=LEFT)
         with self.voiceover(
-            "We want to push the number of parameters past the number of training rows, so "
-            "<bookmark mark='noise'/>we add 20 columns of pure random noise, and "
+            "Dar and colleagues' theory says when double descent is most likely: a little real "
+            "signal, hidden among many noisy features, and more parameters than training rows. "
+            "So we <bookmark mark='build'/>deliberately build that kind of data set. "
+            "<bookmark mark='noise'/>We add 20 columns of pure random noise, and "
             "<bookmark mark='rows'/>train on just 7 cars, testing on the other 25. Each round, "
             "the model also gets <bookmark mark='cols'/>a random subset of the columns. That's how "
             "we dial the number of parameters up and down. Then we <bookmark mark='again'/>repeat "
-            "it a thousand times and average. Noise columns are also where Dar and colleagues found "
-            "double descent most likely: a little real signal, hidden among many noisy features."
+            "it a thousand times and average."
         ):
             self.play(FadeOut(table, mpg_box, mpg_lab, feat_box, feat_lab),
                       FadeIn(real, lag_ratio=0.1), FadeIn(real_lab), FadeIn(cars_lab))
+            self.wait_until_bookmark("build")
+            self.play(FadeIn(motive, shift=DOWN * 0.15))
             self.wait_until_bookmark("noise")
             self.play(FadeIn(noise, lag_ratio=0.05), FadeIn(noise_lab))
             self.wait_until_bookmark("rows")

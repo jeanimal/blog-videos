@@ -672,7 +672,9 @@ class GrabBag(BlogScene):
             "neural net. <bookmark mark='well'/>The well-specified one is just the ten "
             "mtcars columns, like the exam scores. For the <bookmark mark='mis'/>mis-specified one, "
             "add twenty columns of pure random noise, and have each model draw its columns at "
-            "random from all thirty. It's a grab bag, like the social media logs."
+            "random from all thirty. It's a grab bag, like the social media logs. "
+            "<bookmark mark='why'/>That's on purpose: it builds the mis-specified setting from Dar "
+            "and colleagues' theory, where each model sees only a random handful of the features."
         ):
             self.play(FadeIn(real, lag_ratio=0.1), FadeIn(real_lab))
             self.wait_until_bookmark("lr")
@@ -681,6 +683,9 @@ class GrabBag(BlogScene):
             self.play(FadeIn(well))
             self.wait_until_bookmark("mis")
             self.play(FadeIn(noise, lag_ratio=0.05), FadeIn(noise_lab), FadeIn(mis))
+            self.wait_until_bookmark("why")
+            self.play(Transform(model_lab, T("built to match the mis-specified case in Dar et al.'s theory", 28,
+                                             HIGHLIGHT).move_to(model_lab)))
 
         rng = np.random.default_rng(11)  # draws give 1, 3, 7, 10 real columns, as narrated
         counter = VGroup(T("columns drawn:", 34), Integer(3, font_size=40),
