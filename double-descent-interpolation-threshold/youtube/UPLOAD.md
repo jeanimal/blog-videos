@@ -11,7 +11,7 @@ interpolation threshold"), `[PART1]`, `[PART2]` = the earlier videos' YouTube li
 
 | What | File |
 |---|---|
-| Video | `../media/double_descent_draft_1080p60.mp4` (9:39, 1080p60, ends with the series card) |
+| Video | `../media/double_descent_draft_1080p60.mp4` (9:41, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -37,14 +37,14 @@ Chapters
 0:00 A puzzle: double descent in linear regression
 0:34 The plan
 1:14 The experiment
-2:02 Why six columns? The interpolation threshold
-3:08 Moving the spike
-3:51 Three cases: too many, exactly enough, too few equations
-5:26 At the threshold, the weights blow up
-6:13 The escape: charge for big weights
-7:12 Ridge turns the shackles into springs
-7:48 Ridge on the car data
-8:25 What we learned
+2:04 Why six columns? The interpolation threshold
+3:10 Moving the spike
+3:52 Three cases: too many, exactly enough, too few equations
+5:28 At the threshold, the weights blow up
+6:15 The escape: charge for big weights
+7:14 Ridge turns the shackles into springs
+7:50 Ridge on the car data
+8:27 What we learned
 
 Data: the classic mtcars data set (32 cars) plus 20 columns of random noise. Each model is a plain linear regression trained on a few random cars with a random subset of the columns, and tested on the rest, averaged over 1,000 random splits. Error is root mean squared error (RMSE), like the earlier videos.
 
@@ -63,7 +63,7 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 ```
 
 Before pasting, check:
-- **Chapter times** match the 9:39 render of 2026-11-20. Recompute after any change (below).
+- **Chapter times** match the 9:41 render of 2026-11-21. Recompute after any change (below).
 - **Error measure:** the post's figures use MAE until updated. If they still do when you upload, add:
   "The post's figures use mean absolute error; the curves have the same shape."
 

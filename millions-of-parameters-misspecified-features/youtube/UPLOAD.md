@@ -11,7 +11,7 @@ Bias-Variance: How millions of parameters can avoid overfitting").
 
 | What | File |
 |---|---|
-| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:31, 1080p60, ends with the series card) |
+| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:40, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -50,10 +50,10 @@ Chapters
 3:43 Many weak signals: locating a phone
 4:24 What "mis-specified" means
 4:55 The experiment: a grab bag of columns
-5:38 Results: well-specified vs. mis-specified
-6:28 Why it works
-7:24 Practical advice, without the math
-8:02 Try it yourself
+5:47 Results: well-specified vs. mis-specified
+6:37 Why it works
+7:33 Practical advice, without the math
+8:11 Try it yourself
 
 Data: the classic mtcars data set (32 cars). Each model is trained on 10 randomly chosen cars to predict fuel efficiency (mpg) and tested on the other 22, averaged over 1,000 random splits.
 
@@ -79,7 +79,7 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 ```
 
 Before pasting, check:
-- **Chapter times** match the final render. They're from the 8:31 render of 2026-11-20; recompute
+- **Chapter times** match the final render. They're from the 8:40 render of 2026-11-21; recompute
   after any change (see "Recomputing chapters").
 - **The corrected-split sentence** is optional; it's there so a reader who runs the R code and
   gets a different blue curve isn't confused (see `../blog-errata.md`, item 1). Drop it once the
