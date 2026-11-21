@@ -279,8 +279,8 @@ class DeepNets(BlogScene):
         square = Square(strip_h, stroke_color=RED, stroke_width=4, fill_opacity=0).align_to(strip, LEFT).align_to(strip, UP)
         width_brace = Brace(strip, DOWN, buff=0.08, color=HIGHLIGHT)
         width_lab = T(r"$\approx$ 60 million parameters", 30, HIGHLIGHT).next_to(width_brace, DOWN, buff=0.08)
-        height_lab = T(r"$\approx$ 1.2 million training images (the strip's height)", 26, GREEN).next_to(strip, UP, buff=0.25).align_to(strip, LEFT)
-        square_lab = T(r"parameters $=$ examples", 26, RED).next_to(square, UP, buff=0.7).align_to(square, LEFT).shift(RIGHT * 0.9)
+        height_lab = T(r"$\approx$ 1.2 million training images (the strip's height)", 26, GREEN).next_to(strip, UP, buff=0.25).align_to(strip, RIGHT)
+        square_lab = T(r"parameters $=$ examples", 26, RED).next_to(square, UP, buff=0.6).align_to(square, LEFT)
         square_arrow = Arrow(square_lab.get_left() + LEFT * 0.05, square.get_top(), buff=0.05, color=RED, stroke_width=3,
                              max_tip_length_to_length_ratio=0.25)
         alex = VGroup(
@@ -380,14 +380,14 @@ class SecondDescent(BlogScene):
         second_lab = T(r"sometimes: a second descent", 30, PURPLE_B).next_to(ax.c2p(21, 4.6), DOWN, buff=0.15)
         stuck_lab = T(r"other times: stays high", 30, GREY_B).move_to(ax.c2p(25, 21.5))
         conditions = T(r"it depends on the data", 28, HIGHLIGHT).move_to(ax.c2p(24, 31))
-        illus = T(r"simulations: mtcars plus extra columns (more later)", 22, GREY_B)
+        illus = T(r"simulations: mtcars plus extra columns\\(grey: the same columns, but louder)", 22, GREY_B)
         illus.next_to(conditions, DOWN, buff=0.15)
         _, s_plot, _, s_dots, s_line, s_lab = classical_chart(self, short=True)
         s_up, up = self.off_chart(s_dots[-1], TEST_COLOR), self.off_chart(dots[-1], TEST_COLOR)
         self.add(s_plot, s_dots, s_up, s_line, s_lab)
         with self.voiceover(
             "One part of the answer: past the threshold, test error can <bookmark mark='d'/>come "
-            "back down, a second descent. <bookmark mark='n'/>But not always. Sometimes it stays "
+            "back down, a second descent. That's called double descent. <bookmark mark='n'/>But not always. Sometimes it stays "
             "high. <bookmark mark='c'/>It depends on the data."
         ):
             # Zoom out: the axis extends past the threshold.
@@ -427,7 +427,7 @@ class Twist(BlogScene):
         self.wait(1.0)
         with self.voiceover(
             "<bookmark mark='c'/>No. "
-            "In 2019, it turned up in <bookmark mark='r'/>plain linear regression, with no "
+            "In 2019, Hastie and colleagues worked it out in <bookmark mark='r'/>plain linear regression, with no "
             "regularization at all. <bookmark mark='p'/>"
             "So this video reproduces double descent on a real data set, with plain linear regression."
         ):
@@ -504,8 +504,8 @@ class TwoDatasets(BlogScene):
             "entrance exam score, and we have one of two data sets. <bookmark mark='exam'/>The "
             "exam-scores data set has scores from earlier tests in math, science, reasoning and "
             "language: a few features, each carrying a lot of signal. <bookmark mark='social'/>The "
-            "social-media data set has each student's activity logs: hundreds of features, each "
-            "carrying just a little signal."
+            "social-media data set has each student's activity logs: over a hundred features, each "
+            "carrying just a little signal. Maybe one of them is a homework-help chat room."
         ):
             self.play(FadeIn(question))
             self.wait_until_bookmark("exam")
@@ -534,8 +534,7 @@ class TwoDatasets(BlogScene):
             "Now add features one at a time. With exam scores, <bookmark mark='exam'/>four "
             "features capture everything there is to get; more parameters can only add variance. "
             "With social media, <bookmark mark='social'/>each feature adds a little, so a few "
-            "parameters can't do well, and the model keeps improving as it gets more. Maybe one "
-            "of them is a homework-help chat room."
+            "parameters can't do well, and the model keeps improving as it gets more."
         ):
             self.play(Create(ax), FadeIn(x_lab, y_lab))
             self.wait_until_bookmark("exam")
@@ -591,7 +590,7 @@ class PhoneLocation(BlogScene):
             "Combine three, and <bookmark mark='est'/>the estimate is still rough. But add more "
             "and more weak sources, <bookmark mark='more'/>a hundred instead of three, and the "
             "estimate tightens around the phone. Each feature is weak and none is the phone's "
-            "x, y, and z directly. In the language of the paper, they're mis-specified. But "
+            "x, y, and z directly. In the language of Dar and colleagues, they're mis-specified. But "
             "together, they work."
         ):
             self.wait_until_bookmark("est")
@@ -670,20 +669,21 @@ class GrabBag(BlogScene):
         u_cap = T("plain mtcars: the classic U", 26, WELL_COLOR).next_to(u_ax, DOWN, buff=0.12)
         mini_u = VGroup(u_ax, u_pts, u_cap).move_to(noise.get_center())
         noise_lab = T("+ 20 columns of pure noise", 32, GREY_B).next_to(noise, UP).align_to(real_lab, DOWN)
-        well = T(r"well-specified: just the mtcars columns", 32, WELL_COLOR)
-        mis = T(r"mis-specified: draw columns at random from all 30", 32, MIS_COLOR)
+        well = T(r"well-specified: draw from the 10 mtcars columns", 32, WELL_COLOR)
+        mis = T(r"mis-specified: draw from all 30 columns", 32, MIS_COLOR)
         VGroup(well, mis).arrange(DOWN, aligned_edge=LEFT, buff=0.2).next_to(cols, DOWN, buff=0.4)
         with self.voiceover(
             "To test this, here are two data sets built from the classic mtcars data, predicting "
             "cars' fuel efficiency. <bookmark mark='ws'/>On its own, mtcars is well-specified: it's the "
             "data behind the classic U at the start of this video. "
-            "<bookmark mark='lr'/>Each model is a plain linear regression, not a "
-            "neural net. <bookmark mark='well'/>The well-specified one is just the ten "
-            "mtcars columns, like the exam scores. For the <bookmark mark='mis'/>mis-specified one, "
-            "add twenty columns of pure random noise, and have each model draw its columns at "
-            "random from all thirty. It's a grab bag, like the social media logs. "
+            "<bookmark mark='lr'/>Each model is a plain linear regression, not a neural net, and "
+            "in both data sets each model draws its columns at random. "
+            "<bookmark mark='well'/>The well-specified one draws from the ten mtcars columns, like "
+            "the exam scores. The <bookmark mark='mis'/>mis-specified one adds twenty columns of "
+            "pure random noise and draws from all thirty: a grab bag, like the social media logs. "
             "<bookmark mark='why'/>That's on purpose: it builds the mis-specified setting from Dar "
-            "and colleagues' theory, where each model sees only a random handful of the features."
+            "and colleagues' theory. The noise columns carry nothing, but each small model sees "
+            "only a random handful of columns, so it holds just a slice of the real signal."
         ):
             self.play(FadeIn(real, lag_ratio=0.1), FadeIn(real_lab))
             self.wait_until_bookmark("ws")
@@ -716,7 +716,8 @@ class GrabBag(BlogScene):
             "A model with only <bookmark mark='k3'/>three columns usually misses most of the real "
             "ones. With <bookmark mark='k10'/>ten, it gets about three. With "
             "<bookmark mark='k20'/>twenty, about seven. With <bookmark mark='k30'/>all thirty, all "
-            "ten. More parameters means more chances to hit the real signal."
+            "ten. More columns means more chances to hit the real signal. Each model also gets an "
+            "intercept, so its parameters are its columns plus one."
         ):
             self.play(FadeOut(well, mis), FadeIn(counter))
             for k in (3, 10, 20, 30):
@@ -732,7 +733,8 @@ class Results(BlogScene):
     def build(self):
         d = load_csv(DATA / "well_vs_mis.csv")
         self.slide_title("Well-specified vs. mis-specified")
-        plot = self.error_axes(32, self.Y_CAP, 5, 2, y_title="Test error (RMSE, mpg)")
+        plot = self.error_axes(32, self.Y_CAP, 5, 2, y_title="Test error (RMSE, mpg)",
+                               x_title="Number of parameters (columns + intercept)")
         ax = plot[0]
         setup = T(r"10 training cars, test on the other 22, 1000 resamples", 30, GREY_A).to_corner(UR, buff=0.35).shift(DOWN * 0.75)
         well = self.dots(ax, d["params"], d["test_well"], WELL_COLOR, y_cap=self.Y_CAP)
@@ -835,7 +837,8 @@ class Why(BlogScene):
             "Dar and colleagues explain it by splitting the error further. A "
             "<bookmark mark='m'/>misspecification error falls as the model gets more parameters, "
             "because more of the real signal gets in. A <bookmark mark='v'/>variance term peaks at "
-            "the interpolation threshold, where the fit is poorly conditioned. "
+            "the interpolation threshold, where the fit is poorly conditioned: tiny wiggles in the "
+            "training data swing the weights wildly. "
             "<bookmark mark='t'/>Add them up, and you get double descent. In their words, poor "
             "conditioning creates the interpolation peak, and decreasing misspecification can make "
             "the second descent beneficial. <bookmark mark='nx'/>Why does the spike sit exactly at the "
@@ -852,23 +855,6 @@ class Why(BlogScene):
             self.play(FadeIn(why_here), GrowArrow(why_arrow))
 
         self.play(FadeOut(ax, x_lab, y_lab, miss_c, var_c, total_c, legend, source, why_here, why_arrow))
-        self.slide_title("When is a huge model harmless?")
-        conds = VGroup(
-            T(r"1. the signal lives in a few strong directions of the data", 36),
-            T(r"2. the data has low effective dimension", 36),
-            T(r"3. plus lots of weak (but not zero) directions to spread the noise over", 36),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.45).shift(UP * 0.2)
-        note = T(r"Dar et al.\ (2021), Section 3.1.3. Misspecification adds a further push.", 30, GREY_B).move_to(DOWN * 2.45)
-        with self.voiceover(
-            "The paper also spells out when fitting a huge model exactly is harmless. Roughly: the "
-            "signal lives in a few strong directions of the data, the data has a low effective "
-            "dimension, and there are lots of weak, but not zero, directions for the noise to "
-            "spread out over. Misspecification then gives the second descent an extra push."
-        ) as tracker:
-            self.play(LaggedStart(*[FadeIn(c, shift=RIGHT * 0.2) for c in conds], lag_ratio=0.6),
-                      run_time=tracker.duration * 0.7)
-            self.play(FadeIn(note))
-        self.wait(0.5)
 
 
 class WhatToDo(BlogScene):
@@ -877,7 +863,7 @@ class WhatToDo(BlogScene):
         cards = VGroup()
         for head, body, color in [
             ("Well-specified features", r"Find the few that work.\\A small model will do;\\more features won't help.", WELL_COLOR),
-            ("Lots of low-signal features", r"Use as many as you can.\\Go deep into the\\overparameterized regime.", MIS_COLOR),
+            ("Lots of low-signal features", r"Use as many as you can,\\far past the threshold.\\Avoid parameters $\approx$ examples.", MIS_COLOR),
             ("Don't know which?", r"Experiment.", HIGHLIGHT),
         ]:
             box = RoundedRectangle(width=4.0, height=3.2, corner_radius=0.2, color=color)
@@ -889,7 +875,8 @@ class WhatToDo(BlogScene):
             "So what should you do? <bookmark mark='a'/>If your features are well chosen, find "
             "the few that work, and stay in the classical regime. More features won't help. "
             "<bookmark mark='b'/>If you have a huge pile of low-signal features, use as many as "
-            "you can, and go deep into the overparameterized regime. And <bookmark mark='c'/>if "
+            "you can, and stay well clear of the threshold: being near it is the worst place to be. "
+            "And <bookmark mark='c'/>if "
             "you don't know which kind of data you have, <bookmark mark='e'/>experiment."
         ):
             cards[2][1][1].set_opacity(0)   # "Experiment." waits for the narration
@@ -898,7 +885,7 @@ class WhatToDo(BlogScene):
                 self.play(FadeIn(cards[i], shift=UP * 0.2))
             self.wait_until_bookmark("e")
             self.play(cards[2][1][1].animate.set_opacity(1))
-        why_q = T(r"Why did we only discover double descent now,\\if it doesn't even require neural nets to see?",
+        why_q = T(r"Why did double descent only get widespread attention recently,\\if it doesn't even require neural nets to see?",
                   40, HIGHLIGHT).move_to(UP * 0.9)
         # Then: a few carefully measured features (a ruler, four tall bars). Now: a flood of weak signals.
         ruler = VGroup(Rectangle(width=2.6, height=0.32, color=GREY_A, stroke_width=2, fill_color=GREY_E, fill_opacity=1),
@@ -914,8 +901,9 @@ class WhatToDo(BlogScene):
         now_bars.align_to(then_bars, DOWN)
         now_lab.align_to(then_lab, UP)
         self.play(FadeOut(cards))
+        self.slide_title("Why only now?")
         with self.voiceover(
-            "Why did we only discover double descent now, if it doesn't even require neural nets "
+            "Why did double descent only get widespread attention recently, if it doesn't even require neural nets "
             "to see?"
         ):
             self.play(FadeIn(why_q))

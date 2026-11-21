@@ -22,8 +22,8 @@ VOICE = "en-US-AvaMultilingualNeural"
 
 TEST_COLOR = BLUE
 TRAIN_COLOR = ORANGE
-OLS_COLOR = ORANGE
-RIDGE_COLOR = BLUE
+OLS_COLOR = TEST_COLOR   # ordinary least squares test error: blue, as everywhere else
+RIDGE_COLOR = GREEN
 HIGHLIGHT = YELLOW
 FORCED_COLOR = RED
 PENALTY_COLOR = PURPLE_B
@@ -276,17 +276,16 @@ class Roadmap(DDScene):
         with self.voiceover(
             "Here's the plan, starting with the punchline. <bookmark mark='top'/>The spike sits "
             "exactly where the number of parameters equals the number of training rows, because "
-            "there the model has exactly one solution, and it has to fit the noise."
+            "there the equations have exactly one solution, and it has to fit the noise."
         ):
             self.wait_until_bookmark("top")
             self.play(Create(top[0]), Write(top[1]), run_time=2)
         with self.voiceover(
-            "To back that up: first, <bookmark mark='b0'/>the theory, from Dar and colleagues. "
-            "Test error depends on the ratio of parameters to training rows, p over N. "
-            "Second, <bookmark mark='b1'/>a test. We resample one small data set so that we "
-            "control both p and N, and run <bookmark mark='subs'/>two experiments. "
-            "Third, <bookmark mark='b2'/>why the spike happens: one solution, forced to fit the noise. "
-            "And fourth, <bookmark mark='b3'/>the escape: regularization."
+            "To back that up: <bookmark mark='b0'/>the theory, from Dar and colleagues, says test "
+            "error depends on p over N, parameters over training rows. <bookmark mark='b1'/>Then a "
+            "test: <bookmark mark='subs'/>two experiments on one small data set. "
+            "<bookmark mark='b2'/>Then why the spike happens, and <bookmark mark='b3'/>finally the "
+            "escape: regularization."
         ):
             for i in range(4):
                 self.wait_until_bookmark(f"b{i}")
@@ -336,15 +335,17 @@ class Setup(DDScene):
         udots = self.dots(uax, u["columns"], u["test"], TEST_COLOR)
         ulab = T("plain mtcars, 15 training rows", 28, TEST_COLOR).next_to(uax.c2p(5.5, 8), DOWN, buff=0.1)
         with self.voiceover(
-            "On its own, mtcars is a <bookmark mark='ws'/>well-specified data set: every column is a "
-            "real measurement of the car. With fifteen training rows, <bookmark mark='u'/>test error "
-            "traces the classic bias-variance U."
+            "On its own, mtcars is <bookmark mark='ws'/>well-specified: its columns, like engine size "
+            "and horsepower, were measured and published in a 1974 car magazine, then collected for "
+            "teaching regression, because they might matter for fuel efficiency. Software logs just "
+            "record whatever a program happened to output. With fifteen training rows, "
+            "<bookmark mark='u'/>test error traces the classic bias-variance U."
         ) as tracker:
             self.play(FadeOut(table, mpg_box, mpg_lab, feat_box, feat_lab), FadeIn(uplot), FadeIn(ulab))
             self.wait_until_bookmark("u")
             for dot in udots:
                 self.play(GrowFromCenter(dot), run_time=max(0.15, (tracker.get_remaining_duration() - 0.3) / 10))
-        self.wait(0.4)
+        self.wait(2.5)   # let the U register
         self.play(FadeOut(uplot, udots, ulab))
 
         # The data as a grid: 32 cars by 10 real + 20 noise columns; 7 rows train.
@@ -354,7 +355,7 @@ class Setup(DDScene):
         real_lab = T("10 mtcars columns", 28, TEST_COLOR).next_to(real, UP)
         noise_lab = T("+ 20 columns of random noise", 28, GREY_B).next_to(noise, UP).align_to(real_lab, DOWN)
         cars_lab = T("32 cars", 28).rotate(PI / 2).next_to(cols, LEFT, buff=0.25)
-        motive = T(r"Modified to fit the conditions for double descent:\\a little signal, many noisy features",
+        motive = T(r"Modified to fit the conditions for double descent:\\a little signal, many noisy features, few training rows",
                    30, HIGHLIGHT).move_to(UP * 2.6)
         rng = np.random.default_rng(4)
 
@@ -373,6 +374,7 @@ class Setup(DDScene):
         counter_lab = VGroup(T(r"resample \#", 28, GREY_B), counter).arrange(RIGHT, buff=0.1).next_to(side, DOWN, buff=0.4,
                                                                                                      aligned_edge=LEFT)
         with self.voiceover(
+            "No spike here. So what does it take to get one? "
             "Dar and colleagues' theory says when double descent is most likely: a little real "
             "signal, hidden among many noisy features, and more parameters than training rows. "
             "So we <bookmark mark='build'/>modify mtcars, on purpose, to fit those conditions. "
@@ -474,8 +476,9 @@ class DoubleDescent(DDScene):
         regimes[1][2].set_color(RED)
         regimes[2][2].set_color(HIGHLIGHT)
         with self.voiceover(
-            "In general, we can sum this up with the parameterization ratio: parameters, p, "
-            "divided by training rows, N. Below one, underparameterized. Exactly one, the "
+            "In general, we can sum this up with the parameterization ratio: parameters, p, which "
+            "counts every weight including the intercept, divided by training rows, N. Here, seven "
+            "over seven is exactly one. Below one, underparameterized. Exactly one, the "
             "interpolation threshold. Above one, overparameterized."
         ) as tracker:
             self.play(Write(ratio))
@@ -769,15 +772,16 @@ class ThreeCases(DDScene):
 
         with self.voiceover(
             "With <bookmark mark='p2'/>more equations than unknowns, the lines don't all meet, so "
-            "there's no exact solution. Least squares picks the point where the misses balance, "
+            "there's no exact solution. Least squares picks the point that makes the total squared "
+            "miss smallest, where the misses balance, "
             "<bookmark mark='sp'/>as if springs pulled it toward each line. "
             "With <bookmark mark='p1'/>exactly as many equations as unknowns, two lines cross at "
             "exactly one point. No choice. "
             "And with <bookmark mark='p0'/>fewer equations than unknowns, every point on the line "
             "is a solution, so the point could be anywhere along it, and we're free to pick one. "
-            "A natural choice is the one "
-            "<bookmark mark='grow'/>closest to the origin: grow a circle from the origin until it "
-            "just touches the line."
+            "A natural choice, and what standard least-squares software returns by default, is the "
+            "one <bookmark mark='grow'/>closest to the origin, called the minimum-norm solution: grow "
+            "a circle from the origin until it just touches the line."
         ):
             self.play(FadeOut(intro))
             for i, mark in ((0, "p2"), (1, "p1"), (2, "p0")):
@@ -971,6 +975,8 @@ class Weights(DDScene):
         lax, rax = left[0], right[0]
         test = self.dots(lax, d["columns"], d["test"], TEST_COLOR, y_cap=14, radius=0.05)
         arrow = self.off_chart(test[5], TEST_COLOR)
+        clip_note = T("clipped: it peaks at 63", 22, GREY_B).next_to(arrow, RIGHT, buff=0.1)
+        arrow = VGroup(arrow, clip_note)
         norms = self.dots(rax, d["columns"], d["weight_norm"], HIGHLIGHT, radius=0.05)
         header = T("At the threshold, the weights blow up", TITLE_SIZE).to_edge(UP, buff=0.3)
         with self.voiceover(
@@ -985,8 +991,8 @@ class Weights(DDScene):
         peak = norms[5]
         with self.voiceover(
             "Same shape. Below the threshold, the weights grow as least squares chases the data. "
-            "At <bookmark mark='peak'/>six columns, the one forced solution needs huge weights to "
-            "thread exactly through seven noisy points, and huge weights make wild predictions "
+            "At <bookmark mark='peak'/>six columns, the one forced solution needs the biggest weights to "
+            "thread exactly through seven noisy points, and big weights make wild predictions "
             "on new cars. <bookmark mark='past'/>Past the threshold, there are infinitely many "
             "exact fits, and the closest-to-the-origin rule picks the one with the smallest weights, "
             "smaller and smaller as columns are added."
@@ -1021,12 +1027,12 @@ class Ridge1D(DDScene):
         eq = MathTex(r"10 = 2w", font_size=40).to_corner(UL).shift(DOWN * 1.3)
         with self.voiceover(
             "At the threshold, the weights blow up. So here's a cheaper way out of the shackles: "
-            "charge a price for big weights. That's ridge regression. It minimizes the RSS plus "
-            "alpha times the squared size of the weights, trading a little training error for "
+            "charge a price for big weights. That's ridge regression. It minimizes the residual sum "
+            "of squares, RSS, the total squared miss on the training data, plus alpha times the "
+            "squared size of the weights, trading a little training error for "
             "smaller weights. We'll use alpha equals one."
         ):
             self.play(FadeIn(title), Write(ridge))
-            self.play(FadeIn(eq), Create(ax), FadeIn(x_lab))
 
         # Each curve stops where it leaves the top of the axes (y = 60).
         rss_c = ax.plot(lambda x: (2 * x - 10) ** 2, x_range=[5 - np.sqrt(15), 7], color=ORANGE)
@@ -1046,6 +1052,7 @@ class Ridge1D(DDScene):
             "pulls toward zero. Their <bookmark mark='sum'/>sum, in yellow, has its minimum "
             "somewhere else."
         ):
+            self.play(FadeIn(eq), Create(ax), FadeIn(x_lab), run_time=1)
             self.wait_until_bookmark("rss")
             self.play(Create(rss_c), FadeIn(legend[0]))
             self.wait_until_bookmark("pen")
@@ -1232,7 +1239,8 @@ class RidgeShackles(DDScene):
             "solution, locked to the crossing. <bookmark mark='r'/>On the right, ridge. The penalty "
             "acts like one more spring, pulling the weights toward the origin. Now the point "
             "doesn't have to sit exactly on the crossing, marked by the red ring: it balances all "
-            "the pulls."
+            "the pulls. The lines are nearly parallel, so sliding along them barely stretches their "
+            "springs, and the origin's spring pulls the point toward the origin."
         ):
             self.play(Create(planes[0]), FadeIn(labs[0]), FadeIn(lines_l), FadeIn(red), FadeIn(lock), FadeIn(caps[0]))
             self.wait_until_bookmark("r")
@@ -1264,17 +1272,17 @@ class RidgeData(DDScene):
         # Direct labels (redrawn for the zoomed chart below).
         def labels(axes, ols_dots, ridge_dots):
             return VGroup(T("ordinary least squares", 28, OLS_COLOR).next_to(ols_dots[6], RIGHT, buff=0.2),
-                          T(r"ridge, $\alpha = 1$", 28, RIDGE_COLOR).next_to(ridge_dots[2], DOWN, buff=0.25))
+                          T(r"ridge, $\alpha = 1$", 28, RIDGE_COLOR).next_to(ridge_dots[20], UP, buff=0.4))
         legend = labels(ax, ols, ridge)
         with self.voiceover(
             "Does it help on real data? Here's the seven-row cars-plus-noise experiment again. "
-            "Ordinary least squares, in orange, spikes at the interpolation threshold."
+            "Ordinary least squares, in blue, spikes at the interpolation threshold."
         ) as tracker:
             self.play(Create(plot))
             self.play(LaggedStart(*[GrowFromCenter(p) for p in ols], lag_ratio=0.1),
                       FadeIn(legend[0]), run_time=tracker.get_remaining_duration())
         with self.voiceover(
-            "Ridge regression, in blue, has no spike at all. Its error falls steadily as columns "
+            "Ridge regression, in green, has no spike at all. Its error falls steadily as columns "
             "are added. Regularization removed the shackles."
         ) as tracker:
             self.play(LaggedStart(*[GrowFromCenter(p) for p in ridge], lag_ratio=0.1),
@@ -1291,7 +1299,7 @@ class RidgeData(DDScene):
             "Far past the threshold, plain least squares, with its minimum-norm solutions, "
             "has caught up with ridge."
         ):
-            self.play(ReplacementTransform(plot, zplot), ReplacementTransform(ols, zols),
+            self.play(FadeOut(plot), FadeIn(zplot), ReplacementTransform(ols, zols),
                       ReplacementTransform(ridge, zridge), ReplacementTransform(legend, labels(zax, zols, zridge)),
                       run_time=2)
             self.play(GrowArrow(arrow))
@@ -1354,15 +1362,16 @@ class Conclusion(DDScene):
             self.play(FadeIn(cells[1], shift=UP * 0.2))
         with self.voiceover(
             "Third, the reason: N equations in N unknowns have exactly one solution, so there's no "
-            "freedom to avoid fitting the noise. With fewer parameters or many more, we get to "
-            "choose, with least squares or the minimum-norm solution."
+            "freedom to avoid fitting the noise. With fewer parameters, there's no exact solution, "
+            "and least squares gets as close as it can, averaging out the noise. With many more, "
+            "there are infinitely many, and the minimum-norm solution keeps the weights small."
         ):
             self.play(FadeIn(cells[2], shift=UP * 0.2))
         with self.voiceover(
-            "And fourth, regularization is the cheap way to break the shackles, though it takes a "
-            "savvy analyst to tune. Double descent is the expensive way. It takes lots of data and "
-            "compute, but when it works, as in today's giant neural nets, more parameters just "
-            "keep helping."
+            "And fourth, regularization is the cheap way to break the shackles: you only have to "
+            "choose one number, alpha. Double descent is the expensive way: it means gathering much "
+            "more data and paying the computing cost of fitting many more parameters. But when it "
+            "works, as in today's giant neural nets, more parameters can keep helping."
         ):
             self.play(FadeIn(cells[3], shift=UP * 0.2))
         self.wait(0.5)
