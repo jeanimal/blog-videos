@@ -23,9 +23,9 @@ many layers, and in 2012, to AlexNet: trained on 1.2 million
 images, with sixty million parameters, fifty times more parameters than examples.
 
 7
-00:00:29,774 --> 00:00:34,873
+00:00:29,778 --> 00:00:34,877
 Researchers believed such deep nets were doomed to overfit. Instead,
 
 8
-00:00:34,973 --> 00:00:38,314
+00:00:34,977 --> 00:00:38,318
 AlexNet won a major contest by a wide margin.
