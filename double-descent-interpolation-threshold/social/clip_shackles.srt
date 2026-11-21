@@ -1,35 +1,35 @@
 1
-00:00:00,062 --> 00:00:04,780
+00:00:00,055 --> 00:00:04,773
 Now add noise. Real measurements wobble, so each line wobbles a little.
 
 2
-00:00:04,880 --> 00:00:10,006
+00:00:04,873 --> 00:00:09,999
 Watch the chosen points. With extra equations, the springs stretch and relax,
 
 3
-00:00:10,106 --> 00:00:14,960
+00:00:10,099 --> 00:00:14,953
 but the least-squares point barely moves: it averages the noise out. With
 
 4
-00:00:15,060 --> 00:00:19,506
+00:00:15,053 --> 00:00:19,500
 extra unknowns, the circle keeps touching the line as it shifts, so
 
 5
-00:00:19,606 --> 00:00:24,461
+00:00:19,600 --> 00:00:24,454
 the closest point barely moves either. But with exactly as many equations
 
 6
-00:00:24,561 --> 00:00:29,211
+00:00:24,554 --> 00:00:29,204
 as unknowns, there's no choice: the one solution is wherever the lines
 
 7
-00:00:29,311 --> 00:00:33,690
+00:00:29,304 --> 00:00:33,683
 cross. When the lines are nearly parallel, as they often are right
 
 8
-00:00:33,790 --> 00:00:37,897
+00:00:33,783 --> 00:00:37,891
 at the threshold, a tiny wobble sends it flying. Those are the
 
 9
-00:00:37,997 --> 00:00:41,698
+00:00:37,991 --> 00:00:41,691
 shackles: one exact solution, bound to follow the noise.

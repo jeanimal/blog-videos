@@ -658,7 +658,7 @@ class GrabBag(BlogScene):
                         for _ in range(10)])
         noise = VGroup(*[Rectangle(width=0.26, height=3.2, stroke_width=0, fill_color=GREY_D, fill_opacity=0.95)
                          for _ in range(20)])
-        cols = VGroup(*real, *noise).arrange(RIGHT, buff=0.07).shift(DOWN * 0.2)
+        cols = VGroup(*real, *noise).arrange(RIGHT, buff=0.07).shift(UP * 0.15)   # leaves room above the captions
         real_lab = T("10 mtcars columns", 32, WELL_COLOR).next_to(real, UP)
         model_lab = T("each model: a plain linear regression, not a neural net", 28, GREY_A).move_to(UP * 2.6)
         # A small copy of the opening chart: plain mtcars is the well-specified data behind the classic U.

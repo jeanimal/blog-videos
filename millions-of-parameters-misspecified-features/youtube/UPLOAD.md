@@ -9,7 +9,7 @@ Placeholder: `[PART1]` = Part 1's YouTube link. (The blog link is filled in.)
 
 | What | File |
 |---|---|
-| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:46, 1080p60, ends with the series card) |
+| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:44, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -28,7 +28,7 @@ A "Part 2" title keeps the two apart; see "The 2022 videos" below.
 ```
 The bias-variance trade-off says that past a point, more parameters mean more overfitting. Then deep learning ran that experiment: AlexNet had fifty times more parameters than training examples, and it won a major contest by a wide margin (with help from dropout and data augmentation; later networks did nearly as well without them). Researchers asked why.
 
-Part of the answer is "double descent": past the interpolation threshold, test error can come back down. It doesn't need neural nets; it shows up in plain linear regression with no regularization. This video shows when it happens, using real data (the classic mtcars data set), and why: more parameters help most when the features are mis-specified, many weak signals that each carry a different piece of the picture.
+Part of the answer is "double descent": past the interpolation threshold, test error can come back down. It doesn't need neural nets: in 2019, Hastie and colleagues worked it out in plain linear regression with no regularization. This video shows when it happens, using real data (the classic mtcars data set), and why: more parameters help most when the features are mis-specified, many weak signals that each carry a different piece of the picture.
 
 TL;DR: The "impossible" phenomenon of minimizing test error with "too many" parameters does not just appear in deep neural nets; it also appears in linear regression. A recent paper sheds light on why, with a key role played by misspecified features.
 
@@ -42,16 +42,16 @@ Chapters
 1:16 From simple neural nets to AlexNet
 1:50 Researchers asked: why?
 2:03 Far past the threshold
-2:16 Is double descent special to neural nets?
-2:35 The plan
-2:55 Two kinds of data
-3:43 Many weak signals: locating a phone
-4:24 What "mis-specified" means
-4:55 The experiment: a grab bag of columns
-5:54 Results: well-specified vs. mis-specified
-6:44 Why it works
-7:40 Practical advice, without the math
-8:18 Try it yourself
+2:18 Is double descent special to neural nets?
+2:37 The plan
+2:58 Two kinds of data
+3:45 Many weak signals: locating a phone
+4:27 What "mis-specified" means
+4:58 The experiment: a grab bag of columns
+6:07 Results: well-specified vs. mis-specified
+6:57 Why it works
+7:35 Practical advice, and why only now
+8:16 Try it yourself
 
 Data: the classic mtcars data set (32 cars). Each model is trained on 10 randomly chosen cars to predict fuel efficiency (mpg) and tested on the other 22, averaged over 1,000 random splits.
 
@@ -77,7 +77,7 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 ```
 
 Before pasting, check:
-- **Chapter times** match the final render. They're from the 8:46 render of 2026-11-21; recompute
+- **Chapter times** match the final render. They're from the 8:44 render of 2026-11-21; recompute
   after any change (see "Recomputing chapters").
 - **The corrected-split sentence** is optional; it's there so a reader who runs the R code and
   gets a different blue curve isn't confused (see `../blog-errata.md`, item 1). Drop it once the

@@ -10,7 +10,7 @@ Placeholders: `[PART1]`, `[PART2]` = the earlier videos' YouTube links.
 
 | What | File |
 |---|---|
-| Video | `../media/double_descent_draft_1080p60.mp4` (9:56, 1080p60, ends with the series card) |
+| Video | `../media/double_descent_draft_1080p60.mp4` (10:41, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -35,15 +35,15 @@ Part 2, How millions of parameters can avoid overfitting: [PART2]
 Chapters
 0:00 A puzzle: double descent in linear regression
 0:34 The plan
-1:14 The experiment: from the classic U to the conditions for double descent
-2:20 Why six columns? The interpolation threshold
-3:25 Moving the spike
-4:08 Three cases: too many, exactly enough, too few equations
-5:43 At the threshold, the weights blow up
-6:31 The escape: charge for big weights
-7:29 Ridge turns the shackles into springs
-8:05 Ridge on the car data
-8:43 What we learned
+1:04 The experiment: from the classic U to the conditions for double descent
+2:28 Why six columns? The interpolation threshold
+3:40 Moving the spike
+4:23 Three cases: too many, exactly enough, too few equations
+6:05 At the threshold, the weights blow up
+6:52 The escape: charge for big weights
+7:55 Ridge turns the shackles into springs
+8:40 Ridge on the car data
+9:18 What we learned
 
 Data: the classic mtcars data set (32 cars) plus 20 columns of random noise. Each model is a plain linear regression trained on a few random cars with a random subset of the columns, and tested on the rest, averaged over 1,000 random splits. Error is root mean squared error (RMSE), like the earlier videos.
 
@@ -62,7 +62,7 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 ```
 
 Before pasting, check:
-- **Chapter times** match the 9:56 render of 2026-11-21. Recompute after any change (below).
+- **Chapter times** match the 10:41 render of 2026-11-21. Recompute after any change (below).
 - **Error measure:** the user will switch the post's figures and notebook to RMSE before this video
   is published (decided 2026-11-21), so no MAE note is needed in the description. If that slips,
   add: "The post's figures use mean absolute error; the curves have the same shape."
