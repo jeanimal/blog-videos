@@ -84,3 +84,27 @@ Do this on Part 1 once Part 2 is public (end-screen video elements need a public
 3. Click the **⋮** menu beside your comment → **Pin** → confirm. Only one pinned comment per
    video; pinning another replaces it.
 4. Links in comments may not be clickable on every device; the description is the reliable place.
+
+## How-to: link one video to the next (cards, end screen, description)
+
+Do these once the next video is **public** (YouTube's video links are meant for public videos).
+Example: Part 2 → Part 3.
+
+**1. A card at the moment the video mentions the next one.** Cards are the small "i" teaser that
+pops up in the top-right corner.
+1. studio.youtube.com → **Content** → click Part 2's title.
+2. On the Details page, find **Cards** (right-hand column; in some versions it's under **Editor**).
+3. **+ Card → Video** → search for Part 3 → select it.
+4. Set the **start time** to when the video mentions it: Part 2's "Why exactly here? (next video)"
+   arrow is at about **6:28** (check the chapter times in `UPLOAD.md`). Optional: a teaser such as
+   "Why the spike? Part 3".
+5. **Save.** Up to 5 cards per video; one well-timed card is plenty.
+
+**2. The end screen.** Studio → the video → **Editor → End screen** → Video element → **Choose
+specific video** → Part 3; place it over the right half of the series card (steps above).
+
+**3. The description.** Replace "Next (coming soon): …" with "Next: [Part 3 link]", and add the link
+to the pinned comment. Links in the first lines of the description show above the fold.
+
+Also: put all three in the "Spotlight on Machine Learning" playlist in order, so autoplay goes to
+the next part.
