@@ -1,6 +1,6 @@
 # Social media kit: How double descent breaks the shackles of the interpolation threshold (Part 3)
 
-Replace `[VIDEO]` with this video's YouTube link, `[POST]` with the Medium link, `[PART2]` with
+Replace `[VIDEO]` with this video's YouTube link and `[PART2]` with
 Part 2's link.
 
 ## When
@@ -42,7 +42,7 @@ one line at a yellow point that barely moves.
 > regression turns the shackles back into springs.
 >
 > 11 minutes: [VIDEO]
-> Blog post: [POST]
+> Blog post: https://medium.com/spotlight-on-machine-learning/how-double-descent-breaks-the-shackles-of-the-interpolation-threshold-5f5990dc02b2
 >
 > #MachineLearning #Statistics #DataScience
 
@@ -54,7 +54,7 @@ one line at a yellow point that barely moves.
 2. > With more equations, least squares balances the misses. With more unknowns, pick the
    > smallest weights. Only "exactly enough" has no freedom at all.
 3. > On real data the spike moves exactly where predicted, and ridge regression removes it.
-   > Part 3 of the series. Blog: [POST]
+   > Part 3 of the series. Blog: https://medium.com/spotlight-on-machine-learning/how-double-descent-breaks-the-shackles-of-the-interpolation-threshold-5f5990dc02b2
 
 ## Bluesky / Threads / Mastodon (short)
 

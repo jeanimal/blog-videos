@@ -1,7 +1,6 @@
 # Social media kit: Spotlight on the bias-variance trade-off
 
-Replace `[VIDEO]` with the YouTube link and `[POST]` with the Medium link
-(https://medium.com/spotlight-on-machine-learning/the-bias-variance-trade-off-6e23ba19c92c).
+Replace `[VIDEO]` with the YouTube link.
 
 ## Files
 
@@ -42,7 +41,7 @@ clip with captions, and put the YouTube link in the post text or the first comme
 > Part 2 of the series.
 >
 > 6 minutes: [VIDEO]
-> Blog post: [POST]
+> Blog post: https://medium.com/spotlight-on-machine-learning/the-bias-variance-trade-off-6e23ba19c92c
 >
 > #MachineLearning #Statistics #DataScience
 
@@ -56,7 +55,7 @@ clip with captions, and put the YouTube link in the post text or the first comme
    > Variance = how much the shadows scatter.
 3. > Too few parameters: more bias. Too many: more variance. The best model sits in between…
    > which is why deep nets with millions of parameters are such a puzzle. That's Part 2.
-   > Blog post: [POST]
+   > Blog post: https://medium.com/spotlight-on-machine-learning/the-bias-variance-trade-off-6e23ba19c92c
 
 ## Facebook
 

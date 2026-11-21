@@ -4,9 +4,7 @@ Everything to paste into YouTube Studio (studio.youtube.com → Create → Uploa
 setup and the per-video routine are in `../../bias-variance-spotlight/youtube/CHANNEL_SETUP.md`;
 the overall timing is in `../../PUBLISHING_PLAN.md`.
 
-Placeholders: `[PART1]` = Part 1's YouTube link, `[POST]` = this post's Medium link ("Farewell to
-Bias-Variance: How millions of parameters can avoid overfitting").
-
+Placeholder: `[PART1]` = Part 1's YouTube link. (The blog link is filled in.)
 ## Files
 
 | What | File |
@@ -57,7 +55,7 @@ Chapters
 
 Data: the classic mtcars data set (32 cars). Each model is trained on 10 randomly chosen cars to predict fuel efficiency (mpg) and tested on the other 22, averaged over 1,000 random splits.
 
-Blog post: [POST]
+Blog post: https://medium.com/spotlight-on-machine-learning/technical-even-linear-regression-can-escape-the-bias-variance-tradeoff-263abe6acb1c
 Data experiments (R): https://github.com/jeanimal/farewell_bias_variance
 Python: https://github.com/jeanimal/double_descent_dar
 The results in the video come from a re-run of the blog's experiment with a corrected train/test split; the conclusions are the same.
@@ -108,7 +106,7 @@ machine learning, statistics, mtcars, manim
 - **End screen:** the last 10 s is the series card pointing to video 3. Until video 3 exists, add
   **Subscribe** and **Video → Part 1** (or "Best for viewer"). Switch to video 3 when it's up.
 - **Part 1's end screen:** once this video is public, point Part 1's end-screen video here.
-- **Pinned comment:** "Blog post: [POST] · Code: github.com/jeanimal/farewell_bias_variance ·
+- **Pinned comment:** "Blog post: https://medium.com/spotlight-on-machine-learning/technical-even-linear-regression-can-escape-the-bias-variance-tradeoff-263abe6acb1c · Code: github.com/jeanimal/farewell_bias_variance ·
   Part 1: [PART1]"
 
 ## The 2022 videos

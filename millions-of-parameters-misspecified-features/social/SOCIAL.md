@@ -1,8 +1,6 @@
 # Social media kit: How millions of parameters can avoid overfitting (Part 2)
 
-Replace `[VIDEO]` with this video's YouTube link, `[PART1]` with Part 1's, and `[POST]` with the
-Medium link ("Farewell to Bias-Variance: How millions of parameters can avoid overfitting").
-
+Replace `[VIDEO]` with this video's YouTube link and `[PART1]` with Part 1's. (The blog link is filled in.)
 ## When (from `../../PUBLISHING_PLAN.md`)
 
 Both videos go public the same day; the announcements are spread out:
@@ -57,7 +55,7 @@ margin"), which is the hook to click through for the why.
 >
 > 8 minutes: [VIDEO]
 > Part 1 (the bias-variance trade-off, with spotlights): [PART1]
-> Blog post: [POST]
+> Blog post: https://medium.com/spotlight-on-machine-learning/technical-even-linear-regression-can-escape-the-bias-variance-tradeoff-263abe6acb1c
 >
 > #MachineLearning #DeepLearning #Statistics #DataScience
 
@@ -70,7 +68,7 @@ margin"), which is the hook to click through for the why.
    > And it's not special to neural nets. It shows up in plain linear regression.
 3. > It depends on the data. Curated features (a few strong signals): stay small.
    > A grab bag of weak signals (logs, telemetry): go big.
-   > Why it works, on real data: [VIDEO]  Blog: [POST]
+   > Why it works, on real data: [VIDEO]  Blog: https://medium.com/spotlight-on-machine-learning/technical-even-linear-regression-can-escape-the-bias-variance-tradeoff-263abe6acb1c
 
 ## Facebook
 

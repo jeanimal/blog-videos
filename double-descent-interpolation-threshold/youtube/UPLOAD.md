@@ -4,8 +4,7 @@ Paste into YouTube Studio (studio.youtube.com → Create → Upload videos). Cha
 (end screens, pinned comments): `../../bias-variance-spotlight/youtube/CHANNEL_SETUP.md`. Overall
 timing: `../../PUBLISHING_PLAN.md`.
 
-Placeholders: `[POST]` = this post's Medium link ("How double descent breaks the shackles of the
-interpolation threshold"), `[PART1]`, `[PART2]` = the earlier videos' YouTube links.
+Placeholders: `[PART1]`, `[PART2]` = the earlier videos' YouTube links.
 
 ## Files
 
@@ -48,7 +47,7 @@ Chapters
 
 Data: the classic mtcars data set (32 cars) plus 20 columns of random noise. Each model is a plain linear regression trained on a few random cars with a random subset of the columns, and tested on the rest, averaged over 1,000 random splits. Error is root mean squared error (RMSE), like the earlier videos.
 
-Blog post: [POST]
+Blog post: https://medium.com/spotlight-on-machine-learning/how-double-descent-breaks-the-shackles-of-the-interpolation-threshold-5f5990dc02b2
 Code: https://github.com/jeanimal/double_descent_dar
 
 References
@@ -82,7 +81,7 @@ bias variance tradeoff, machine learning, statistics, linear algebra, mtcars, ma
 - **End screen:** the last 10 s is the series card with the right half free: add Subscribe and a
   Video element pointing to Part 1 or the playlist.
 - **Part 2's end screen:** point it here once this is public (Part 2's credits promise this video).
-- **Pinned comment:** "Blog post: [POST] · Code: github.com/jeanimal/double_descent_dar"
+- **Pinned comment:** "Blog post: https://medium.com/spotlight-on-machine-learning/how-double-descent-breaks-the-shackles-of-the-interpolation-threshold-5f5990dc02b2 · Code: github.com/jeanimal/double_descent_dar"
 
 ## Recomputing chapters
 
