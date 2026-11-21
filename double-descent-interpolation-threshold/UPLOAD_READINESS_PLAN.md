@@ -1,4 +1,4 @@
-# Plan: get video 3 ready for YouTube (written 2026-11-20, not started)
+# Plan: get video 3 ready for YouTube (written 2026-11-20; DONE: draft 6 approved for upload 2026-11-20)
 
 Video 3, "How double descent breaks the shackles of the interpolation threshold", is at draft 4
 (GitHub release `double-descent-draft-4`, 2026-11-09). It predates the shared `common/` code and the
