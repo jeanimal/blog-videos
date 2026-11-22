@@ -335,17 +335,24 @@ class Setup(DDScene):
         udots = self.dots(uax, u["columns"], u["test"], TEST_COLOR)
         ulab = T("plain mtcars, 15 training rows", 28, TEST_COLOR).next_to(uax.c2p(5.5, 8), DOWN, buff=0.1)
         with self.voiceover(
-            "On its own, mtcars is <bookmark mark='ws'/>well-specified: its columns, like engine size "
-            "and horsepower, were measured and published in a 1974 car magazine, then collected for "
+            "On its own, mtcars is <bookmark mark='ws'/>well-specified: its columns, like "
+            "<bookmark mark='eh'/>engine size and horsepower, were measured and published in a 1974 car magazine, then collected for "
             "teaching regression, because they might matter for fuel efficiency. Software logs just "
             "record whatever a program happened to output. With fifteen training rows, "
-            "<bookmark mark='u'/>test error traces the classic bias-variance U."
+            "<bookmark mark='u'/>test error traces the classic bias-variance U. "
+            "<bookmark mark='ns'/>No spike here."
         ) as tracker:
-            self.play(FadeOut(table, mpg_box, mpg_lab, feat_box, feat_lab), FadeIn(uplot), FadeIn(ulab))
+            self.wait_until_bookmark("eh")   # light up displacement (engine size) and horsepower as they're named
+            eh_box = SurroundingRectangle(VGroup(table.get_columns()[3], table.get_columns()[4]), color=HIGHLIGHT, buff=0.08)
+            self.play(Create(eh_box))
             self.wait_until_bookmark("u")
+            self.play(FadeOut(eh_box), run_time=0.3)
+            self.play(FadeOut(table, mpg_box, mpg_lab, feat_box, feat_lab), FadeIn(uplot), FadeIn(ulab), run_time=0.8)
             for dot in udots:
-                self.play(GrowFromCenter(dot), run_time=max(0.15, (tracker.get_remaining_duration() - 0.3) / 10))
-        self.wait(2.5)   # let the U register
+                self.play(GrowFromCenter(dot), run_time=0.3)
+            self.wait_until_bookmark("ns")
+            self.play(Indicate(udots, color=WHITE, scale_factor=1.3), run_time=0.8)
+        self.wait(1.2)   # let the U register
         self.play(FadeOut(uplot, udots, ulab))
 
         # The data as a grid: 32 cars by 10 real + 20 noise columns; 7 rows train.
@@ -357,6 +364,11 @@ class Setup(DDScene):
         cars_lab = T("32 cars", 28).rotate(PI / 2).next_to(cols, LEFT, buff=0.25)
         motive = T(r"Modified to fit the conditions for double descent:\\a little signal, many noisy features, few training rows",
                    30, HIGHLIGHT).move_to(UP * 2.6)
+        # Dar et al.'s conditions, as a checklist that builds while they are spoken.
+        checklist = VGroup(T(r"$\bullet$ a little real signal", 30, TEST_COLOR),
+                           T(r"$\bullet$ hidden among many noisy features", 30, GREY_A),
+                           T(r"$\bullet$ more parameters than training rows", 30, HIGHLIGHT)
+                           ).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
         rng = np.random.default_rng(4)
 
         def pick_rows():
@@ -374,9 +386,9 @@ class Setup(DDScene):
         counter_lab = VGroup(T(r"resample \#", 28, GREY_B), counter).arrange(RIGHT, buff=0.1).next_to(side, DOWN, buff=0.4,
                                                                                                      aligned_edge=LEFT)
         with self.voiceover(
-            "No spike here. So what does it take to get one? "
-            "Dar and colleagues' theory says when double descent is most likely: a little real "
-            "signal, hidden among many noisy features, and more parameters than training rows. "
+            "So what does it take to get one? Dar and colleagues' theory says double descent is "
+            "most likely with <bookmark mark='c1'/>a little real signal, <bookmark mark='c2'/>hidden "
+            "among many noisy features, and <bookmark mark='c3'/>more parameters than training rows. "
             "So we <bookmark mark='build'/>modify mtcars, on purpose, to fit those conditions. "
             "<bookmark mark='noise'/>We add 20 columns of pure random noise, and "
             "<bookmark mark='rows'/>train on just 7 cars, testing on the other 25. Each round, "
@@ -385,10 +397,19 @@ class Setup(DDScene):
             "it a thousand times and average."
         ):
             self.play(FadeIn(real, lag_ratio=0.1), FadeIn(real_lab), FadeIn(cars_lab))
+            checklist.move_to(noise.get_center())
+            q = T("?", 120, HIGHLIGHT).move_to(noise.get_center())
+            self.play(FadeIn(q, scale=1.4))
+            self.wait_until_bookmark("c1")
+            self.play(FadeOut(q), FadeIn(checklist[0], shift=RIGHT * 0.2), Indicate(real, color=WHITE, scale_factor=1.03))
+            self.wait_until_bookmark("c2")
+            self.play(FadeIn(checklist[1], shift=RIGHT * 0.2))
+            self.wait_until_bookmark("c3")
+            self.play(FadeIn(checklist[2], shift=RIGHT * 0.2))
             self.wait_until_bookmark("build")
             self.play(FadeIn(motive, shift=DOWN * 0.15))
             self.wait_until_bookmark("noise")
-            self.play(FadeIn(noise, lag_ratio=0.05), FadeIn(noise_lab))
+            self.play(FadeOut(checklist), FadeIn(noise, lag_ratio=0.05), FadeIn(noise_lab))
             self.wait_until_bookmark("rows")
             self.play(FadeIn(stripes, lag_ratio=0.2), FadeIn(side[0]), FadeIn(side[1]))
             self.wait_until_bookmark("cols")
