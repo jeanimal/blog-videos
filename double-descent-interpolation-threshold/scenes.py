@@ -591,9 +591,9 @@ class ThreeCases(DDScene):
     # Each equation a*w1 + b*w2 = c.
     # Left panel: three lines forming an even triangle around (2, 1.5), each 0.8 away from it, so the
     # least-squares point sits in the middle and all three springs are long enough to see.
-    L1 = (0.0, 1.0, 2.3)
-    L2 = (0.866, 0.5, 1.682)
-    L3 = (0.866, -0.5, 1.782)
+    L1 = (1.0, -2.0, 1.0)    # row 1: x = (1, -2), y = 1
+    L2 = (1.0, 2.0, 7.0)     # row 2: x = (1,  2), y = 7
+    L3 = (2.0, 0.0, 1.0)     # row 3: x = (2,  0), y = 1
     # Middle panel: two nearly parallel lines (about 6 degrees apart), so the crossing swings.
     A = (2.0, 4.0, 10.0)
     B = (2.5, 4.0, 11.0)
@@ -605,34 +605,94 @@ class ThreeCases(DDScene):
         if self.STILL:
             self.add(title)
         else:
-            title = self.slide_title(r"Each row is an equation")
-        # The bridge to p and N: each training row is one equation; each weight is one unknown.
-        eq_rows = VGroup(*[MathTex(rf"x_{{{k}1}}\,w_1 + x_{{{k}2}}\,w_2 = y_{k}", font_size=44) for k in (1, 2, 3)]
-                         ).arrange(DOWN, buff=0.35).move_to(LEFT * 0.6 + DOWN * 0.1)
-        row_tags = VGroup(*[T(f"row {k}", 30, GREY_B).next_to(e, LEFT, buff=0.5) for k, e in zip((1, 2, 3), eq_rows)])
-        n_brace = Brace(VGroup(eq_rows, row_tags), LEFT, color=GREY_B)
-        n_lab = T(r"$N$ rows\\(training examples)", 30, GREY_A).next_to(n_brace, LEFT, buff=0.15)
-        w_marks = VGroup(*[SurroundingRectangle(e[0][i:i + 2], color=HIGHLIGHT, buff=0.04, stroke_width=2)
-                           for e in eq_rows for i in (3, 9)])
-        p_lab = T(r"$p = 2$ parameters: the weights $w_1, w_2$", 30, HIGHLIGHT).next_to(eq_rows, UP, buff=0.5)
-        line_note = T("each equation is a line in the plane of the two weights", 28, GREY_B).next_to(eq_rows, DOWN, buff=0.5)
-        bridge = VGroup(eq_rows, row_tags, n_brace, n_lab, w_marks, p_lab, line_note)
+            title = self.slide_title(r"The setup: each row is an equation")
+        # The setup, built up: data -> model -> one equation per row -> N and p -> numbers -> lines.
+        rowcol = [BLUE, TEAL, PURPLE_B]
+        nums = [(1, -2, 1), (1, 2, 7), (2, 0, 1)]
+        table = MathTable([[f"x_{{{k}1}}", f"x_{{{k}2}}", f"y_{k}"] for k in (1, 2, 3)],
+                          col_labels=[MathTex("x_1"), MathTex("x_2"), MathTex("y")],
+                          include_outer_lines=False, h_buff=0.9, v_buff=0.45).scale(0.8).move_to(LEFT * 4.9 + DOWN * 0.1)
+        data_lab = T("data: 3 rows", 28, GREY_A).next_to(table, UP, buff=0.25)
+        model = MathTex(r"\hat y", "=", "w_1", "x_1", "+", "w_2", "x_2", font_size=48).move_to(RIGHT * 2.9 + UP * 1.9)
+        model[2].set_color(HIGHLIGHT); model[5].set_color(HIGHLIGHT)
+        model_lab = T("model: two weights", 28, GREY_A).next_to(model, UP, buff=0.2)
+
+        def eq_sym(k):
+            return MathTex(f"x_{{{k}1}}", r"\,", "w_1", "+", f"x_{{{k}2}}", r"\,", "w_2", "=", f"y_{k}", font_size=42)
+
+        def eq_num(k):
+            a1, a2, yy = nums[k - 1]
+            def c(v):
+                return str(v)
+            return MathTex(c(a1), r"\,", "w_1", "+" if a2 >= 0 else "-", c(abs(a2)), r"\,", "w_2", "=", c(yy),
+                           font_size=42, color=rowcol[k - 1])
+
+        eqs = VGroup(*[eq_sym(k) for k in (1, 2, 3)]).arrange(DOWN, buff=0.4).move_to(RIGHT * 2.9 + DOWN * 0.35)
+        for e in eqs:
+            e[2].set_color(HIGHLIGHT); e[6].set_color(HIGHLIGHT)
+        row_tags = VGroup(*[T(f"row {k}", 28, GREY_B).next_to(e, LEFT, buff=0.4) for k, e in zip((1, 2, 3), eqs)])
+        n_brace = Brace(VGroup(eqs, row_tags), LEFT, color=GREY_B)
+        n_lab = T(r"$N = 3$ rows:\\3 equations", 28, GREY_A).next_to(n_brace, LEFT, buff=0.15)
+        w_boxes = VGroup(*[SurroundingRectangle(e[i], color=HIGHLIGHT, buff=0.05, stroke_width=2) for e in eqs for i in (2, 6)])
+        p_lab = T(r"$p = 2$ weights: 2 unknowns", 28, HIGHLIGHT).next_to(eqs, DOWN, buff=0.35)
+
+        # The weight plane, for the real-number equations.
+        wplane = NumberPlane(x_range=[*self.X_RANGE, 1], y_range=[*self.Y_RANGE, 1],
+                             x_length=(self.X_RANGE[1] - self.X_RANGE[0]) * 0.92,
+                             y_length=(self.Y_RANGE[1] - self.Y_RANGE[0]) * 0.92,
+                             background_line_style={"stroke_opacity": 0.25}, axis_config={"stroke_opacity": 0.6}
+                             ).move_to(RIGHT * 3.6 + DOWN * 0.3)
+        wlabs = VGroup(MathTex("w_1", font_size=32).next_to(wplane.c2p(self.X_RANGE[1], 0), DOWN, buff=0.1),
+                       MathTex("w_2", font_size=32).next_to(wplane.c2p(0, self.Y_RANGE[1] - 0.4), LEFT, buff=0.1))
+        wlines = VGroup(*[clipped_line(wplane, *eq, rowcol[k], self.X_RANGE, self.Y_RANGE, stroke_width=4)
+                          for k, eq in enumerate((self.L1, self.L2, self.L3))])
+        plane_lab = T("axes: the two weights", 26, GREY_B).next_to(wplane, UP, buff=0.15)
+
         if not self.STILL:
             with self.voiceover(
-                "Why does the spike happen? Here's the link to p and N. Each training example, "
-                "<bookmark mark='rows'/>one row of data, gives one equation. Each parameter is one "
-                "<bookmark mark='ws'/>unknown weight, so with two weights, p is two. "
-                "<bookmark mark='ln'/>Each equation is a line in the plane of the two weights. "
-                "We'll fix p at two, and vary N, the number of rows: three, then two, then one."
+                "Here's the setup. <bookmark mark='data'/>Start with data: three training examples, "
+                "three rows, each with two inputs, x-one and x-two, and a target, y. "
+                "<bookmark mark='model'/>The model is linear: it multiplies each input by a weight, "
+                "w-one or w-two, and adds them up."
             ):
-                self.play(FadeIn(eq_rows, lag_ratio=0.3), run_time=1.2)
-                self.wait_until_bookmark("rows")
+                self.wait_until_bookmark("data")
+                self.play(FadeIn(table), FadeIn(data_lab))
+                self.wait_until_bookmark("model")
+                self.play(FadeIn(model, shift=DOWN * 0.15), FadeIn(model_lab))
+            with self.voiceover(
+                "<bookmark mark='eq'/>Ask the model to fit each row, and each row becomes one equation "
+                "in the two unknown weights. <bookmark mark='lab'/>So N, the number of rows, is the "
+                "number of equations, <bookmark mark='p'/>and p, the number of weights, is the number "
+                "of unknowns. Here, N is three and p is two."
+            ):
+                self.wait_until_bookmark("eq")
+                rows = table.get_rows()[1:]
+                for k in range(3):
+                    self.play(TransformFromCopy(VGroup(rows[k], model[2], model[5]), eqs[k]), run_time=0.8)
+                self.wait_until_bookmark("lab")
                 self.play(FadeIn(row_tags, lag_ratio=0.3), GrowFromCenter(n_brace), FadeIn(n_lab))
-                self.wait_until_bookmark("ws")
-                self.play(Create(w_marks), FadeIn(p_lab))
-                self.wait_until_bookmark("ln")
-                self.play(FadeIn(line_note))
-            self.play(FadeOut(bridge))
+                self.wait_until_bookmark("p")
+                self.play(Create(w_boxes), FadeIn(p_lab))
+            num_eqs = VGroup(*[eq_num(k) for k in (1, 2, 3)]).arrange(DOWN, buff=0.4, aligned_edge=LEFT).move_to(LEFT * 3.4 + DOWN * 0.3)
+            for e in num_eqs:
+                e[2].set_color(HIGHLIGHT); e[6].set_color(HIGHLIGHT)
+            num_tags = VGroup(*[T(f"row {k}", 28, GREY_B).next_to(e, LEFT, buff=0.4) for k, e in zip((1, 2, 3), num_eqs)])
+            with self.voiceover(
+                "<bookmark mark='num'/>Now put in real numbers. <bookmark mark='pl'/>Picture a plane whose "
+                "axes are the two weights. Each equation is a line in that plane: <bookmark mark='l1'/>"
+                "row one, <bookmark mark='l2'/>row two, <bookmark mark='l3'/>and row three."
+            ):
+                self.wait_until_bookmark("num")
+                self.play(FadeOut(table, data_lab, model, model_lab, n_brace, n_lab, w_boxes, p_lab),
+                          ReplacementTransform(eqs, num_eqs), ReplacementTransform(row_tags, num_tags), run_time=1.2)
+                self.wait_until_bookmark("pl")
+                self.play(Create(wplane), FadeIn(wlabs), FadeIn(plane_lab), run_time=1)
+                for k, mark in enumerate(("l1", "l2", "l3")):
+                    self.wait_until_bookmark(mark)
+                    self.play(Indicate(num_eqs[k], color=rowcol[k], scale_factor=1.15),
+                              Create(wlines[k]), run_time=0.8)
+            self.wait(0.6)
+            self.play(FadeOut(num_eqs, num_tags, wplane, wlabs, wlines, plane_lab))
 
         t = ValueTracker(0)
         phases = [(1.3, 0.0, 2.9, 1.0), (1.1, 2.0, 2.3, 0.4), (1.7, 4.0, 3.1, 2.5)]
@@ -815,7 +875,7 @@ class ThreeCases(DDScene):
             self.add(lines[i])
 
         with self.voiceover(
-            "<bookmark mark='p2'/>Case one: three rows, so three equations for our two unknowns. "
+            "<bookmark mark='p2'/>Now, the three cases. Case one: three rows, so three equations for two unknowns. "
             "p over N is below one: the underparameterized, classic regime. "
             "<bookmark mark='ln1'/>Each row becomes a line, and the lines don't all meet, so "
             "there's no exact solution. Least squares picks the point that makes the total squared "
