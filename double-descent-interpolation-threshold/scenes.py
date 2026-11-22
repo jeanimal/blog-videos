@@ -485,27 +485,6 @@ class DoubleDescent(DDScene):
             self.play(FadeIn(over))
         self.play(FadeOut(plot, test, train, threshold, th_lab, under, over))
 
-        title = self.slide_title("The parameterization ratio")
-        ratio = MathTex(r"\text{parameterization ratio} = \frac{p}{N}",
-                        r"= \frac{\text{parameters}}{\text{training rows}}", font_size=48).next_to(title, DOWN, buff=0.6)
-        ratio[1].set_color(GREY_B)
-        regimes = VGroup(
-            MathTex(r"p/N < 1", r"\;\Rightarrow\;", r"\text{underparameterized}"),
-            MathTex(r"p/N = 1", r"\;\Rightarrow\;", r"\text{interpolation threshold}"),
-            MathTex(r"p/N > 1", r"\;\Rightarrow\;", r"\text{overparameterized}"),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.5).next_to(ratio, DOWN, buff=0.8)
-        regimes[1][2].set_color(RED)
-        regimes[2][2].set_color(HIGHLIGHT)
-        with self.voiceover(
-            "In general, we can sum this up with the parameterization ratio: parameters, p, which "
-            "counts every weight including the intercept, divided by training rows, N. Here, seven "
-            "over seven is exactly one. Below one, underparameterized. Exactly one, the "
-            "interpolation threshold. Above one, overparameterized."
-        ) as tracker:
-            self.play(Write(ratio))
-            self.play(LaggedStart(*[FadeIn(r, shift=UP * 0.2) for r in regimes], lag_ratio=0.8),
-                      run_time=tracker.duration * 0.55)
-        self.wait(0.5)
 
 
 # ---------------------------------------------------------------------------
@@ -605,7 +584,7 @@ def spring(p, q, color, coils=6, amp=0.06):
 class ThreeCases(DDScene):
     X_RANGE = (-0.5, 4.5)
     Y_RANGE = (-0.5, 3.5)
-    UNIT = 0.84
+    UNIT = 0.72
     SIGMA = 0.7
     STILL = False   # True: a static still for the blog (no narration, no noise)
 
@@ -627,13 +606,33 @@ class ThreeCases(DDScene):
             self.add(title)
         else:
             title = self.slide_title(r"Three cases: too many, exactly enough, too few equations")
-        intro = T(r"Two unknowns, the model's weights $w_1$ and $w_2$: each equation is a line.", 32).move_to(UP * 2.6)
+        # The bridge to p and N: each training row is one equation; each weight is one unknown.
+        eq_rows = VGroup(*[MathTex(rf"x_{{{k}1}}\,w_1 + x_{{{k}2}}\,w_2 = y_{k}", font_size=44) for k in (1, 2, 3)]
+                         ).arrange(DOWN, buff=0.35).move_to(LEFT * 0.6 + DOWN * 0.1)
+        row_tags = VGroup(*[T(f"row {k}", 30, GREY_B).next_to(e, LEFT, buff=0.5) for k, e in zip((1, 2, 3), eq_rows)])
+        n_brace = Brace(VGroup(eq_rows, row_tags), LEFT, color=GREY_B)
+        n_lab = T(r"$N$ rows\\(training examples)", 30, GREY_A).next_to(n_brace, LEFT, buff=0.15)
+        w_marks = VGroup(*[SurroundingRectangle(e[0][i:i + 2], color=HIGHLIGHT, buff=0.04, stroke_width=2)
+                           for e in eq_rows for i in (3, 9)])
+        p_lab = T(r"$p = 2$ parameters: the weights $w_1, w_2$", 30, HIGHLIGHT).next_to(eq_rows, UP, buff=0.5)
+        line_note = T("each equation is a line in the plane of the two weights", 28, GREY_B).next_to(eq_rows, DOWN, buff=0.5)
+        bridge = VGroup(eq_rows, row_tags, n_brace, n_lab, w_marks, p_lab, line_note)
         if not self.STILL:
             with self.voiceover(
-                "Think back to algebra class, solving for two unknowns. Here the unknowns are a "
-                "model's two weights, w-one and w-two, and each equation is a line in the plane."
+                "Why does the spike happen? Here's the link to p and N. Each training example, "
+                "<bookmark mark='rows'/>one row of data, gives one equation. Each parameter is one "
+                "<bookmark mark='ws'/>unknown weight, so with two weights, p is two. "
+                "<bookmark mark='ln'/>Each equation is a line in the plane of the two weights. "
+                "We'll fix p at two, and vary N, the number of rows: three, then two, then one."
             ):
-                self.play(FadeIn(intro))
+                self.play(FadeIn(eq_rows, lag_ratio=0.3), run_time=1.2)
+                self.wait_until_bookmark("rows")
+                self.play(FadeIn(row_tags, lag_ratio=0.3), GrowFromCenter(n_brace), FadeIn(n_lab))
+                self.wait_until_bookmark("ws")
+                self.play(Create(w_marks), FadeIn(p_lab))
+                self.wait_until_bookmark("ln")
+                self.play(FadeIn(line_note))
+            self.play(FadeOut(bridge))
 
         t = ValueTracker(0)
         phases = [(1.3, 0.0, 2.9, 1.0), (1.1, 2.0, 2.3, 0.4), (1.7, 4.0, 3.1, 2.5)]
@@ -665,9 +664,36 @@ class ThreeCases(DDScene):
             )
             return plane
 
-        planes = VGroup(make_plane(), make_plane(), make_plane()).arrange(RIGHT, buff=0.45).move_to(UP * 0.35)
+        planes = VGroup(make_plane(), make_plane(), make_plane()).arrange(RIGHT, buff=0.7).move_to(DOWN * 0.2)
+        # Headers: where each panel sits, in p and N.
+        headers = VGroup(*[VGroup(MathTex(rf"N = {n},\ p = 2", font_size=30), T(lab, 26, col)).arrange(DOWN, buff=0.06)
+                           .next_to(pl, UP, buff=0.12)
+                           for n, lab, col, pl in zip((3, 2, 1),
+                                                     (r"$p/N < 1$: underparameterized", r"$p/N = 1$: the threshold",
+                                                      r"$p/N > 1$: overparameterized"),
+                                                     (GREY_A, RED, HIGHLIGHT), planes)])
+        # A small double-descent curve above, with a marker over each panel.
+        xs = [pl.get_center()[0] for pl in planes]
+        y0, hgt = headers.get_top()[1] + 0.12, 0.55
+
+        def dd_shape(x):
+            # Illustrative double descent: a gentle U on the left, a spike at the threshold,
+            # and a second descent on the right that ends lower than the left side.
+            u = (x - xs[1]) / (xs[1] - xs[0])          # -1 at the left panel, 0 at the threshold
+            left = 0.30 + 0.12 * (u + 1.2) ** 2 if u < 0 else 0.16 + 0.32 * np.exp(-u / 0.45)
+            return min(1.0, left + 0.62 * np.exp(-abs(u) / 0.16))
+
+        x_left, x_right = xs[0] - 1.3, xs[2] + 1.3
+        mini_curve = VMobject(color=TEST_COLOR, stroke_width=3).set_points_smoothly(
+            [np.array([x, y0 + hgt * dd_shape(x), 0]) for x in np.linspace(x_left, x_right, 90)])
+        mini_base = Line([x_left, y0, 0], [x_right, y0, 0], color=GREY_B, stroke_width=2)
+        mini_thresh = DashedLine([xs[1], y0, 0], [xs[1], y0 + hgt * 1.05, 0], color=RED, stroke_width=2)
+        mini_lab = T("test error", 22, GREY_B).next_to(mini_base, LEFT, buff=0.12).shift(UP * 0.18)
+        markers = VGroup(*[Dot([x, y0 + hgt * dd_shape(x), 0], radius=0.07, color=c)
+                           for x, c in zip(xs, (GREY_A, RED, HIGHLIGHT))])
+        mini = VGroup(mini_base, mini_curve, mini_thresh, mini_lab)
         axis_labs = VGroup(*[VGroup(MathTex("w_1", font_size=26).next_to(pl.c2p(self.X_RANGE[1], 0), DOWN, buff=0.08),
-                                    MathTex("w_2", font_size=26).next_to(pl.c2p(0, self.Y_RANGE[1]), LEFT, buff=0.08))
+                                    MathTex("w_2", font_size=26).next_to(pl.c2p(0, self.Y_RANGE[1] - 0.45), LEFT, buff=0.08))
                              for pl in planes])
         equations = [[self.L1, self.L2, self.L3], [self.A, self.B], [self.A]]
         sigmas = [0.25, self.SIGMA, self.SIGMA]
@@ -788,26 +814,33 @@ class ThreeCases(DDScene):
             circle.update()
             for m in (*points, spring_group, lock):
                 m.update()
-            self.add(planes, axis_labs, *lines, spring_group, *points, circle, captions, lock)
+            self.add(planes, axis_labs, *lines, spring_group, *points, circle, captions, lock, headers, mini, markers)
             return
 
         with self.voiceover(
-            "With <bookmark mark='p2'/>more equations than unknowns, the lines don't all meet, so "
+            "<bookmark mark='mini'/>On the error curve, these three cases sit left of the threshold, "
+            "at it, and past it. With <bookmark mark='p2'/>three rows, more equations than unknowns, "
+            "p over N is below one: the underparameterized, classic regime. The lines don't all meet, so "
             "there's no exact solution. Least squares picks the point that makes the total squared "
             "miss smallest, where the misses balance, "
             "<bookmark mark='sp'/>as if springs pulled it toward each line. "
-            "With <bookmark mark='p1'/>exactly as many equations as unknowns, two lines cross at "
-            "exactly one point. No choice. "
-            "And with <bookmark mark='p0'/>fewer equations than unknowns, every point on the line "
+            "With <bookmark mark='p1'/>two rows, p over N is exactly one: the interpolation "
+            "threshold. Two lines cross at exactly one point. No choice. "
+            "And with <bookmark mark='p0'/>one row, p over N is above one: overparameterized. "
+            "Every point on the line "
             "is a solution, so the point could be anywhere along it, and we're free to pick one. "
             "A natural choice, and what standard least-squares software returns by default, is the "
             "one <bookmark mark='grow'/>closest to the origin, called the minimum-norm solution: grow "
-            "a circle from the origin until it just touches the line."
+            "a circle from the origin until it just touches the line. <bookmark mark='nn'/>Neural "
+            "nets don't choose exactly this way: the way they're trained, by gradient descent, has "
+            "its own built-in preferences among the many perfect fits."
         ):
-            self.play(FadeOut(intro))
+            self.wait_until_bookmark("mini")
+            self.play(Create(mini_base), Create(mini_curve), Create(mini_thresh), FadeIn(mini_lab), run_time=1.2)
             for i, mark in ((0, "p2"), (1, "p1"), (2, "p0")):
                 self.wait_until_bookmark(mark)
-                self.play(Create(planes[i]), FadeIn(axis_labs[i]), FadeIn(lines[i]), run_time=1)
+                self.play(Create(planes[i]), FadeIn(axis_labs[i]), FadeIn(lines[i]), FadeIn(headers[i]),
+                          GrowFromCenter(markers[i]), run_time=1)
                 if i == 0:
                     self.play(FadeIn(points[0], scale=2), FadeIn(captions[0][0]), FadeIn(captions[0][1]), run_time=0.8)
                     wander.add_updater(lambda m, dt: m.increment_value(dt))
@@ -828,6 +861,7 @@ class ThreeCases(DDScene):
                     self.play(settle_r.animate.set_value(1), FadeIn(captions[i][2]), run_time=1.2,
                               rate_func=rate_functions.ease_out_back)
                     slide.clear_updaters()
+                    self.wait_until_bookmark("nn")
                 else:
                     self.play(FadeIn(points[i], scale=2), FadeIn(captions[i][0]), FadeIn(captions[i][1]),
                               FadeIn(captions[i][2]), FadeIn(lock), run_time=0.8)
@@ -850,7 +884,7 @@ class ThreeCases(DDScene):
             "the shackles: one exact solution, bound to follow the noise."
         ) as tracker:
             self.play(t.animate.set_value(14), run_time=tracker.duration, rate_func=linear)
-        self.play(FadeIn(payoff))
+        self.play(FadeOut(mini, markers), FadeIn(payoff))
         self.wait(2)
 
 
