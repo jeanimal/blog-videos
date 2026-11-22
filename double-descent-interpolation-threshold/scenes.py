@@ -1365,7 +1365,7 @@ class Conclusion(DDScene):
             T(r"1. Linear regression shows\\double descent too", 28),
             T(r"2. The spike sits where\\parameters = training rows", 28),
             T(r"3. $N$ equations, $N$ unknowns: one\\solution, bound to follow the noise", 28),
-            T(r"4. Ridge: the cheap escape.\\Double descent: the expensive one", 28),
+            T(r"4. Ridge: the cheap, reliable escape.\\Double descent: expensive, and only on the right data", 28),
         ]
         cells = VGroup(*[VGroup(p, c).arrange(DOWN, buff=0.25) for p, c in zip([p1, p2, p3, p4], captions)])
         cells.arrange_in_grid(rows=2, cols=2, buff=(1.2, 0.5)).scale_to_fit_height(5.5).move_to(DOWN * 0.15)
@@ -1389,10 +1389,11 @@ class Conclusion(DDScene):
         ):
             self.play(FadeIn(cells[2], shift=UP * 0.2))
         with self.voiceover(
-            "And fourth, regularization is the cheap way to break the shackles: you only have to "
-            "choose one number, alpha. Double descent is the expensive way: it means gathering much "
-            "more data and paying the computing cost of fitting many more parameters. But when it "
-            "works, as in today's giant neural nets, more parameters can keep helping."
+            "And fourth, regularization is the cheap way to break the shackles: choose one number, "
+            "alpha, and it tames the spike on any data set. Double descent is the expensive way: it "
+            "needs much more data and computing, and it only pays off on certain data sets, like "
+            "those with many weak features. But when it works, as in today's giant neural nets, "
+            "more parameters can keep helping."
         ):
             self.play(FadeIn(cells[3], shift=UP * 0.2))
         self.wait(0.5)

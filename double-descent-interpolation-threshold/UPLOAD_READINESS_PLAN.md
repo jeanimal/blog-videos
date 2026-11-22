@@ -107,7 +107,9 @@ up exactly that question.
 Phase 0: one message. Phases 1–2: the bulk (several render-review rounds). Phases 3–4: about the
 same effort as video 2's kit. Keep the Mac awake (`caffeinate`) during long renders.
 
-## Pending: the title (2026-11-21, the user is sleeping on it)
+## Decided 2026-11-22: keep the original title (memorable); the recap now says double descent is one escape, expensive and only on the right data
+
+(Earlier deliberation, for the record:)
 
 The current title, "How double descent breaks the shackles of the interpolation threshold", reads
 as if double descent (the curve) caused the escape, and it doesn't mention the spike the video is
