@@ -650,10 +650,8 @@ class ThreeCases(DDScene):
 
         if not self.STILL:
             with self.voiceover(
-                "<bookmark mark='data'/>Start with data: three rows, each with two inputs, x-one and "
-                "x-two, and a target, y. "
-                "<bookmark mark='model'/>The model is linear: it multiplies each input by a weight, "
-                "w-one or w-two, and adds them up."
+                "<bookmark mark='data'/>Start with data: two inputs and a target in each row. "
+                "<bookmark mark='model'/>The model is linear: weight each input, and add them up."
             ):
                 self.wait_until_bookmark("data")
                 self.play(FadeIn(table), FadeIn(data_lab))
@@ -678,20 +676,26 @@ class ThreeCases(DDScene):
             num_tags = VGroup(*[T(f"row {k}", 28, GREY_B).next_to(e, LEFT, buff=0.4) for k, e in zip((1, 2, 3), num_eqs)])
             with self.voiceover(
                 "<bookmark mark='num'/>Now put in real numbers. <bookmark mark='pl'/>Picture a plane whose "
-                "axes are the two weights. Each equation is a line in that plane: <bookmark mark='l1'/>"
-                "row one, <bookmark mark='l2'/>row two, <bookmark mark='l3'/>and row three."
+                "axes are the two weights. Each equation, that is, each row, one training example, "
+                "becomes a line in that plane: <bookmark mark='l1'/>row one, <bookmark mark='l2'/>row "
+                "two, <bookmark mark='l3'/>and row three."
             ):
                 self.wait_until_bookmark("num")
                 self.play(FadeOut(table, data_lab, model, model_lab, n_brace, n_lab, w_boxes, p_lab),
                           ReplacementTransform(eqs, num_eqs), ReplacementTransform(row_tags, num_tags), run_time=1.2)
                 self.wait_until_bookmark("pl")
                 self.play(Create(wplane), FadeIn(wlabs), FadeIn(plane_lab), run_time=1)
+                line_tags = VGroup(*[T(f"row {k + 1}", 26, rowcol[k]).next_to(wlines[k].get_end(), RIGHT, buff=0.08)
+                                     for k in range(2)],
+                                   T("row 3", 26, rowcol[2]).next_to(wplane.c2p(0.5, 2.4), RIGHT, buff=0.1))
+                one_ex = T("one line = one row = one training example", 26, GREY_A).next_to(wplane, DOWN, buff=0.2)
                 for k, mark in enumerate(("l1", "l2", "l3")):
                     self.wait_until_bookmark(mark)
                     self.play(Indicate(num_eqs[k], color=rowcol[k], scale_factor=1.15),
-                              Create(wlines[k]), run_time=0.8)
+                              Create(wlines[k]), FadeIn(line_tags[k]), *([FadeIn(one_ex)] if k == 0 else []),
+                              run_time=0.8)
             self.wait(0.2)
-            self.play(FadeOut(num_eqs, num_tags, wplane, wlabs, wlines, plane_lab), run_time=0.6)
+            self.play(FadeOut(num_eqs, num_tags, wplane, wlabs, wlines, plane_lab, line_tags, one_ex), run_time=0.6)
 
         t = ValueTracker(0)
         phases = [(1.3, 0.0, 2.9, 1.0), (1.1, 2.0, 2.3, 0.4), (1.7, 4.0, 3.1, 2.5)]
@@ -866,6 +870,23 @@ class ThreeCases(DDScene):
             self.add(planes, axis_labs, *lines, spring_group, *points, circle, captions, lock, headers, *icon_final)
             return
 
+        def overlay(i):
+            region = VGroup(icons[i], headers[i], planes[i], captions[i])
+            return Rectangle(width=region.width + 0.3, height=region.height + 0.3, stroke_width=0,
+                             fill_color=BLACK, fill_opacity=0.75).move_to(region)
+
+        veils = [overlay(i) for i in range(3)]
+        chosen0_txt = T("our chosen weights", 24, HIGHLIGHT).move_to(planes[0].c2p(3.2, 3.05))
+        chosen0 = VGroup(chosen0_txt, Arrow(chosen0_txt.get_bottom(), planes[0].c2p(*np.linalg.lstsq(
+            np.array([eq[:2] for eq in (self.L1, self.L2, self.L3)]), np.array([eq[2] for eq in (self.L1, self.L2, self.L3)]),
+            rcond=None)[0]), buff=0.12, color=HIGHLIGHT, stroke_width=2.5, max_tip_length_to_length_ratio=0.2))
+        chosen2 = always_redraw(lambda: T("our chosen weights", 24, HIGHLIGHT).next_to(points[2], UR, buff=0.08))
+        P0 = np.linalg.lstsq(np.array([eq[:2] for eq in equations[0]]), np.array([eq[2] for eq in equations[0]]), rcond=None)[0]
+        plug = MathTex(r"\hat y", "=", f"{P0[0]:.2f}", "x_1", "+", f"{P0[1]:.2f}", "x_2", font_size=44)
+        plug[2].set_color(HIGHLIGHT); plug[5].set_color(HIGHLIGHT)
+        plug_lab = T("the model, with our chosen weights", 26, GREY_A)
+        plug_box = VGroup(plug_lab, plug).arrange(DOWN, buff=0.2).move_to(VGroup(planes[1], planes[2]))
+
         def rows_become_lines(i, bars):
             """Each bar of the row icon turns into its line in panel i."""
             snapshot = lines_for(i)
@@ -879,16 +900,19 @@ class ThreeCases(DDScene):
             "<bookmark mark='ln1'/>Each row becomes a line, and the lines don't all meet, so "
             "there's no exact solution. Least squares picks the point that makes the total squared "
             "miss smallest, where the misses balance, "
-            "<bookmark mark='sp'/>as if springs pulled it toward each line. "
+            "<bookmark mark='sp'/>as if springs pulled it toward each line. <bookmark mark='dot'/>The "
+            "yellow dot is our chosen solution: the weights the model will use. Here, w-one is about "
+            "1.67 and w-two is 1.5, so the model predicts y-hat equals 1.67 x-one plus 1.5 x-two. "
             "<bookmark mark='p1'/>Case two: <bookmark mark='rm1'/>take away a row. Two rows: p over N "
             "is exactly one, the interpolation threshold. <bookmark mark='ln2'/>Two lines cross at "
-            "exactly one point: the classic case from high school algebra. One solution! Yay. "
+            "exactly one point: the classic case from high school algebra. One solution! "
             "<bookmark mark='p0'/>Case three: <bookmark mark='rm2'/>take away another row. One row: "
             "p over N is above one, overparameterized. <bookmark mark='ln3'/>Every point on the line "
             "is a solution, so the point could be anywhere along it, and we're free to pick one. "
             "A natural choice, and what standard least-squares software returns by default, is the "
             "one <bookmark mark='grow'/>closest to the origin, called the minimum-norm solution: grow "
-            "a circle from the origin until it just touches the line. <bookmark mark='nn'/>Neural "
+            "a circle from the origin until it just touches the line: <bookmark mark='ch3'/>our chosen "
+            "weights. <bookmark mark='nn'/>Neural "
             "nets don't choose exactly this way: the way they're trained, by gradient descent, has "
             "its own built-in preferences among the many perfect fits."
         ):
@@ -908,9 +932,13 @@ class ThreeCases(DDScene):
             self.play(FadeIn(captions[0][2]), run_time=0.4)
             self.play(settle.animate.set_value(1), run_time=1.6, rate_func=rate_functions.ease_out_back)
             wander.clear_updaters()
+            self.wait_until_bookmark("dot")
+            self.play(FadeIn(chosen0))
+            self.play(FadeIn(plug_box, shift=UP * 0.15))
 
             # Case 2: take away a row.
             self.wait_until_bookmark("p1")
+            self.play(FadeOut(plug_box, chosen0), FadeIn(veils[0]), run_time=0.6)
             self.slide_title("Case 2: as many rows as weights")
             moving = icon0.copy()
             self.play(Create(planes[1]), FadeIn(axis_labs[1]), FadeIn(headers[1]),
@@ -924,6 +952,7 @@ class ThreeCases(DDScene):
 
             # Case 3: take away another row.
             self.wait_until_bookmark("p0")
+            self.play(FadeIn(veils[1]), run_time=0.5)
             self.slide_title("Case 3: fewer rows than weights")
             moving2 = icon1.copy()
             self.play(Create(planes[2]), FadeIn(axis_labs[2]), FadeIn(headers[2]),
@@ -943,6 +972,8 @@ class ThreeCases(DDScene):
             self.play(settle_r.animate.set_value(1), FadeIn(captions[2][2]), run_time=1.2,
                       rate_func=rate_functions.ease_out_back)
             slide.clear_updaters()
+            self.wait_until_bookmark("ch3")
+            self.play(FadeIn(chosen2), run_time=0.5)
             self.wait_until_bookmark("nn")
         shown_icons = VGroup(icon0, icon1, icon2)
         follow_noise[0] = True
@@ -953,13 +984,15 @@ class ThreeCases(DDScene):
             for i in range(3)
         ])
         self.add(traces)
+        self.play(FadeOut(chosen2, veils[0], veils[1]), run_time=0.6)
         self.slide_title("Three cases, with noise")
         with self.voiceover(
             "Now add noise. Real measurements wobble, so each line wobbles a little. "
-            "Watch the chosen points. With extra equations, the springs stretch and relax, but the "
-            "least-squares point barely moves: it averages the noise out. With extra unknowns, the "
+            "Watch the chosen points. <bookmark mark='n0'/>With extra equations, the springs stretch "
+            "and relax, but the least-squares point barely moves: it averages the noise out. "
+            "<bookmark mark='n2'/>With extra unknowns, the "
             "circle keeps touching the line as it shifts, so the closest point barely moves either. "
-            "But at the threshold, the <bookmark mark='nc'/>one solution has no choice: it sits "
+            "<bookmark mark='n1'/>But at the threshold, the <bookmark mark='nc'/>one solution has no choice: it sits "
             "wherever the lines cross. When the lines are nearly parallel, as they often are right "
             "at the threshold, a tiny wobble sends it flying. The so-called best case from algebra "
             "is the worst when it comes to noise, because our solution has to follow it. "
@@ -968,8 +1001,17 @@ class ThreeCases(DDScene):
             rate = 14 / tracker.duration
             t.add_updater(lambda m, dt: m.increment_value(rate * dt))
             self.add(t)
+            # Spotlight each case in turn while it's discussed; the others dim (but keep moving).
+            self.wait_until_bookmark("n0")
+            self.play(FadeIn(veils[1]), FadeIn(veils[2]), run_time=0.5)
+            self.wait_until_bookmark("n2")
+            self.play(FadeOut(veils[2]), FadeIn(veils[0]), run_time=0.5)
+            self.wait_until_bookmark("n1")
+            self.play(FadeOut(veils[1]), FadeIn(veils[2]), run_time=0.5)
             self.wait_until_bookmark("nc")
             self.play(FadeIn(lock), FadeIn(captions[1][2]), captions[1][1].animate.set_color(RED), run_time=0.8)
+            self.wait_until_bookmark("sh")
+            self.play(veils[0].animate.set_fill(opacity=0.93), veils[2].animate.set_fill(opacity=0.93), run_time=0.6)
             self.wait(max(0.1, tracker.get_remaining_duration()))
             t.clear_updaters()
         self.play(FadeOut(shown_icons), FadeIn(payoff))
