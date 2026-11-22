@@ -11,6 +11,7 @@ Video from the Medium post of the same name. Part 3 of the series (Part 1:
 | `UPLOAD_READINESS_PLAN.md` | The plan and progress log for getting this video upload-ready |
 | `VIDEO_PLAN.md` | Earlier plan, scene list and review history (drafts 1–4) |
 | `blog-errata.md` | Problems found in the post, plus suggested additions |
+| `blog-update-suggestions.md` | Suggested (not errata) updates to the post: RMSE switch, motivation first, weights naming, conclusion, images |
 | `blog-images/` | Still and GIF of the three cases for the post (README inside) |
 | `youtube/UPLOAD.md` | Title, description with chapters, tags, settings; `thumbnail.jpg`, `captions_en.srt` |
 | `social/SOCIAL.md` | Posts, alt text, timing, clip; `square_1080.jpg`, `landscape_1200x675.jpg`, `clip_shackles.srt` (the `.mp4` is not in git) |
