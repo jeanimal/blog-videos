@@ -650,8 +650,8 @@ class ThreeCases(DDScene):
 
         if not self.STILL:
             with self.voiceover(
-                "Here's the setup. <bookmark mark='data'/>Start with data: three training examples, "
-                "three rows, each with two inputs, x-one and x-two, and a target, y. "
+                "<bookmark mark='data'/>Start with data: three rows, each with two inputs, x-one and "
+                "x-two, and a target, y. "
                 "<bookmark mark='model'/>The model is linear: it multiplies each input by a weight, "
                 "w-one or w-two, and adds them up."
             ):
@@ -660,15 +660,14 @@ class ThreeCases(DDScene):
                 self.wait_until_bookmark("model")
                 self.play(FadeIn(model, shift=DOWN * 0.15), FadeIn(model_lab))
             with self.voiceover(
-                "<bookmark mark='eq'/>Ask the model to fit each row, and each row becomes one equation "
-                "in the two unknown weights. <bookmark mark='lab'/>So N, the number of rows, is the "
-                "number of equations, <bookmark mark='p'/>and p, the number of weights, is the number "
-                "of unknowns. Here, N is three and p is two."
+                "<bookmark mark='eq'/>Ask the model to fit each row, and each row becomes an equation "
+                "in the two unknown weights. <bookmark mark='lab'/>So N rows means N equations, "
+                "<bookmark mark='p'/>and p weights means p unknowns. Here, N is three and p is two."
             ):
                 self.wait_until_bookmark("eq")
                 rows = table.get_rows()[1:]
                 for k in range(3):
-                    self.play(TransformFromCopy(VGroup(rows[k], model[2], model[5]), eqs[k]), run_time=0.8)
+                    self.play(TransformFromCopy(VGroup(rows[k], model[2], model[5]), eqs[k]), run_time=0.5)
                 self.wait_until_bookmark("lab")
                 self.play(FadeIn(row_tags, lag_ratio=0.3), GrowFromCenter(n_brace), FadeIn(n_lab))
                 self.wait_until_bookmark("p")
@@ -691,8 +690,8 @@ class ThreeCases(DDScene):
                     self.wait_until_bookmark(mark)
                     self.play(Indicate(num_eqs[k], color=rowcol[k], scale_factor=1.15),
                               Create(wlines[k]), run_time=0.8)
-            self.wait(0.6)
-            self.play(FadeOut(num_eqs, num_tags, wplane, wlabs, wlines, plane_lab))
+            self.wait(0.2)
+            self.play(FadeOut(num_eqs, num_tags, wplane, wlabs, wlines, plane_lab), run_time=0.6)
 
         t = ValueTracker(0)
         phases = [(1.3, 0.0, 2.9, 1.0), (1.1, 2.0, 2.3, 0.4), (1.7, 4.0, 3.1, 2.5)]
@@ -752,7 +751,7 @@ class ThreeCases(DDScene):
         captions = VGroup(
             VGroup(T("3 equations, 2 unknowns", 26), T("no exact solution", 26, GREY_B),
                    T("least squares: the springs balance", 26, HIGHLIGHT)),
-            VGroup(T("2 equations, 2 unknowns", 26), T("exactly one solution", 26, RED),
+            VGroup(T("2 equations, 2 unknowns", 26), T("exactly one solution!", 26, WHITE),
                    T("forced to fit the noise", 26, RED)),
             VGroup(T("1 equation, 2 unknowns", 26), T("infinitely many solutions", 26, GREY_B),
                    T("pick the closest to (0, 0)", 26, HIGHLIGHT)),
@@ -883,7 +882,7 @@ class ThreeCases(DDScene):
             "<bookmark mark='sp'/>as if springs pulled it toward each line. "
             "<bookmark mark='p1'/>Case two: <bookmark mark='rm1'/>take away a row. Two rows: p over N "
             "is exactly one, the interpolation threshold. <bookmark mark='ln2'/>Two lines cross at "
-            "exactly one point. No choice. "
+            "exactly one point: the classic case from high school algebra. One solution! Yay. "
             "<bookmark mark='p0'/>Case three: <bookmark mark='rm2'/>take away another row. One row: "
             "p over N is above one, overparameterized. <bookmark mark='ln3'/>Every point on the line "
             "is a solution, so the point could be anywhere along it, and we're free to pick one. "
@@ -921,7 +920,7 @@ class ThreeCases(DDScene):
             icon1 = VGroup(moving[0], moving[1])
             self.wait_until_bookmark("ln2")
             rows_become_lines(1, icon1)
-            self.play(FadeIn(points[1], scale=2), FadeIn(captions[1]), FadeIn(lock), run_time=0.8)
+            self.play(FadeIn(points[1], scale=2), FadeIn(captions[1][0]), FadeIn(captions[1][1]), run_time=0.8)
 
             # Case 3: take away another row.
             self.wait_until_bookmark("p0")
@@ -960,12 +959,19 @@ class ThreeCases(DDScene):
             "Watch the chosen points. With extra equations, the springs stretch and relax, but the "
             "least-squares point barely moves: it averages the noise out. With extra unknowns, the "
             "circle keeps touching the line as it shifts, so the closest point barely moves either. "
-            "But with exactly as many equations as unknowns, there's no choice: the one solution "
-            "is wherever the lines cross. When the lines are nearly parallel, as they often are "
-            "right at the threshold, a tiny wobble sends it flying. <bookmark mark='sh'/>Those are "
-            "the shackles: one exact solution, bound to follow the noise."
+            "But at the threshold, the <bookmark mark='nc'/>one solution has no choice: it sits "
+            "wherever the lines cross. When the lines are nearly parallel, as they often are right "
+            "at the threshold, a tiny wobble sends it flying. The so-called best case from algebra "
+            "is the worst when it comes to noise, because our solution has to follow it. "
+            "<bookmark mark='sh'/>Those are the shackles: one exact solution, bound to follow the noise."
         ) as tracker:
-            self.play(t.animate.set_value(14), run_time=tracker.duration, rate_func=linear)
+            rate = 14 / tracker.duration
+            t.add_updater(lambda m, dt: m.increment_value(rate * dt))
+            self.add(t)
+            self.wait_until_bookmark("nc")
+            self.play(FadeIn(lock), FadeIn(captions[1][2]), captions[1][1].animate.set_color(RED), run_time=0.8)
+            self.wait(max(0.1, tracker.get_remaining_duration()))
+            t.clear_updaters()
         self.play(FadeOut(shown_icons), FadeIn(payoff))
         self.wait(2)
 
