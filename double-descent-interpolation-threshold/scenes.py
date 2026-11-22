@@ -809,18 +809,18 @@ class ThreeCases(DDScene):
                 self.wait_until_bookmark(mark)
                 self.play(Create(planes[i]), FadeIn(axis_labs[i]), FadeIn(lines[i]), run_time=1)
                 if i == 0:
+                    self.play(FadeIn(points[0], scale=2), FadeIn(captions[0][0]), FadeIn(captions[0][1]), run_time=0.8)
                     wander.add_updater(lambda m, dt: m.increment_value(dt))
                     self.add(wander)
-                    self.play(FadeIn(points[0], scale=2), FadeIn(captions[0][0]), FadeIn(captions[0][1]), run_time=0.8)
                     self.wait_until_bookmark("sp")
                     self.add(spring_group)   # the springs appear already attached to the ball
                     self.play(FadeIn(captions[0][2]), run_time=0.4)
                     self.play(settle.animate.set_value(1), run_time=1.6, rate_func=rate_functions.ease_out_back)
                     wander.clear_updaters()
                 elif i == 2:
+                    self.play(FadeIn(points[2], scale=2), FadeIn(captions[i][0]), FadeIn(captions[i][1]), run_time=0.8)
                     slide.add_updater(lambda m, dt: m.increment_value(dt))
                     self.add(slide)
-                    self.play(FadeIn(points[2], scale=2), FadeIn(captions[i][0]), FadeIn(captions[i][1]), run_time=0.8)
                     self.wait_until_bookmark("grow")
                     self.add(circle)
                     r_touch = abs(eqs_now(2)[0][2]) / np.hypot(*eqs_now(2)[0][:2])
