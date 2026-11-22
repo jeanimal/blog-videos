@@ -106,3 +106,18 @@ up exactly that question.
 
 Phase 0: one message. Phases 1–2: the bulk (several render-review rounds). Phases 3–4: about the
 same effort as video 2's kit. Keep the Mac awake (`caffeinate`) during long renders.
+
+## Pending: the title (2026-11-21, the user is sleeping on it)
+
+The current title, "How double descent breaks the shackles of the interpolation threshold", reads
+as if double descent (the curve) caused the escape, and it doesn't mention the spike the video is
+built around. Shortlist the user likes:
+1. "Double descent: why the spike?" (short; matches the thumbnail)
+2. "Why double descent spikes at the interpolation threshold" (clear, searchable)
+4. "Double descent: the spike, the shackles, and the escape" (the story in three beats)
+Recommendation was 1 for the title card and 2 for the YouTube title (one per place is fine).
+
+When decided, change and re-render together with the new experiment scene (committed, not yet
+rendered): video 3's `Title` scene (on screen and spoken), video 2's `Credits` end card ("Next: …"),
+video 2's `UPLOAD.md` "Next" line, video 3's `UPLOAD.md` title and `SOCIAL.md` posts, the GitHub
+release titles. Then full renders of both videos and new releases.
