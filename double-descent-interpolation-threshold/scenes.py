@@ -650,13 +650,21 @@ class ThreeCases(DDScene):
 
         if not self.STILL:
             with self.voiceover(
-                "<bookmark mark='data'/>Start with data: two inputs and a target in each row. "
+                "<bookmark mark='data'/>Start with data: <bookmark mark='xin'/>two inputs "
+                "<bookmark mark='tgt'/>and a target in each row. "
                 "<bookmark mark='model'/>The model is linear: weight each input, and add them up."
             ):
                 self.wait_until_bookmark("data")
-                self.play(FadeIn(table), FadeIn(data_lab))
+                self.play(FadeIn(table), FadeIn(data_lab), run_time=0.7)
+                cols = table.get_columns()
+                xbox = SurroundingRectangle(VGroup(cols[0], cols[1]), color=TEST_COLOR, buff=0.08)
+                ybox = SurroundingRectangle(cols[2], color=HIGHLIGHT, buff=0.08)
+                self.wait_until_bookmark("xin")
+                self.play(Create(xbox), run_time=0.5)
+                self.wait_until_bookmark("tgt")
+                self.play(ReplacementTransform(xbox, ybox), run_time=0.5)
                 self.wait_until_bookmark("model")
-                self.play(FadeIn(model, shift=DOWN * 0.15), FadeIn(model_lab))
+                self.play(FadeIn(model, shift=DOWN * 0.15), FadeIn(model_lab), FadeOut(ybox))
             with self.voiceover(
                 "<bookmark mark='eq'/>Ask the model to fit each row, and each row becomes an equation "
                 "in the two unknown weights. <bookmark mark='lab'/>So N rows means N equations, "
@@ -694,8 +702,20 @@ class ThreeCases(DDScene):
                     self.play(Indicate(num_eqs[k], color=rowcol[k], scale_factor=1.15),
                               Create(wlines[k]), FadeIn(line_tags[k]), *([FadeIn(one_ex)] if k == 0 else []),
                               run_time=0.8)
-            self.wait(0.2)
-            self.play(FadeOut(num_eqs, num_tags, wplane, wlabs, wlines, plane_lab, line_tags, one_ex), run_time=0.6)
+            self.wait(1.4)   # a moment to look at the three lines
+            cand = np.array([3.0, 0.8])
+            cdot = Dot(wplane.c2p(*cand), color=HIGHLIGHT, radius=0.1)
+            ceq = MathTex(r"\hat y", "=", "3.00", "x_1", "+", "0.80", "x_2", font_size=42)
+            ceq[2].set_color(HIGHLIGHT); ceq[5].set_color(HIGHLIGHT)
+            ceq_lab = T("one possible model:", 26, GREY_A)
+            cgroup = VGroup(ceq_lab, ceq).arrange(DOWN, buff=0.15).next_to(num_eqs, DOWN, buff=0.6)
+            with self.voiceover(
+                "<bookmark mark='pt'/>Each point in this plane is one choice of the two weights: one "
+                "possible fitted model. Which point should we choose?"
+            ):
+                self.wait_until_bookmark("pt")
+                self.play(GrowFromCenter(cdot), FadeIn(cgroup), run_time=0.8)
+            self.play(FadeOut(num_eqs, num_tags, wplane, wlabs, wlines, plane_lab, line_tags, one_ex, cdot, cgroup), run_time=0.6)
 
         t = ValueTracker(0)
         phases = [(1.3, 0.0, 2.9, 1.0), (1.1, 2.0, 2.3, 0.4), (1.7, 4.0, 3.1, 2.5)]
@@ -881,11 +901,20 @@ class ThreeCases(DDScene):
             np.array([eq[:2] for eq in (self.L1, self.L2, self.L3)]), np.array([eq[2] for eq in (self.L1, self.L2, self.L3)]),
             rcond=None)[0]), buff=0.12, color=HIGHLIGHT, stroke_width=2.5, max_tip_length_to_length_ratio=0.2))
         chosen2 = always_redraw(lambda: T("our chosen weights", 24, HIGHLIGHT).next_to(points[2], UR, buff=0.08))
-        P0 = np.linalg.lstsq(np.array([eq[:2] for eq in equations[0]]), np.array([eq[2] for eq in equations[0]]), rcond=None)[0]
-        plug = MathTex(r"\hat y", "=", f"{P0[0]:.2f}", "x_1", "+", f"{P0[1]:.2f}", "x_2", font_size=44)
-        plug[2].set_color(HIGHLIGHT); plug[5].set_color(HIGHLIGHT)
-        plug_lab = T("the model, with our chosen weights", 26, GREY_A)
-        plug_box = VGroup(plug_lab, plug).arrange(DOWN, buff=0.2).move_to(VGroup(planes[1], planes[2]))
+        anchor = VGroup(planes[1], planes[2]).get_center()
+        lw1 = DecimalNumber(0, num_decimal_places=2, font_size=44, color=HIGHLIGHT)
+        lw2 = DecimalNumber(0, num_decimal_places=2, font_size=44, color=HIGHLIGHT)
+        plug = VGroup(MathTex(r"\hat y =", font_size=44), lw1, MathTex(r"x_1 +", font_size=44), lw2,
+                      MathTex(r"x_2", font_size=44))
+
+        def follow_dot(m):
+            P = left_dot_pos()
+            lw1.set_value(P[0]); lw2.set_value(P[1])
+            m.arrange(RIGHT, buff=0.12).move_to(anchor)
+
+        plug.add_updater(follow_dot)
+        plug_lab = T("the model, with the dot's weights", 26, GREY_A).next_to(anchor, UP, buff=0.55)
+        plug_box = VGroup(plug_lab, plug)
 
         def rows_become_lines(i, bars):
             """Each bar of the row icon turns into its line in panel i."""
@@ -895,26 +924,27 @@ class ThreeCases(DDScene):
             self.add(lines[i])
 
         with self.voiceover(
-            "<bookmark mark='p2'/>Now, the three cases. Case one: three rows, so three equations for two unknowns. "
-            "p over N is below one: the underparameterized, classic regime. "
-            "<bookmark mark='ln1'/>Each row becomes a line, and the lines don't all meet, so "
-            "there's no exact solution. Least squares picks the point that makes the total squared "
-            "miss smallest, where the misses balance, "
-            "<bookmark mark='sp'/>as if springs pulled it toward each line. <bookmark mark='dot'/>The "
-            "yellow dot is our chosen solution: the weights the model will use. Here, w-one is about "
-            "1.67 and w-two is 1.5, so the model predicts y-hat equals 1.67 x-one plus 1.5 x-two. "
-            "<bookmark mark='p1'/>Case two: <bookmark mark='rm1'/>take away a row. Two rows: p over N "
-            "is exactly one, the interpolation threshold. <bookmark mark='ln2'/>Two lines cross at "
+            "<bookmark mark='p2'/>Now, the three cases. Case one: three rows, so more equations than "
+            "parameters. p over N is below one: the underparameterized, classic regime. "
+            "<bookmark mark='ln1'/>Each row becomes a line, and the lines don't all meet, so we can't "
+            "solve exactly. The dot, our candidate weights, could be anywhere. We need a method to "
+            "choose among the inexact solutions. Least squares is the most common: it makes the "
+            "total squared miss smallest, <bookmark mark='sp'/>as if springs pulled the dot toward "
+            "each line. <bookmark mark='dot'/>Our chosen weights: w-one about 1.67, w-two 1.5. "
+            "<bookmark mark='p1'/>Case two: <bookmark mark='rm1'/>take away a row. Now there are as many "
+            "equations as parameters: p over N is exactly one, the interpolation threshold, where the "
+            "model can fit the training data exactly. <bookmark mark='ln2'/>Two lines cross at "
             "exactly one point: the classic case from high school algebra. One solution! "
-            "<bookmark mark='p0'/>Case three: <bookmark mark='rm2'/>take away another row. One row: "
-            "p over N is above one, overparameterized. <bookmark mark='ln3'/>Every point on the line "
+            "<bookmark mark='p0'/>Case three: <bookmark mark='rm2'/>take away another row. Now there are "
+            "fewer equations than parameters: the overparameterized regime. "
+            "<bookmark mark='ln3'/>Every point on the line "
             "is a solution, so the point could be anywhere along it, and we're free to pick one. "
             "A natural choice, and what standard least-squares software returns by default, is the "
             "one <bookmark mark='grow'/>closest to the origin, called the minimum-norm solution: grow "
             "a circle from the origin until it just touches the line: <bookmark mark='ch3'/>our chosen "
-            "weights. <bookmark mark='nn'/>Neural "
-            "nets don't choose exactly this way: the way they're trained, by gradient descent, has "
-            "its own built-in preferences among the many perfect fits."
+            "weights. <bookmark mark='nn'/>For linear regression, gradient descent started from zero lands on "
+            "exactly this point too. Neural nets don't choose exactly this way, but their training "
+            "has its own built-in preferences among the many perfect fits."
         ):
             # Case 1: three rows.
             self.wait_until_bookmark("p2")
@@ -924,7 +954,8 @@ class ThreeCases(DDScene):
                       LaggedStart(*[GrowFromEdge(b, LEFT) for b in icon0], lag_ratio=0.25), run_time=1.2)
             self.wait_until_bookmark("ln1")
             rows_become_lines(0, icon0)
-            self.play(FadeIn(points[0], scale=2), FadeIn(captions[0][0]), FadeIn(captions[0][1]), run_time=0.8)
+            self.play(FadeIn(points[0], scale=2), FadeIn(captions[0][0]), FadeIn(captions[0][1]),
+                      FadeIn(plug_box), run_time=0.8)
             wander.add_updater(lambda m, dt: m.increment_value(dt))
             self.add(wander)
             self.wait_until_bookmark("sp")
@@ -933,8 +964,11 @@ class ThreeCases(DDScene):
             self.play(settle.animate.set_value(1), run_time=1.6, rate_func=rate_functions.ease_out_back)
             wander.clear_updaters()
             self.wait_until_bookmark("dot")
-            self.play(FadeIn(chosen0))
-            self.play(FadeIn(plug_box, shift=UP * 0.15))
+            plug.clear_updaters()
+            final_lab = T("our fitted model", 26, HIGHLIGHT).move_to(plug_lab)
+            hl = SurroundingRectangle(plug, color=HIGHLIGHT, buff=0.15)
+            self.play(FadeIn(chosen0), Create(hl), ReplacementTransform(plug_lab, final_lab))
+            plug_box = VGroup(final_lab, plug, hl)
 
             # Case 2: take away a row.
             self.wait_until_bookmark("p1")
@@ -995,7 +1029,8 @@ class ThreeCases(DDScene):
             "<bookmark mark='n1'/>But at the threshold, the <bookmark mark='nc'/>one solution has no choice: it sits "
             "wherever the lines cross. When the lines are nearly parallel, as they often are right "
             "at the threshold, a tiny wobble sends it flying. The so-called best case from algebra "
-            "is the worst when it comes to noise, because our solution has to follow it. "
+            "is the worst when it comes to noise, because our solution has to follow it. No noise, "
+            "no spike. "
             "<bookmark mark='sh'/>Those are the shackles: one exact solution, bound to follow the noise."
         ) as tracker:
             rate = 14 / tracker.duration
@@ -1011,10 +1046,10 @@ class ThreeCases(DDScene):
             self.wait_until_bookmark("nc")
             self.play(FadeIn(lock), FadeIn(captions[1][2]), captions[1][1].animate.set_color(RED), run_time=0.8)
             self.wait_until_bookmark("sh")
-            self.play(veils[0].animate.set_fill(opacity=0.93), veils[2].animate.set_fill(opacity=0.93), run_time=0.6)
+            self.play(veils[0].animate.set_fill(opacity=0.93), veils[2].animate.set_fill(opacity=0.93),
+                      FadeOut(shown_icons), FadeIn(payoff), run_time=0.6)
             self.wait(max(0.1, tracker.get_remaining_duration()))
             t.clear_updaters()
-        self.play(FadeOut(shown_icons), FadeIn(payoff))
         self.wait(2)
 
 
