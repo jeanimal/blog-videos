@@ -14,7 +14,7 @@ public. Reply to the Part 2 posts with the link, too.
 |---|---|
 | `square_1080.jpg` | LinkedIn, Facebook, Instagram (1:1) |
 | `landscape_1200x675.jpg` | X, Bluesky, Threads, Mastodon (16:9) |
-| `clip_shackles.mp4` | 45-second clip: the three cases with noise (springs, shackles, circle), ending on "one exact solution, bound to follow the noise". Not in git: on the GitHub release, or re-cut it (below) |
+| `clip_shackles.mp4` | 54-second clip: the three cases with noise (springs, shackles, circle), ending on "one exact solution, bound to follow the noise". Not in git: on the GitHub release, or re-cut it (below) |
 | `clip_shackles.srt` | Captions for the clip |
 | `../blog-images/three_cases_noise.gif` | A 12-second loop of the same idea, for the blog or a reply |
 
@@ -64,12 +64,12 @@ one line at a yellow point that barely moves.
 
 ## Re-cutting the clip
 
-From this folder, after a 1080p render: from "Now add noise" (318.81 s in the 2026-11-21 render) to
-the end of `ThreeCases` (363.50 s). Captions are sliced from `../youtube/captions_en.srt` with the
+From this folder, after a 1080p render: from "Now add noise" (203.21 s in the 2026-11-21 render) to
+the end of `ThreeCases` (257.30 s). Captions are sliced from `../youtube/captions_en.srt` with the
 same offsets.
 
 ```sh
-ffmpeg -ss 318.81 -to 363.50 -i media/double_descent_draft_1080p60.mp4 -map 0:v -map 0:a \
-  -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k -af "afade=t=out:st=44.29:d=0.4" \
+ffmpeg -ss 203.21 -to 257.30 -i media/double_descent_draft_1080p60.mp4 -map 0:v -map 0:a \
+  -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k -af "afade=t=out:st=53.69:d=0.4" \
   -movflags +faststart social/clip_shackles.mp4
 ```
