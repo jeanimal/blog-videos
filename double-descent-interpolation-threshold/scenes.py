@@ -1245,9 +1245,9 @@ class Ridge1D(DDScene):
         ridge = MathTex(r"\text{ridge} =", r"\text{RSS}", "+", r"\alpha \,\lVert w \rVert^2", font_size=60).move_to(UP * 0.4)
         ridge[3].set_color(HIGHLIGHT)
         rss_brace = Brace(ridge[1], DOWN, color=GREY_B)
-        rss_lab = T(r"total squared miss\\on the training data", 28, GREY_A).next_to(rss_brace, DOWN, buff=0.1)
+        rss_lab = T(r"total squared miss\\on the training data", 28, GREY_A).next_to(rss_brace, DOWN, buff=0.1).shift(LEFT * 1.0)
         pen_brace = Brace(ridge[3], DOWN, color=HIGHLIGHT)
-        pen_lab = T(r"a price for big weights\\($\alpha$ sets how much)", 28, HIGHLIGHT).next_to(pen_brace, DOWN, buff=0.1)
+        pen_lab = T(r"a price for big weights\\($\alpha$ sets how much)", 28, HIGHLIGHT).next_to(pen_brace, DOWN, buff=0.1).shift(RIGHT * 0.9)
         with self.voiceover(
             "The exact solution swings because nothing holds it back. One cheap way out of the "
             "shackles: <bookmark mark='r'/>charge a price for big weights. That's ridge regression. It "
