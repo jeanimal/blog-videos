@@ -11,6 +11,7 @@ Video from the Medium post of the same name. Part 3 of the series (Part 1:
 | `UPLOAD_READINESS_PLAN.md` | The plan and progress log for getting this video upload-ready |
 | `VIDEO_PLAN.md` | Earlier plan, scene list and review history (drafts 1–4) |
 | `blog-errata.md` | Problems found in the post, plus suggested additions |
+| `springs-derivation.md` | Why least squares is a set of springs in weight space (derivation, check) |
 | `related-work.md` | Search for similar visualizations; what to cite or borrow (Nakkiran 2019, Schaeffer et al. 2023, …) |
 | `blog-update-suggestions.md` | Suggested (not errata) updates to the post: RMSE switch, motivation first, weights naming, conclusion, images |
 | `blog-images/` | Still and GIF of the three cases for the post (README inside) |

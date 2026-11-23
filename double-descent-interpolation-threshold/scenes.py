@@ -1024,6 +1024,7 @@ class ThreeCases(DDScene):
                       rate_func=rate_functions.ease_out_back)
             slide.clear_updaters()
             self.wait_until_bookmark("ch3")
+            chosen2 = T("our chosen weights", 24, HIGHLIGHT).next_to(points[2], UR, buff=0.08)
             self.play(FadeIn(chosen2), run_time=0.5)
             self.wait_until_bookmark("nn")
         shown_icons = VGroup(icon0, icon1, icon2)
@@ -1068,7 +1069,7 @@ class ThreeCases(DDScene):
             self.play(FadeIn(lock), FadeIn(captions[1][2]), captions[1][1].animate.set_color(RED), run_time=0.8)
             self.wait_until_bookmark("sh")
             self.play(veils[0].animate.set_fill(opacity=0.93), veils[2].animate.set_fill(opacity=0.93),
-                      FadeOut(shown_icons, par_note), FadeIn(payoff), run_time=0.6)
+                      shown_icons.animate.set_opacity(0), FadeOut(par_note), FadeIn(payoff), run_time=0.6)
             self.wait(max(0.1, tracker.get_remaining_duration()))
             t.clear_updaters()
         self.wait(2)
