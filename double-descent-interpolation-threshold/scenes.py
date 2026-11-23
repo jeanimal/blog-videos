@@ -138,12 +138,13 @@ def roadmap():
     top_box = RoundedRectangle(width=12, height=1.3, corner_radius=0.15, color=HIGHLIGHT)
     top = VGroup(top_box, T(r"The spike sits where parameters $=$ training rows:\\"
                             r"exactly one solution, so the model must fit the noise.", 32).move_to(top_box))
-    specs = [("Why", r"one solution,\\forced to fit noise"),
-             ("Escape", r"regularization (ridge)"),
-             ("Test", r"three predictions,\\on real data")]
+    specs = [("Why the spike?", r"one solution,\\forced to fit noise"),
+             ("Escape 1", r"why do more\\parameters help?"),
+             ("Escape 2", r"what does\\regularization do?"),
+             ("Real data", r"does it agree?\\three predictions")]
     boxes = VGroup()
     for head, body in specs:
-        box = RoundedRectangle(width=3.7, height=1.55, corner_radius=0.15, color=WHITE)
+        box = RoundedRectangle(width=2.95, height=1.55, corner_radius=0.15, color=WHITE)
         text = VGroup(T(head, 34, HIGHLIGHT), T(body, 28)).arrange(DOWN, buff=0.12).move_to(box)
         boxes.add(VGroup(box, text))
     boxes.arrange(RIGHT, buff=0.25)
@@ -154,9 +155,9 @@ def roadmap():
     subs.arrange(DOWN, buff=0.12)
     top.to_edge(UP, buff=1.15)
     boxes.next_to(top, DOWN, buff=0.6)
-    subs.next_to(boxes[2], DOWN, buff=0.3)
+    subs.next_to(boxes[3], DOWN, buff=0.3).align_to(boxes[3], RIGHT)
     links = VGroup(*[Line(top.get_bottom(), b.get_top(), color=GREY_B, stroke_width=2) for b in boxes],
-                   Line(boxes[2].get_bottom(), subs.get_top(), color=GREY_B, stroke_width=2))
+                   Line(boxes[3].get_bottom(), subs.get_top(), color=GREY_B, stroke_width=2))
     return VGroup(top, boxes, subs, links)
 
 
@@ -231,15 +232,22 @@ class ColdOpen(DDScene):
         ax = plot[0]
         test = self.dots(ax, d["columns"], d["test"], TEST_COLOR)
         spike = test[5]
-        intro = VGroup(T("Not just in deep neural nets:", 34, GREY_A),
-                       T("plain linear regression", 34, HIGHLIGHT)).arrange(RIGHT, buff=0.25).move_to(ax.c2p(17, 52))
+        intro = VGroup(T(r"Taught for decades: more parameters $\rightarrow$ worse predictions", 30, GREY_A),
+                       T(r"Then deep neural nets: millions of parameters $\rightarrow$ better", 30, TEST_COLOR),
+                       T(r"The same shape in plain linear regression", 30, HIGHLIGHT)
+                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to(ax.c2p(17, 50))
         with self.voiceover(
-            "Many have heard of double descent in deep neural networks. <bookmark mark='lr'/>But "
-            "the same phenomenon shows up in plain linear regression."
+            "<bookmark mark='t1'/>For decades, statisticians and machine-learning researchers were "
+            "taught the bias-variance trade-off: past a point, more parameters mean worse predictions. "
+            "<bookmark mark='t2'/>Then deep neural nets used millions of parameters and did better. "
+            "Plotting test error against the number of parameters revealed double descent: error "
+            "spikes, then falls again. <bookmark mark='t3'/>And the same shape turned up in plain "
+            "linear regression."
         ):
-            self.play(Create(plot), FadeIn(intro[0]), run_time=1.5)
-            self.wait_until_bookmark("lr")
-            self.play(FadeIn(intro[1]))
+            self.play(Create(plot), run_time=1.2)
+            for k, mark in enumerate(("t1", "t2", "t3")):
+                self.wait_until_bookmark(mark)
+                self.play(FadeIn(intro[k], shift=UP * 0.1), run_time=0.6)
         self.wait(0.4)
         with self.voiceover(
             "Here's a linear regression predicting the fuel efficiency of cars. "
@@ -259,12 +267,16 @@ class ColdOpen(DDScene):
                       run_time=max(1.5, tracker.get_remaining_duration() - 0.3))
         self.wait(0.6)
         label = T("double descent", 40, HIGHLIGHT).move_to(ax.c2p(19, 30))
+        prev_note = T("Which data sets get a second descent: see the previous video", 24, GREY_B).move_to(ax.c2p(19, 21))
         with self.voiceover(
-            "This is <bookmark mark='dd'/>double descent. And because it's plain linear regression, "
-            "we can see exactly why the spike happens."
+            "This is <bookmark mark='dd'/>double descent. This video asks why the spike sits exactly "
+            "where it does, and how models escape it. <bookmark mark='prev'/>Which data sets get a "
+            "second descent is the subject of the previous video."
         ):
             self.wait_until_bookmark("dd")
             self.play(Write(label))
+            self.wait_until_bookmark("prev")
+            self.play(FadeIn(prev_note))
         self.wait(0.5)
 
 
@@ -280,17 +292,17 @@ class Roadmap(DDScene):
             self.wait_until_bookmark("top")
             self.play(Create(top[0]), Write(top[1]), run_time=2)
         with self.voiceover(
-            "First, <bookmark mark='b0'/>why the spike happens: one solution, forced to fit the noise. "
-            "Then <bookmark mark='b1'/>the cheap escape: regularization. And finally, "
-            "<bookmark mark='b2'/>a test on real data: the explanation makes <bookmark mark='subs'/>three "
+            "First, <bookmark mark='b0'/>why the spike? Then two escapes: <bookmark mark='b1'/>why more "
+            "parameters help, and <bookmark mark='b2'/>what regularization does. And finally, "
+            "<bookmark mark='b3'/>does real data agree? The explanation makes <bookmark mark='subs'/>three "
             "predictions, and we'll check each one."
         ):
-            for i in range(3):
+            for i in range(4):
                 self.wait_until_bookmark(f"b{i}")
                 self.play(Create(links[i]), FadeIn(boxes[i], shift=DOWN * 0.2), run_time=0.8)
-                if i == 2:
+                if i == 3:
                     self.wait_until_bookmark("subs")
-                    self.play(Create(links[3]), LaggedStart(*[FadeIn(b) for b in subs], lag_ratio=0.4))
+                    self.play(Create(links[4]), LaggedStart(*[FadeIn(b) for b in subs], lag_ratio=0.4))
         self.wait(1)
 
 
@@ -299,7 +311,7 @@ class Roadmap(DDScene):
 # ---------------------------------------------------------------------------
 class Setup(DDScene):
     def build(self):
-        self.show_roadmap(2, "That's the explanation. If it's right, real data should show three things: "
+        self.show_roadmap(3, "That's the explanation. If it's right, real data should show three things: "
                              "the spike lands where rows equal parameters, the weights blow up there, "
                              "and ridge removes the spike. Let's check.")
         title = self.slide_title("The experiment")
@@ -979,9 +991,7 @@ class ThreeCases(DDScene):
             final_lab = T("our fitted model", 26, HIGHLIGHT).move_to(plug_lab)
             hl = SurroundingRectangle(plug, color=HIGHLIGHT, buff=0.15)
             self.play(FadeIn(chosen0), Create(hl), ReplacementTransform(plug_lab, final_lab))
-            spring_note = T(r"Springs are equally strong here only because every row's inputs have the\\"
-                            r"same length. In real data, rows with bigger inputs pull harder.\\"
-                            r"The lesson still holds: least squares averages out noise.", 22, GREY_B)
+            spring_note = T(r"Spring strength grows with the length of the row's input vector (all equal here).", 22, GREY_B)
             spring_note.next_to(hl, DOWN, buff=0.5)
             self.wait_until_bookmark("fn")
             self.play(FadeIn(spring_note))
@@ -1252,25 +1262,87 @@ class Weights(DDScene):
 # ---------------------------------------------------------------------------
 # 6. Postlude: regularization
 # ---------------------------------------------------------------------------
+class EscapeMoreParams(DDScene):
+    """Escape 1: far past the threshold there are many perfect fits, so the model can ignore the noise."""
+    X_RANGE = (-0.5, 4.5)
+    Y_RANGE = (-0.5, 3.5)
+    UNIT = 0.95
+    A = (2.0, 4.0, 10.0)
+
+    def build(self):
+        self.show_roadmap(1, "Escape one: why do more parameters help?")
+        self.slide_title("Escape 1: far past the threshold")
+        plane = NumberPlane(x_range=[*self.X_RANGE, 1], y_range=[*self.Y_RANGE, 1],
+                            x_length=(self.X_RANGE[1] - self.X_RANGE[0]) * self.UNIT,
+                            y_length=(self.Y_RANGE[1] - self.Y_RANGE[0]) * self.UNIT,
+                            background_line_style={"stroke_opacity": 0.25}, axis_config={"stroke_opacity": 0.6}
+                            ).move_to(LEFT * 3.6 + DOWN * 0.2)
+        labs = VGroup(MathTex("w_1", font_size=30).next_to(plane.c2p(self.X_RANGE[1], 0), DOWN, buff=0.08),
+                      MathTex("w_2", font_size=30).next_to(plane.c2p(0, self.Y_RANGE[1] - 0.4), LEFT, buff=0.08))
+        line = clipped_line(plane, *self.A, BLUE, self.X_RANGE, self.Y_RANGE, stroke_width=4)
+        cands = VGroup(*[Dot(plane.c2p(x, (10 - 2 * x) / 4), radius=0.08, color=GREY_B) for x in (0.0, 0.7, 1.9, 2.7, 3.5, 4.2)])
+        r = np.sqrt(5)
+        a0, a1 = -np.arcsin(0.5 / r), np.arccos(-0.5 / r)
+        arc = Arc(radius=r * self.UNIT, start_angle=a0, angle=a1 - a0, arc_center=plane.c2p(0, 0), color=HIGHLIGHT, stroke_width=3)
+        best = Dot(plane.c2p(1, 2), color=HIGHLIGHT, radius=0.11)
+        header = VGroup(MathTex(r"N = 1,\ p = 2", font_size=32), T(r"$p/N > 1$: overparameterized", 28, HIGHLIGHT)
+                        ).arrange(DOWN, buff=0.06).next_to(plane, UP, buff=0.15)
+        bullets = VGroup(
+            T(r"many perfect fits", 30),
+            T(r"free to pick one with small weights,\\so it needn't follow the noise", 30, HIGHLIGHT),
+            T(r"neural nets: gradient descent\\does the picking", 30, TEST_COLOR),
+            T(r"pays off on the right data\\(see the previous video)", 30, GREY_A),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.4).move_to(RIGHT * 3.3 + UP * 0.35)
+        punch = T(r"\textbf{Double descent breaks the shackles.}", 34, HIGHLIGHT).next_to(bullets, DOWN, buff=0.55)
+        with self.voiceover(
+            "Back to case three: more weights than rows, like a deep neural net. <bookmark mark='c'/>Now "
+            "there are many perfect fits, <bookmark mark='cir'/>so the model isn't forced to follow the "
+            "noise: it can pick one with small weights. <bookmark mark='nn'/>That's how deep neural nets "
+            "escape, with millions of parameters for each training example. They don't use our circle: "
+            "gradient descent does the choosing, with its own built-in preferences. "
+            "<bookmark mark='data'/>Whether this escape pays off depends on the data, the subject of the "
+            "previous video. <bookmark mark='sh'/>That's how double descent breaks the shackles."
+        ):
+            self.play(Create(plane), FadeIn(labs), FadeIn(header), Create(line), run_time=1.2)
+            self.wait_until_bookmark("c")
+            self.play(LaggedStart(*[GrowFromCenter(d) for d in cands], lag_ratio=0.15), FadeIn(bullets[0]), run_time=1.2)
+            self.wait_until_bookmark("cir")
+            self.play(Create(arc), run_time=1.2)
+            self.play(FadeOut(cands), GrowFromCenter(best), FadeIn(bullets[1]), run_time=0.8)
+            self.wait_until_bookmark("nn")
+            self.play(FadeIn(bullets[2]))
+            self.wait_until_bookmark("data")
+            self.play(FadeIn(bullets[3]))
+            self.wait_until_bookmark("sh")
+            self.play(Write(punch), run_time=1.2)
+        self.wait(1.0)
+
+
 class Ridge1D(DDScene):
     """The escape, in one formula: charge a price for big weights."""
 
     def build(self):
-        self.show_roadmap(1, "Then, the cheap escape.")
-        self.slide_title("The escape: charge for big weights")
-        ridge = MathTex(r"\text{ridge} =", r"\text{RSS}", "+", r"\alpha \,\lVert w \rVert^2", font_size=60).move_to(UP * 0.4)
+        self.show_roadmap(2, "Escape two: what does regularization do?")
+        self.slide_title("Escape 2: regularization")
+        definition = T(r"\textbf{Regularization:} add a preference for simpler models (here, smaller weights)\\"
+                       r"to the fitting rule, so the model doesn't have to fit every point exactly.", 30, GREY_A).move_to(UP * 2.3)
+        ridge = MathTex(r"\text{ridge} =", r"\text{RSS}", "+", r"\alpha \,\lVert w \rVert^2", font_size=60).move_to(UP * 0.1)
         ridge[3].set_color(HIGHLIGHT)
         rss_brace = Brace(ridge[1], DOWN, color=GREY_B)
         rss_lab = T(r"sum of squared errors\\on the training data", 28, GREY_A).next_to(rss_brace, DOWN, buff=0.1).shift(LEFT * 1.0)
         pen_brace = Brace(ridge[3], DOWN, color=HIGHLIGHT)
         pen_lab = T(r"a price for big weights\\($\alpha$ sets how much)", 28, HIGHLIGHT).next_to(pen_brace, DOWN, buff=0.1).shift(RIGHT * 0.9)
         with self.voiceover(
-            "The exact solution swings because nothing holds it back. One cheap way out of the "
-            "shackles: <bookmark mark='r'/>charge a price for big weights. That's ridge regression. It "
+            "<bookmark mark='def'/>The second escape is regularization: adding a preference for simpler "
+            "models, here smaller weights, to the fitting rule, so the model doesn't have to fit every "
+            "point exactly. It has been a standard tool for decades. Ridge regression is the classic "
+            "example: <bookmark mark='r'/>it charges a price for big weights. It "
             "minimizes <bookmark mark='rss'/>the residual sum of squares, RSS: the sum of squared errors on "
             "the training data, <bookmark mark='pen'/>plus alpha times the squared size of the weights. "
             "We'll use alpha equals one."
         ):
+            self.wait_until_bookmark("def")
+            self.play(FadeIn(definition), run_time=0.8)
             self.wait_until_bookmark("r")
             self.play(Write(ridge), run_time=1.2)
             self.wait_until_bookmark("rss")
@@ -1550,6 +1622,6 @@ class SocialSquare(Thumbnail):
 
 
 SCENE_ORDER = [
-    Title, ColdOpen, Roadmap, ThreeCases, Ridge1D, RidgeShackles,
+    Title, ColdOpen, Roadmap, ThreeCases, EscapeMoreParams, Ridge1D, RidgeShackles,
     Setup, DoubleDescent, MovingSpike, Weights, RidgeData, Conclusion,
 ]
