@@ -22,8 +22,8 @@ anywhere. YouTube and X were not searched directly, so a video version may exist
   space (vertical springs from points to the fitted line; energy = RSS). The video's springs live in
   weight space, a real twist. *Note:* with perpendicular springs of equal stiffness, the balance point
   is exactly least squares only when every row has the same length; otherwise stiffness should scale
-  with the row's squared length. In the video the rows are nearly equal (√5, √5, 2), so the picture is
-  very close, and the dot is drawn at the true least-squares point.
+  with the row's squared length. The video now uses rows of equal length (all √5), so its springs are
+  exact (see `springs-derivation.md`).
 - **Kotha (2025), "double descent"**, kothasuhas.github.io. Min-norm as the pseudo-inverse, the
   ridge λ→0 limit, and where gradient descent from zero converges. *Borrow:* "gradient descent from
   zero finds the min-norm solution" answers "why would a model pick the circle point?"
