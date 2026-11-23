@@ -4,6 +4,9 @@ Free and needs no API key, but it sends the narration text to Microsoft's TTS se
 It returns word timings, so `<bookmark mark="X"/>` and `self.wait_until_bookmark("X")` work.
 """
 import asyncio
+import random
+import re
+import time
 from pathlib import Path
 
 import edge_tts
@@ -30,14 +33,24 @@ class EdgeTTSService(SpeechService):
             return cached
 
         audio_path = path_to_string(path) if path else self.get_audio_basename(input_data) + ".mp3"
-        for attempt in range(4):
+        # Microsoft's service sometimes times out, or (when throttling) ends the stream early
+        # without an error, leaving audio that stops mid-narration. Check the result covers the
+        # whole text, and back off exponentially (with jitter) between attempts.
+        delays = [5, 15, 45, 120, 240]
+        for attempt in range(len(delays) + 1):
             try:
                 words = asyncio.run(asyncio.wait_for(
-                    self._synthesize(input_text, Path(cache_dir) / audio_path), timeout=60))
-                break
-            except (asyncio.TimeoutError, OSError, edge_tts.exceptions.EdgeTTSException):
-                if attempt == 3:
-                    raise
+                    self._synthesize(input_text, Path(cache_dir) / audio_path), timeout=120))
+                if covers_text(input_text, words):
+                    break
+                problem = f"truncated audio (stopped early, {len(words)} words)"
+            except (asyncio.TimeoutError, OSError, edge_tts.exceptions.EdgeTTSException) as exc:
+                problem = repr(exc)
+            if attempt == len(delays):
+                raise RuntimeError(f"edge-tts failed after {attempt + 1} attempts: {problem}")
+            wait = delays[attempt] * random.uniform(0.8, 1.2)
+            print(f"edge-tts: {problem}; retrying in {wait:.0f} s")
+            time.sleep(wait)
         return {
             "input_text": text,
             "input_data": input_data,
@@ -55,6 +68,21 @@ class EdgeTTSService(SpeechService):
                 elif chunk["type"] == "WordBoundary":
                     words.append(chunk)
         return words
+
+
+def _tokens(text):
+    return re.findall(r"[A-Za-z0-9]+", text)
+
+
+def covers_text(text, words):
+    """True if the synthesized word events reach (nearly) the end of the text.
+
+    Measured by character position, not word counts (tokenizers disagree on "That's", "w-one")."""
+    bounds = _word_boundaries(text, words)
+    if not bounds:
+        return False
+    reached = bounds[-1]["text_offset"] + bounds[-1]["word_length"]
+    return reached >= 0.9 * len(text.rstrip(" .!?\"'"))
 
 
 def _word_boundaries(text, words):

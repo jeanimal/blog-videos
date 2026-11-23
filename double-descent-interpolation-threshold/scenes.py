@@ -134,30 +134,29 @@ def row_stripes(cols, rows, color=HIGHLIGHT):
 
 
 def roadmap():
-    """The story as a Minto pyramid: governing thought, four branches, two experiments."""
+    """The story as a Minto pyramid: governing thought; why, the escape, then a test of three predictions."""
     top_box = RoundedRectangle(width=12, height=1.3, corner_radius=0.15, color=HIGHLIGHT)
     top = VGroup(top_box, T(r"The spike sits where parameters $=$ training rows:\\"
                             r"exactly one solution, so the model must fit the noise.", 32).move_to(top_box))
-    specs = [("Theory", r"test error depends\\on $p/N$ (Dar et al.)"),
-             ("Test", r"resample one data set\\to control $p$ and $N$"),
-             ("Why", r"one solution,\\forced to fit noise"),
-             ("Escape", r"regularization")]
+    specs = [("Why", r"one solution,\\forced to fit noise"),
+             ("Escape", r"regularization (ridge)"),
+             ("Test", r"three predictions,\\on real data")]
     boxes = VGroup()
     for head, body in specs:
-        box = RoundedRectangle(width=2.95, height=1.55, corner_radius=0.15, color=WHITE)
+        box = RoundedRectangle(width=3.7, height=1.55, corner_radius=0.15, color=WHITE)
         text = VGroup(T(head, 34, HIGHLIGHT), T(body, 28)).arrange(DOWN, buff=0.12).move_to(box)
         boxes.add(VGroup(box, text))
     boxes.arrange(RIGHT, buff=0.25)
     subs = VGroup()
-    for label in ["1. + noise columns: spike", "2. vary rows: spike moves"]:
-        box = RoundedRectangle(width=4.0, height=0.6, corner_radius=0.1, color=GREY_B)
+    for label in ["1. spike where rows = parameters", "2. weights blow up there", "3. ridge removes it"]:
+        box = RoundedRectangle(width=4.4, height=0.55, corner_radius=0.1, color=GREY_B)
         subs.add(VGroup(box, T(label, 26).move_to(box)))
     subs.arrange(DOWN, buff=0.12)
     top.to_edge(UP, buff=1.15)
     boxes.next_to(top, DOWN, buff=0.6)
-    subs.next_to(boxes[1], DOWN, buff=0.35)
+    subs.next_to(boxes[2], DOWN, buff=0.3)
     links = VGroup(*[Line(top.get_bottom(), b.get_top(), color=GREY_B, stroke_width=2) for b in boxes],
-                   Line(boxes[1].get_bottom(), subs.get_top(), color=GREY_B, stroke_width=2))
+                   Line(boxes[2].get_bottom(), subs.get_top(), color=GREY_B, stroke_width=2))
     return VGroup(top, boxes, subs, links)
 
 
@@ -281,18 +280,17 @@ class Roadmap(DDScene):
             self.wait_until_bookmark("top")
             self.play(Create(top[0]), Write(top[1]), run_time=2)
         with self.voiceover(
-            "To back that up: <bookmark mark='b0'/>the theory, from Dar and colleagues, says test "
-            "error depends on p over N, parameters over training rows. <bookmark mark='b1'/>Then a "
-            "test: <bookmark mark='subs'/>two experiments on one small data set. "
-            "<bookmark mark='b2'/>Then why the spike happens, and <bookmark mark='b3'/>finally the "
-            "escape: regularization."
+            "First, <bookmark mark='b0'/>why the spike happens: one solution, forced to fit the noise. "
+            "Then <bookmark mark='b1'/>the cheap escape: regularization. And finally, "
+            "<bookmark mark='b2'/>a test on real data: the explanation makes <bookmark mark='subs'/>three "
+            "predictions, and we'll check each one."
         ):
-            for i in range(4):
+            for i in range(3):
                 self.wait_until_bookmark(f"b{i}")
                 self.play(Create(links[i]), FadeIn(boxes[i], shift=DOWN * 0.2), run_time=0.8)
-                if i == 1:
+                if i == 2:
                     self.wait_until_bookmark("subs")
-                    self.play(Create(links[4]), LaggedStart(*[FadeIn(b) for b in subs], lag_ratio=0.4))
+                    self.play(Create(links[3]), LaggedStart(*[FadeIn(b) for b in subs], lag_ratio=0.4))
         self.wait(1)
 
 
@@ -301,6 +299,9 @@ class Roadmap(DDScene):
 # ---------------------------------------------------------------------------
 class Setup(DDScene):
     def build(self):
+        self.show_roadmap(2, "That's the explanation. If it's right, real data should show three things: "
+                             "the spike lands where rows equal parameters, the weights blow up there, "
+                             "and ridge removes the spike. Let's check.")
         title = self.slide_title("The experiment")
         with open(DATA / "mt_cars.csv") as f:
             cars = list(csv.DictReader(f))[:4]
@@ -434,7 +435,8 @@ class DoubleDescent(DDScene):
         test = self.dots(ax, d["columns"], d["test"], TEST_COLOR)
         self.slide_title("Double descent")
         with self.voiceover(
-            "Here's the result, the curve from the start. Test error rises at first. Then, at "
+            "Prediction one: the spike should sit where parameters equal training rows. Here's the "
+            "result, the curve from the start. Test error rises at first. Then, at "
             "<bookmark mark='six'/>six columns, it explodes, and after the spike it falls, "
             "and keeps falling."
         ):
@@ -455,7 +457,8 @@ class DoubleDescent(DDScene):
             "Why six? Look at training error, in orange. At six columns it "
             "<bookmark mark='zero'/>drops to zero: the model fits all 7 training cars perfectly. "
             "Linear regression also fits an intercept, so <bookmark mark='eq'/>six columns plus one "
-            "intercept is seven parameters, for seven rows. Seven equations, seven unknowns."
+            "intercept is seven parameters, for seven rows. Seven equations, seven unknowns: exactly the "
+            "threshold, as predicted."
         ):
             self.play(LaggedStart(*[GrowFromCenter(p) for p in train[:6]], lag_ratio=0.3), run_time=2)
             self.wait_until_bookmark("zero")
@@ -543,7 +546,8 @@ class MovingSpike(DDScene):
             "parameters, for four rows. "
             "<bookmark mark='r5'/>Five rows: spike at four. <bookmark mark='r6'/>Six rows, spike at five. "
             "<bookmark mark='r7'/>Seven rows, spike at six. Each extra training row pushes the spike "
-            "one column to the right. We control the interpolation threshold at will."
+            "one column to the right. We control the interpolation threshold at will. Prediction one, "
+            "confirmed."
         ):
             for rows in range(4, 8):
                 self.wait_until_bookmark(f"r{rows}")
@@ -600,7 +604,7 @@ class ThreeCases(DDScene):
 
     def build(self):
         if not self.STILL:
-            self.show_roadmap(2, "That's the evidence. Now, why does the spike happen?")
+            self.show_roadmap(0, "First, why does the spike happen?")
         title = T(r"Three cases: too many, exactly enough, too few equations", TITLE_SIZE).to_edge(UP, buff=0.3)
         if self.STILL:
             self.add(title)
@@ -923,16 +927,18 @@ class ThreeCases(DDScene):
             self.remove(*snapshot, snapshot)   # the transform added the individual lines
             self.add(lines[i])
 
+        P0_now = chosen_point(0)   # where the springs will settle (the lines carry their t = 0 offset)
         with self.voiceover(
             "<bookmark mark='p2'/>Now, the three cases. Case one: three rows, so more equations than "
-            "parameters. p over N is below one: the underparameterized, classic regime. "
+            "parameters: the underparameterized, classic regime. "
             "<bookmark mark='ln1'/>Each row becomes a line, and the lines don't all meet, so we can't "
             "solve exactly. The dot, our candidate weights, could be anywhere. We need a method to "
             "choose among the inexact solutions. Least squares is the most common: it makes the "
             "total squared miss smallest, <bookmark mark='sp'/>as if springs pulled the dot toward "
-            "each line. <bookmark mark='dot'/>Our chosen weights: w-one about 1.67, w-two 1.5. "
+            f"each line. <bookmark mark='dot'/>Our chosen weights: w-one about {P0_now[0]:.2f}, w-two "
+            f"about {P0_now[1]:.2f}. "
             "<bookmark mark='p1'/>Case two: <bookmark mark='rm1'/>take away a row. Now there are as many "
-            "equations as parameters: p over N is exactly one, the interpolation threshold, where the "
+            "equations as parameters: the interpolation threshold, where the "
             "model can fit the training data exactly. <bookmark mark='ln2'/>Two lines cross at "
             "exactly one point: the classic case from high school algebra. One solution! "
             "<bookmark mark='p0'/>Case three: <bookmark mark='rm2'/>take away another row. Now there are "
@@ -1029,8 +1035,8 @@ class ThreeCases(DDScene):
             "<bookmark mark='n1'/>But at the threshold, the <bookmark mark='nc'/>one solution has no choice: it sits "
             "wherever the lines cross. When the lines are nearly parallel, as they often are right "
             "at the threshold, a tiny wobble sends it flying. The so-called best case from algebra "
-            "is the worst when it comes to noise, because our solution has to follow it. No noise, "
-            "no spike. "
+            "is the worst when it comes to noise, because our solution has to follow it. If the data "
+            "had no noise, there would be no sampling variance, and so no spike in error. "
             "<bookmark mark='sh'/>Those are the shackles: one exact solution, bound to follow the noise."
         ) as tracker:
             rate = 14 / tracker.duration
@@ -1200,7 +1206,8 @@ class Weights(DDScene):
         norms = self.dots(rax, d["columns"], d["weight_norm"], HIGHLIGHT, radius=0.05)
         header = T("At the threshold, the weights blow up", TITLE_SIZE).to_edge(UP, buff=0.3)
         with self.voiceover(
-            "Back to the cars. On the left is the test error from before. On the right is the size "
+            "Prediction two: at the threshold, the weights should blow up. On the left is the test "
+            "error from before. On the right is the size "
             "of the fitted weights, as we add columns, still training on seven rows."
         ) as tracker:
             self.play(FadeIn(header), Create(left), FadeIn(test), FadeIn(arrow))
@@ -1214,7 +1221,7 @@ class Weights(DDScene):
             "At <bookmark mark='peak'/>six columns, the one forced solution needs the biggest weights to "
             "thread exactly through seven noisy points, and big weights make wild predictions "
             "on new cars. <bookmark mark='past'/>Past the threshold, there are infinitely many "
-            "exact fits, and the closest-to-the-origin rule picks the one with the smallest weights, "
+            "exact fits, and the minimum-norm rule picks the one with the smallest weights, "
             "smaller and smaller as columns are added."
         ):
             self.wait_until_bookmark("peak")
@@ -1223,13 +1230,6 @@ class Weights(DDScene):
             self.play(Indicate(norms[10:], color=WHITE, scale_factor=1.6),
                       Indicate(test[10:], color=WHITE, scale_factor=1.6), run_time=2)
 
-        irony = T(r"Algebra's best case, $N$ equations in $N$ unknowns,\\"
-                  r"is the worst case for noisy data.", 34, HIGHLIGHT).to_edge(UP, buff=0.25)
-        with self.voiceover(
-            "It's a little ironic. In algebra class, N equations in N unknowns is the nice case, "
-            "with one clean answer. With noisy data, it's the worst case."
-        ):
-            self.play(FadeOut(header), Write(irony))
         self.wait(0.5)
 
 
@@ -1237,140 +1237,30 @@ class Weights(DDScene):
 # 6. Postlude: regularization
 # ---------------------------------------------------------------------------
 class Ridge1D(DDScene):
-    def build(self):
-        self.show_roadmap(3, "Finally, the escape.")
-        title = T("The escape: charge for big weights", TITLE_SIZE).to_edge(UP, buff=0.3)
-        ridge = MathTex(r"\text{ridge} = \text{RSS} + \alpha \,\lVert w \rVert^2", font_size=44).next_to(title, DOWN)
-        ax = Axes(x_range=[0, 7, 1], y_range=[0, 60, 10], x_length=8, y_length=3.6, tips=False,
-                  axis_config={"include_numbers": True, "font_size": 24}).shift(DOWN * 0.55 + LEFT * 0.8)
-        x_lab = MathTex("w").next_to(ax.x_axis, RIGHT)
-        eq = MathTex(r"10 = 2w", font_size=40).to_corner(UL).shift(DOWN * 1.3)
-        with self.voiceover(
-            "At the threshold, the weights blow up. So here's a cheaper way out of the shackles: "
-            "charge a price for big weights. That's ridge regression. It minimizes the residual sum "
-            "of squares, RSS, the total squared miss on the training data, plus alpha times the "
-            "squared size of the weights, trading a little training error for "
-            "smaller weights. We'll use alpha equals one."
-        ):
-            self.play(FadeIn(title), Write(ridge))
+    """The escape, in one formula: charge a price for big weights."""
 
-        # Each curve stops where it leaves the top of the axes (y = 60).
-        rss_c = ax.plot(lambda x: (2 * x - 10) ** 2, x_range=[5 - np.sqrt(15), 7], color=ORANGE)
-        l2_c = ax.plot(lambda x: x ** 2, x_range=[0, 7], color=PENALTY_COLOR)
-        sum_c = ax.plot(lambda x: 5 * x ** 2 - 40 * x + 100, x_range=[4 - np.sqrt(8), 4 + np.sqrt(8)],
-                        color=HIGHLIGHT)
-        # Direct labels next to their curves.
-        legend = VGroup(
-            MathTex(r"\text{RSS} = (2w-10)^2", color=ORANGE, font_size=30).next_to(ax.c2p(7, 16), RIGHT, buff=0.15),
-            MathTex(r"\text{penalty} = w^2", color=PENALTY_COLOR, font_size=30).next_to(ax.c2p(7, 46), RIGHT, buff=0.15),
-            MathTex(r"\text{ridge} = \text{RSS} + w^2", color=HIGHLIGHT, font_size=30).next_to(ax.c2p(6.85, 60), RIGHT, buff=0.15),
-        )
+    def build(self):
+        self.show_roadmap(1, "Then, the cheap escape.")
+        self.slide_title("The escape: charge for big weights")
+        ridge = MathTex(r"\text{ridge} =", r"\text{RSS}", "+", r"\alpha \,\lVert w \rVert^2", font_size=60).move_to(UP * 0.4)
+        ridge[3].set_color(HIGHLIGHT)
+        rss_brace = Brace(ridge[1], DOWN, color=GREY_B)
+        rss_lab = T(r"total squared miss\\on the training data", 28, GREY_A).next_to(rss_brace, DOWN, buff=0.1)
+        pen_brace = Brace(ridge[3], DOWN, color=HIGHLIGHT)
+        pen_lab = T(r"a price for big weights\\($\alpha$ sets how much)", 28, HIGHLIGHT).next_to(pen_brace, DOWN, buff=0.1)
         with self.voiceover(
-            "Take the simplest shackled case: one equation, one unknown weight, ten equals two w. "
-            "Its one exact solution is w equals 5, and the <bookmark mark='rss'/>RSS, in "
-            "orange, is zero only there. The <bookmark mark='pen'/>penalty, w squared, "
-            "pulls toward zero. Their <bookmark mark='sum'/>sum, in yellow, has its minimum "
-            "somewhere else."
+            "The exact solution swings because nothing holds it back. One cheap way out of the "
+            "shackles: <bookmark mark='r'/>charge a price for big weights. That's ridge regression. It "
+            "minimizes <bookmark mark='rss'/>the residual sum of squares, RSS, the total squared miss on "
+            "the training data, <bookmark mark='pen'/>plus alpha times the squared size of the weights. "
+            "We'll use alpha equals one."
         ):
-            self.play(FadeIn(eq), Create(ax), FadeIn(x_lab), run_time=1)
+            self.wait_until_bookmark("r")
+            self.play(Write(ridge), run_time=1.2)
             self.wait_until_bookmark("rss")
-            self.play(Create(rss_c), FadeIn(legend[0]))
+            self.play(GrowFromCenter(rss_brace), FadeIn(rss_lab))
             self.wait_until_bookmark("pen")
-            self.play(Create(l2_c), FadeIn(legend[1]))
-            self.wait_until_bookmark("sum")
-            self.play(Create(sum_c), FadeIn(legend[2]))
-
-        old = Dot(ax.c2p(5, 0), color=FORCED_COLOR, radius=0.1)
-        old_lab = MathTex(r"w = 5", color=FORCED_COLOR, font_size=32).next_to(old, UR, buff=0.1)
-        new = Dot(ax.c2p(4, 20), color=HIGHLIGHT, radius=0.1)
-        new_lab = MathTex(r"w = 4", color=HIGHLIGHT).next_to(new, UP)
-        shrink = Arrow(ax.c2p(4.95, 9), ax.c2p(4.1, 9), buff=0, color=HIGHLIGHT, stroke_width=4,
-                       max_tip_length_to_length_ratio=0.3)
-        with self.voiceover(
-            "The ridge minimum is at <bookmark mark='four'/>w equals 4. Ridge has "
-            "<bookmark mark='pull'/>pulled the weight from 5 toward zero. It no longer fits the "
-            "equation exactly, and that's the point: if the 10 was a noisy measurement, the model "
-            "no longer has to absorb all of that noise into its weight."
-        ):
-            self.play(FadeIn(old), Write(old_lab))
-            self.wait_until_bookmark("four")
-            self.play(TransformFromCopy(old, new), Write(new_lab))
-            self.wait_until_bookmark("pull")
-            self.play(GrowArrow(shrink))
-        self.wait(0.5)
-
-
-class Ridge2D(DDScene):
-    def build(self):
-        self.slide_title("Ridge with more unknowns than equations")
-        eq = MathTex(r"10 = 2x + 4y", font_size=46).to_corner(UL).shift(DOWN * 0.9)
-        plane = NumberPlane(
-            x_range=[-0.5, 3, 1], y_range=[-0.5, 3, 1], x_length=5.6, y_length=5.6,
-            background_line_style={"stroke_opacity": 0.35},
-            axis_config={"include_numbers": True, "font_size": 22},
-        ).to_edge(RIGHT, buff=0.8).shift(DOWN * 0.6)
-        alpha = ValueTracker(0)
-
-        def ridge_point():
-            return (10 / (20 + alpha.get_value())) * np.array([2, 4])
-
-        line = clipped_line(plane, 2, 4, 10, PURPLE_B, (-0.5, 3), (-0.5, 3))
-        mn = Dot(plane.c2p(1, 2), color=WHITE)
-        mn_lab = MathTex(r"(1, 2)", font_size=30).next_to(mn, UR, buff=0.05)
-        dot = always_redraw(lambda: Dot(plane.c2p(*ridge_point()), color=HIGHLIGHT, radius=0.09))
-        path = Line(plane.c2p(1, 2), plane.c2p(0, 0), color=HIGHLIGHT, stroke_opacity=0.4)
-        readout = always_redraw(lambda: MathTex(rf"\alpha = {alpha.get_value():.1f}", font_size=40)
-                                .next_to(eq, DOWN, buff=0.6, aligned_edge=LEFT))
-        with self.voiceover(
-            "Ridge works the same way when there are more unknowns than equations. "
-            "With alpha at zero, we get the minimum-norm solution, one comma two. "
-            "As alpha grows, the ridge solution slides off the line, toward the origin."
-        ) as tracker:
-            self.play(Write(eq), Create(plane), Create(line))
-            self.play(FadeIn(mn, mn_lab), FadeIn(dot), FadeIn(readout), FadeIn(path))
-            self.play(alpha.animate.set_value(20), run_time=tracker.get_remaining_duration() * 0.6)
-            self.play(alpha.animate.set_value(1), run_time=1.5)
-
-        # Zoom in around (1, 2) at alpha = 1.
-        zx, zy = (0.82, 1.18), (1.78, 2.1)
-        zoom = NumberPlane(
-            x_range=[zx[0], zx[1], 0.1], y_range=[zy[0], zy[1], 0.1],
-            x_length=(zx[1] - zx[0]) * 16, y_length=(zy[1] - zy[0]) * 16,
-            background_line_style={"stroke_opacity": 0.3},
-            axis_config={"stroke_opacity": 0},
-        ).to_edge(RIGHT, buff=0.8).shift(DOWN * 0.6)
-        frame = SurroundingRectangle(zoom, color=GREY_B, buff=0)
-        zline = clipped_line(zoom, 2, 4, 10, PURPLE_B, zx, zy, stroke_width=5)
-        p = 10 / 21 * np.array([2, 4])
-        zmn = Dot(zoom.c2p(1, 2), color=WHITE, radius=0.11)
-        zmn_lab = MathTex(r"(1, 2)", font_size=34).next_to(zmn, UR, buff=0.1)
-        zr = Dot(zoom.c2p(*p), color=HIGHLIGHT, radius=0.11)
-        zr_lab = MathTex(r"(0.95, 1.90)", font_size=34, color=HIGHLIGHT).next_to(zr, DL, buff=0.1)
-        # Foot of the perpendicular from the ridge point back to the line.
-        foot = p + (10 - p @ [2, 4]) / 20 * np.array([2, 4])
-        miss = DashedLine(zoom.c2p(*p), zoom.c2p(*foot), color=ORANGE)
-        shrink = Arrow(zoom.c2p(1, 2), zoom.c2p(*p), buff=0.12, color=HIGHLIGHT, stroke_width=4)
-        notes = VGroup(
-            MathTex(r"\text{a little error: } 2x + 4y \approx 9.52", font_size=34, color=ORANGE),
-            MathTex(r"\text{smaller weights: } x^2 + y^2 \approx 4.54 < 5", font_size=34, color=HIGHLIGHT),
-            MathTex(r"\text{ridge score} \approx 4.76 < 5", font_size=34),
-        ).arrange(DOWN, aligned_edge=LEFT).next_to(readout, DOWN, buff=0.7, aligned_edge=LEFT)
-        with self.voiceover(
-            "Let's zoom in at alpha equals one. The ridge solution sits just inside the line. "
-            "It <bookmark mark='miss'/>gives up a little accuracy, predicting about nine and a half "
-            "instead of ten, in exchange for <bookmark mark='small'/>smaller weights. "
-            "By the ridge score, that's a <bookmark mark='score'/>better deal than the exact solution."
-        ):
-            self.play(FadeOut(plane, line, mn, mn_lab, path), FadeOut(dot))
-            dot.clear_updaters()
-            self.play(FadeIn(zoom), Create(frame), Create(zline), FadeIn(zmn, zmn_lab), run_time=1.5)
-            self.play(GrowArrow(shrink), FadeIn(zr), Write(zr_lab))
-            self.wait_until_bookmark("miss")
-            self.play(Create(miss), FadeIn(notes[0]))
-            self.wait_until_bookmark("small")
-            self.play(Indicate(shrink, color=HIGHLIGHT), FadeIn(notes[1]))
-            self.wait_until_bookmark("score")
-            self.play(FadeIn(notes[2]))
+            self.play(GrowFromCenter(pen_brace), FadeIn(pen_lab))
         self.wait(0.5)
 
 
@@ -1495,7 +1385,8 @@ class RidgeData(DDScene):
                           T(r"ridge, $\alpha = 1$", 28, RIDGE_COLOR).next_to(ridge_dots[20], UP, buff=0.4))
         legend = labels(ax, ols, ridge)
         with self.voiceover(
-            "Does it help on real data? Here's the seven-row cars-plus-noise experiment again. "
+            "Prediction three: ridge should remove the spike. Here's the seven-row cars-plus-noise "
+            "experiment again. "
             "Ordinary least squares, in blue, spikes at the interpolation threshold."
         ) as tracker:
             self.play(Create(plot))
@@ -1503,7 +1394,7 @@ class RidgeData(DDScene):
                       FadeIn(legend[0]), run_time=tracker.get_remaining_duration())
         with self.voiceover(
             "Ridge regression, in green, has no spike at all. Its error falls steadily as columns "
-            "are added. Regularization removed the shackles."
+            "are added. Regularization removed the shackles. Three predictions, all confirmed."
         ) as tracker:
             self.play(LaggedStart(*[GrowFromCenter(p) for p in ridge], lag_ratio=0.1),
                       FadeIn(legend[1]), run_time=tracker.duration * 0.6)
@@ -1643,6 +1534,6 @@ class SocialSquare(Thumbnail):
 
 
 SCENE_ORDER = [
-    Title, ColdOpen, Roadmap, Setup, DoubleDescent, MovingSpike, ThreeCases,
-    Weights, Ridge1D, RidgeShackles, RidgeData, Conclusion,
+    Title, ColdOpen, Roadmap, ThreeCases, Ridge1D, RidgeShackles,
+    Setup, DoubleDescent, MovingSpike, Weights, RidgeData, Conclusion,
 ]
