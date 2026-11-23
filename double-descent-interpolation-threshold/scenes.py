@@ -368,7 +368,8 @@ class Setup(DDScene):
         # Dar et al.'s conditions, as a checklist that builds while they are spoken.
         checklist = VGroup(T(r"$\bullet$ a little real signal", 30, TEST_COLOR),
                            T(r"$\bullet$ hidden among many noisy features", 30, GREY_A),
-                           T(r"$\bullet$ more parameters than training rows", 30, HIGHLIGHT)
+                           T(r"$\bullet$ more parameters than training rows", 30, HIGHLIGHT),
+                           T(r"Dar, Muthukumar \& Baraniuk (2021), Sec.~3.1.3", 22, GREY_B)
                            ).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
         rng = np.random.default_rng(4)
 
@@ -406,7 +407,7 @@ class Setup(DDScene):
             self.wait_until_bookmark("c2")
             self.play(FadeIn(checklist[1], shift=RIGHT * 0.2))
             self.wait_until_bookmark("c3")
-            self.play(FadeIn(checklist[2], shift=RIGHT * 0.2))
+            self.play(FadeIn(checklist[2], shift=RIGHT * 0.2), FadeIn(checklist[3]))
             self.wait_until_bookmark("build")
             self.play(FadeIn(motive, shift=DOWN * 0.15))
             self.wait_until_bookmark("noise")
@@ -688,7 +689,8 @@ class ThreeCases(DDScene):
             num_tags = VGroup(*[T(f"row {k}", 28, GREY_B).next_to(e, LEFT, buff=0.4) for k, e in zip((1, 2, 3), num_eqs)])
             with self.voiceover(
                 "<bookmark mark='num'/>Now put in real numbers. <bookmark mark='pl'/>Picture a plane whose "
-                "axes are the two weights. Each equation, that is, each row, one training example, "
+                "axes are the two weights. This is weight space: every point here is a whole model, not a "
+                "data point. Each equation, that is, each row, one training example, "
                 "becomes a line in that plane: <bookmark mark='l1'/>row one, <bookmark mark='l2'/>row "
                 "two, <bookmark mark='l3'/>and row three."
             ):
@@ -937,8 +939,10 @@ class ThreeCases(DDScene):
             "whose predictions have the smallest sum of squared errors, where each error is how far a "
             "prediction is from the actual y. <bookmark mark='sp'/>Here, it's as if springs pulled the dot toward "
             f"each line. <bookmark mark='dot'/>Our chosen weights: w-one about {P0_now[0]:.2f}, w-two "
-            f"about {P0_now[1]:.2f}. "
-            "<bookmark mark='p1'/>Case two: <bookmark mark='rm1'/>take away a row. Now there are as many "
+            f"about {P0_now[1]:.2f}. <bookmark mark='fn'/>The springs are exact here because our rows "
+            "are the same size, but the lesson holds for all data. "
+            "<bookmark mark='p1'/>Case two: <bookmark mark='rm1'/>take away a row. To see the trouble clearly, "
+            "we'll take two rows that are nearly redundant: their lines are almost parallel. Now there are as many "
             "equations as parameters: the interpolation threshold, where the "
             "model can fit the training data exactly. <bookmark mark='ln2'/>Two lines cross at "
             "exactly one point: the classic case from high school algebra. One solution! "
@@ -975,11 +979,17 @@ class ThreeCases(DDScene):
             final_lab = T("our fitted model", 26, HIGHLIGHT).move_to(plug_lab)
             hl = SurroundingRectangle(plug, color=HIGHLIGHT, buff=0.15)
             self.play(FadeIn(chosen0), Create(hl), ReplacementTransform(plug_lab, final_lab))
+            spring_note = T(r"Springs are equally strong here only because every row's inputs have the\\"
+                            r"same length. In real data, rows with bigger inputs pull harder.\\"
+                            r"The lesson still holds: least squares averages out noise.", 22, GREY_B)
+            spring_note.next_to(hl, DOWN, buff=0.5)
+            self.wait_until_bookmark("fn")
+            self.play(FadeIn(spring_note))
             plug_box = VGroup(final_lab, plug, hl)
 
             # Case 2: take away a row.
             self.wait_until_bookmark("p1")
-            self.play(FadeOut(plug_box, chosen0), FadeIn(veils[0]), run_time=0.6)
+            self.play(FadeOut(plug_box, chosen0, spring_note), FadeIn(veils[0]), run_time=0.6)
             self.slide_title("Case 2: as many rows as weights")
             moving = icon0.copy()
             self.play(Create(planes[1]), FadeIn(axis_labs[1]), FadeIn(headers[1]),
@@ -1037,24 +1047,28 @@ class ThreeCases(DDScene):
             "wherever the lines cross. When the lines are nearly parallel, as they often are right "
             "at the threshold, a tiny wobble sends it flying. The so-called best case from algebra "
             "is the worst when it comes to noise, because our solution has to follow it. If the data "
-            "had no noise, there would be no sampling variance, and so no spike in error. "
+            "had no noise, and the model could capture the truth exactly, there would be no sampling "
+            "variance, and so no spike in error. "
             "<bookmark mark='sh'/>Those are the shackles: one exact solution, bound to follow the noise."
         ) as tracker:
             rate = 14 / tracker.duration
             t.add_updater(lambda m, dt: m.increment_value(rate * dt))
             self.add(t)
+            par_note = T(r"In 2D we chose nearly parallel lines; with many weights, square systems are typically this badly conditioned.",
+                         20, GREY_B)
+            par_note.next_to(self._title, DOWN, buff=0.08)
             # Spotlight each case in turn while it's discussed; the others dim (but keep moving).
             self.wait_until_bookmark("n0")
             self.play(FadeIn(veils[1]), FadeIn(veils[2]), run_time=0.5)
             self.wait_until_bookmark("n2")
             self.play(FadeOut(veils[2]), FadeIn(veils[0]), run_time=0.5)
             self.wait_until_bookmark("n1")
-            self.play(FadeOut(veils[1]), FadeIn(veils[2]), run_time=0.5)
+            self.play(FadeOut(veils[1]), FadeIn(veils[2]), FadeIn(par_note), run_time=0.5)
             self.wait_until_bookmark("nc")
             self.play(FadeIn(lock), FadeIn(captions[1][2]), captions[1][1].animate.set_color(RED), run_time=0.8)
             self.wait_until_bookmark("sh")
             self.play(veils[0].animate.set_fill(opacity=0.93), veils[2].animate.set_fill(opacity=0.93),
-                      FadeOut(shown_icons), FadeIn(payoff), run_time=0.6)
+                      FadeOut(shown_icons, par_note), FadeIn(payoff), run_time=0.6)
             self.wait(max(0.1, tracker.get_remaining_duration()))
             t.clear_updaters()
         self.wait(2)

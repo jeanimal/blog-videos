@@ -55,7 +55,7 @@ Code: https://github.com/jeanimal/double_descent_dar
 References
 - P. Nakkiran (2019), More Data Can Hurt for Linear Regression: Sample-wise Double Descent. https://arxiv.org/abs/1912.07242
 - R. Schaeffer et al. (2023), Double Descent Demystified. https://arxiv.org/abs/2303.14151
-- Y. Dar, V. Muthukumar & R. G. Baraniuk (2021), A Farewell to the Bias-Variance Tradeoff? An Overview of the Theory of Overparameterized Machine Learning. https://arxiv.org/abs/2109.02355
+- Y. Dar, V. Muthukumar & R. G. Baraniuk (2021), A Farewell to the Bias-Variance Tradeoff? An Overview of the Theory of Overparameterized Machine Learning (conditions for double descent: Sec. 3.1.3). https://arxiv.org/abs/2109.02355
 - M. Belkin, D. Hsu, S. Ma & S. Mandal (2019), Reconciling modern machine learning practice and the bias-variance trade-off. https://arxiv.org/abs/1812.11118
 
 Animations made with Manim (manim.community). Narration uses a synthetic voice (Microsoft neural text-to-speech).
