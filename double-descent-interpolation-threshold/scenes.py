@@ -597,7 +597,7 @@ class ThreeCases(DDScene):
     # least-squares point sits in the middle and all three springs are long enough to see.
     L1 = (1.0, -2.0, 1.0)    # row 1: x = (1, -2), y = 1
     L2 = (1.0, 2.0, 7.0)     # row 2: x = (1,  2), y = 7
-    L3 = (2.0, 0.0, 1.0)     # row 3: x = (2,  0), y = 1
+    L3 = (2.0, 1.0, 4.0)     # row 3: x = (2,  1), y = 4  (all rows have length sqrt(5): equal springs = least squares)
     # Middle panel: two nearly parallel lines (about 6 degrees apart), so the crossing swings.
     A = (2.0, 4.0, 10.0)
     B = (2.5, 4.0, 11.0)
@@ -612,7 +612,7 @@ class ThreeCases(DDScene):
             title = self.slide_title(r"The setup: each row is an equation")
         # The setup, built up: data -> model -> one equation per row -> N and p -> numbers -> lines.
         rowcol = [BLUE, TEAL, PURPLE_B]
-        nums = [(1, -2, 1), (1, 2, 7), (2, 0, 1)]
+        nums = [(1, -2, 1), (1, 2, 7), (2, 1, 4)]
         table = MathTable([[f"x_{{{k}1}}", f"x_{{{k}2}}", f"y_{k}"] for k in (1, 2, 3)],
                           col_labels=[MathTex("x_1"), MathTex("x_2"), MathTex("y")],
                           include_outer_lines=False, h_buff=0.9, v_buff=0.45).scale(0.8).move_to(LEFT * 4.9 + DOWN * 0.1)
@@ -933,8 +933,9 @@ class ThreeCases(DDScene):
             "parameters: the underparameterized, classic regime. "
             "<bookmark mark='ln1'/>Each row becomes a line, and the lines don't all meet, so we can't "
             "solve exactly. The dot, our candidate weights, could be anywhere. We need a method to "
-            "choose among the inexact solutions. Least squares is the most common: it makes the "
-            "total squared miss smallest, <bookmark mark='sp'/>as if springs pulled the dot toward "
+            "choose among the inexact solutions. Least squares is the most common: it picks the weights "
+            "whose predictions have the smallest sum of squared errors, where each error is how far a "
+            "prediction is from the actual y. <bookmark mark='sp'/>Here, it's as if springs pulled the dot toward "
             f"each line. <bookmark mark='dot'/>Our chosen weights: w-one about {P0_now[0]:.2f}, w-two "
             f"about {P0_now[1]:.2f}. "
             "<bookmark mark='p1'/>Case two: <bookmark mark='rm1'/>take away a row. Now there are as many "
@@ -1245,13 +1246,13 @@ class Ridge1D(DDScene):
         ridge = MathTex(r"\text{ridge} =", r"\text{RSS}", "+", r"\alpha \,\lVert w \rVert^2", font_size=60).move_to(UP * 0.4)
         ridge[3].set_color(HIGHLIGHT)
         rss_brace = Brace(ridge[1], DOWN, color=GREY_B)
-        rss_lab = T(r"total squared miss\\on the training data", 28, GREY_A).next_to(rss_brace, DOWN, buff=0.1).shift(LEFT * 1.0)
+        rss_lab = T(r"sum of squared errors\\on the training data", 28, GREY_A).next_to(rss_brace, DOWN, buff=0.1).shift(LEFT * 1.0)
         pen_brace = Brace(ridge[3], DOWN, color=HIGHLIGHT)
         pen_lab = T(r"a price for big weights\\($\alpha$ sets how much)", 28, HIGHLIGHT).next_to(pen_brace, DOWN, buff=0.1).shift(RIGHT * 0.9)
         with self.voiceover(
             "The exact solution swings because nothing holds it back. One cheap way out of the "
             "shackles: <bookmark mark='r'/>charge a price for big weights. That's ridge regression. It "
-            "minimizes <bookmark mark='rss'/>the residual sum of squares, RSS, the total squared miss on "
+            "minimizes <bookmark mark='rss'/>the residual sum of squares, RSS: the sum of squared errors on "
             "the training data, <bookmark mark='pen'/>plus alpha times the squared size of the weights. "
             "We'll use alpha equals one."
         ):
@@ -1272,7 +1273,7 @@ class RidgeShackles(DDScene):
     SIGMA = 0.7
     ALPHA = 1.0
     A = (2.0, 4.0, 10.0)
-    B = (2.5, 4.0, 11.0)
+    B = (2.5, 3.708, 10.562)   # same length as A (sqrt 20), nearly parallel, crossing near (2, 1.5)
 
     def build(self):
         self.slide_title("Ridge turns the shackles into springs")
