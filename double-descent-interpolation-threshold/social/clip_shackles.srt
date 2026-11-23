@@ -1,47 +1,51 @@
 1
-00:00:00,068 --> 00:00:04,661
+00:00:00,065 --> 00:00:04,620
 Now add noise. Real measurements wobble, so each line wobbles a little.
 
 2
-00:00:04,761 --> 00:00:09,751
+00:00:04,720 --> 00:00:09,668
 Watch the chosen points. With extra equations, the springs stretch and relax,
 
 3
-00:00:09,851 --> 00:00:14,576
+00:00:09,768 --> 00:00:14,454
 but the least-squares point barely moves: it averages the noise out. With
 
 4
-00:00:14,676 --> 00:00:19,005
+00:00:14,554 --> 00:00:18,847
 extra unknowns, the circle keeps touching the line as it shifts, so
 
 5
-00:00:19,105 --> 00:00:23,500
+00:00:18,947 --> 00:00:23,305
 the closest point barely moves either. But at the threshold, the one
 
 6
-00:00:23,600 --> 00:00:27,862
+00:00:23,405 --> 00:00:27,632
 solution has no choice: it sits wherever the lines cross. When the
 
 7
-00:00:27,962 --> 00:00:32,357
+00:00:27,732 --> 00:00:32,090
 lines are nearly parallel, as they often are right at the threshold,
 
 8
-00:00:32,457 --> 00:00:36,785
+00:00:32,190 --> 00:00:36,483
 a tiny wobble sends it flying. The so-called best case from algebra
 
 9
-00:00:36,885 --> 00:00:40,817
+00:00:36,583 --> 00:00:40,482
 is the worst when it comes to noise, because our solution has
 
 10
-00:00:40,917 --> 00:00:44,387
-to follow it. If the data had no noise, there would be
+00:00:40,582 --> 00:00:43,957
+to follow it. If the data had no noise, and the model
 
 11
-00:00:44,487 --> 00:00:48,419
-no sampling variance, and so no spike in error. Those are the
+00:00:44,057 --> 00:00:48,743
+could capture the truth exactly, there would be no sampling variance, and
 
 12
-00:00:48,519 --> 00:00:52,120
-shackles: one exact solution, bound to follow the noise.
+00:00:48,843 --> 00:00:53,004
+so no spike in error. Those are the shackles: one exact solution,
+
+13
+00:00:53,104 --> 00:00:54,709
+bound to follow the noise.
