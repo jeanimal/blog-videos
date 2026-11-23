@@ -14,7 +14,7 @@ public. Reply to the Part 2 posts with the link, too.
 |---|---|
 | `square_1080.jpg` | LinkedIn, Facebook, Instagram (1:1) |
 | `landscape_1200x675.jpg` | X, Bluesky, Threads, Mastodon (16:9) |
-| `clip_shackles.mp4` | 54-second clip: the three cases with noise (springs, shackles, circle), ending on "one exact solution, bound to follow the noise". Not in git: on the GitHub release, or re-cut it (below) |
+| `clip_shackles.mp4` | 57-second clip: the three cases with noise (springs, shackles, circle), ending on "one exact solution, bound to follow the noise". Not in git: on the GitHub release, or re-cut it (below) |
 | `clip_shackles.srt` | Captions for the clip |
 | `../blog-images/three_cases_noise.gif` | A 12-second loop of the same idea, for the blog or a reply |
 
