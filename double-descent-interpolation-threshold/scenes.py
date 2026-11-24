@@ -96,6 +96,16 @@ class DDScene(VoiceoverScene):
         self._title = new
         return new
 
+    def confirm(self, text, narration):
+        """Replace the slide title with a green 'Prediction n confirmed: ...' banner, while it's said."""
+        banner = VGroup(MathTex(r"\checkmark", color=GREEN, font_size=50), T(text, 36, GREEN)
+                        ).arrange(RIGHT, buff=0.2).to_edge(UP, buff=0.3)
+        old = getattr(self, "_title", None)
+        with self.voiceover(narration):
+            self.play(*([FadeOut(old, shift=UP * 0.2)] if old else []), FadeIn(banner, shift=UP * 0.2), run_time=0.8)
+        self._title = banner
+        self.wait(1.2)
+
     def show_roadmap(self, idx, narration):
         """Flash the story pyramid with one branch highlighted."""
         rm = roadmap()
@@ -225,38 +235,118 @@ class Title(DDScene):
 
 
 class ColdOpen(DDScene):
+    """A short recap of the series' lead-in (video 2), then this video's own question."""
+
+    def classical(self):
+        """Beat 1: the classical picture, as a schematic U (no data: the real mtcars U comes later)."""
+        self.slide_title("The classical picture")
+        TH, XM, YM = 6.0, 12.0, 10.0
+        ax = Axes(x_range=[0, XM, 1], y_range=[0, YM, 1], x_length=10, y_length=3.9, tips=False,
+                  axis_config={"include_ticks": False, "stroke_width": 3}).move_to(RIGHT * 0.3 + DOWN * 0.05)
+        x_lab = T("Number of parameters", 26).next_to(ax.x_axis, DOWN, buff=0.2)
+        y_lab = T("Test error", 26).rotate(PI / 2).next_to(ax.y_axis, LEFT, buff=0.2)
+
+        def f(x):
+            return 2.6 + 0.3 * (x - 2.2) ** 2 + 0.22 / (TH - x)   # a gentle U, then an explosion
+        xs = np.linspace(0.4, TH - 0.01, 4000)
+        x_end = xs[np.argmax(np.array([f(x) for x in xs]) > YM - 0.3)]
+        lo = xs[xs < 4]
+        x_min = lo[np.argmin([f(x) for x in lo])]
+        fall = ax.plot(f, x_range=[0.4, x_min, 0.01], color=TEST_COLOR, stroke_width=6)
+        climb = ax.plot(f, x_range=[x_min, 5.6, 0.01], color=TEST_COLOR, stroke_width=6)
+        boom = ax.plot(f, x_range=[5.6, x_end, 0.002], color=TEST_COLOR, stroke_width=6)
+        up = Arrow(ax.c2p(x_end, YM - 0.3), ax.c2p(x_end, YM - 0.3) + UP * 0.45, buff=0, color=RED,
+                   stroke_width=5, max_tip_length_to_length_ratio=0.4)
+        line = DashedLine(ax.c2p(TH, 0), ax.c2p(TH, YM), color=RED, stroke_width=3)
+        line_lab = T(r"interpolation threshold\\(parameters $=$ training examples)", 24, RED)
+        line_lab.next_to(ax.c2p(TH, 1.2), RIGHT, buff=0.15)
+        past = T(r"far past the threshold:\\expected disaster", 32, RED).move_to(ax.c2p(9.3, 6.5))
+        with self.voiceover(
+            "For decades, statisticians taught the bias-variance trade-off. As a model gets more "
+            "parameters, its test error <bookmark mark='f'/>first falls, <bookmark mark='c'/>then "
+            "climbs, and <bookmark mark='t'/>explodes at the interpolation threshold, where the model "
+            "can fit every training point, noise and all. <bookmark mark='d'/>Far past the threshold, "
+            "by this picture: disaster."
+        ):
+            self.play(Create(ax), FadeIn(x_lab, y_lab), run_time=1)
+            self.wait_until_bookmark("f")
+            self.play(Create(fall), run_time=0.8)
+            self.wait_until_bookmark("c")
+            self.play(Create(climb), run_time=0.8)
+            self.wait_until_bookmark("t")
+            self.play(Create(line), FadeIn(line_lab), Create(boom), run_time=0.8)
+            self.play(GrowArrow(up), run_time=0.3)
+            self.wait_until_bookmark("d")
+            self.play(FadeIn(past, shift=UP * 0.15))
+        self.wait(0.3)
+        self.play(FadeOut(VGroup(ax, x_lab, y_lab, fall, climb, boom, up, line, line_lab, past)), run_time=0.6)
+
+    def alexnet(self):
+        """Beat 2: AlexNet to scale (as in the previous video): 50 times wider than tall."""
+        self.slide_title("Then deep learning went far past it")
+        strip_w = 12.5
+        strip_h = strip_w * 1.2 / 60
+        strip = Rectangle(width=strip_w, height=strip_h, stroke_width=0, fill_color=HIGHLIGHT, fill_opacity=0.85)
+        strip.move_to(UP * 0.35)
+        square = Square(strip_h, stroke_color=RED, stroke_width=4, fill_color=HIGHLIGHT, fill_opacity=0.85)
+        square.align_to(strip, LEFT).align_to(strip, UP)
+        sq_lab = T(r"parameters $=$ examples", 26, RED).next_to(square, UP, buff=0.6).align_to(square, LEFT)
+        sq_arrow = Arrow(sq_lab.get_bottom() + LEFT * 0.4, square.get_top(), buff=0.05, color=RED, stroke_width=3,
+                         max_tip_length_to_length_ratio=0.25)
+        height_lab = T(r"$\approx$ 1.2 million training images (the strip's height)", 26, GREEN)
+        height_lab.next_to(strip, UP, buff=0.25).align_to(strip, RIGHT)
+        brace = Brace(strip, DOWN, buff=0.08, color=HIGHLIGHT)
+        width_lab = T(r"$\approx$ 60 million parameters: 50 times more than examples", 30, HIGHLIGHT)
+        width_lab.next_to(brace, DOWN, buff=0.08)
+        who = T(r"\textbf{AlexNet} (Krizhevsky, Sutskever \& Hinton, 2012)", 30).to_edge(UP, buff=1.15)
+        result = VGroup(T(r"believed: doomed to overfit.", 30, TEST_COLOR),
+                        T(r"result: \textbf{won by a wide margin}", 30, TEST_COLOR)
+                        ).arrange(RIGHT, buff=0.4).move_to(DOWN * 1.45)
+        footnote = T(r"AlexNet also used dropout and data augmentation; nets trained without them\\"
+                     r"still generalized nearly as well (Zhang et al., 2017).",
+                     22, GREY_B).next_to(result, DOWN, buff=0.25)
+        with self.voiceover(
+            "Then deep learning went far past it. <bookmark mark='a'/>In 2012, AlexNet was trained on "
+            "<bookmark mark='i'/>1.2 million images, <bookmark mark='m'/>with sixty million parameters, "
+            "fifty times more parameters than examples."
+        ):
+            self.wait_until_bookmark("a")
+            self.play(FadeIn(who))
+            self.wait_until_bookmark("i")
+            self.play(FadeIn(square), FadeIn(height_lab), FadeIn(sq_lab), GrowArrow(sq_arrow))
+            self.wait_until_bookmark("m")
+            self.play(ReplacementTransform(square.copy().set_stroke(width=0), strip), GrowFromEdge(brace, LEFT),
+                      FadeIn(width_lab), run_time=2)
+            self.bring_to_front(square)
+        with self.voiceover(
+            "Researchers believed such nets were doomed to overfit. <bookmark mark='w'/>Instead, "
+            "AlexNet won a major contest by a wide margin."
+        ):
+            self.play(FadeIn(result[0], shift=UP * 0.15))
+            self.wait_until_bookmark("w")
+            self.play(FadeIn(result[1], shift=UP * 0.15), FadeIn(footnote))
+        self.wait(1.5)   # time to read the footnote
+        self.play(FadeOut(VGroup(who, strip, square, sq_lab, sq_arrow, height_lab, brace, width_lab, result,
+                                 footnote)), run_time=0.6)
+
     def build(self):
+        self.classical()
+        self.alexnet()
+        # Beat 3: the same shape in plain linear regression, on real data.
         self.slide_title("A puzzle: more columns, less error?")
         d = load("double_descent_7rows.csv")
         plot = self.error_axes(31, 70, 5, 10)
         ax = plot[0]
         test = self.dots(ax, d["columns"], d["test"], TEST_COLOR)
         spike = test[5]
-        intro = VGroup(T(r"Taught for decades: more parameters $\rightarrow$ worse predictions", 30, GREY_A),
-                       T(r"Then deep neural nets: millions of parameters $\rightarrow$ better", 30, TEST_COLOR),
-                       T(r"The same shape in plain linear regression", 30, HIGHLIGHT)
-                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to(ax.c2p(17, 50))
         with self.voiceover(
-            "<bookmark mark='t1'/>For decades, statisticians and machine-learning researchers were "
-            "taught the bias-variance trade-off: past a point, more parameters mean worse predictions. "
-            "<bookmark mark='t2'/>Then deep neural nets used millions of parameters and did better. "
-            "Plotting test error against the number of parameters revealed double descent: error "
-            "spikes, then falls again. <bookmark mark='t3'/>And the same shape turned up in plain "
-            "linear regression."
-        ):
-            self.play(Create(plot), run_time=1.2)
-            for k, mark in enumerate(("t1", "t2", "t3")):
-                self.wait_until_bookmark(mark)
-                self.play(FadeIn(intro[k], shift=UP * 0.1), run_time=0.6)
-        self.wait(0.4)
-        with self.voiceover(
-            "Here's a linear regression predicting the fuel efficiency of cars. "
-            "<bookmark mark='more'/>As we give it more and more columns of data, its test error "
-            "creeps up, then <bookmark mark='boom'/>explodes, and then, strangely, "
+            "And the same shape turns up in plain linear regression. Here's one predicting the fuel "
+            "efficiency of cars. <bookmark mark='more'/>As we give it more and more columns of data, its "
+            "test error creeps up, then <bookmark mark='boom'/>explodes, and then, strangely, "
             "<bookmark mark='fall'/>it falls again, ending up lower than where it started."
         ) as tracker:
+            self.play(Create(plot), run_time=1.2)
             self.wait_until_bookmark("more")
-            self.play(FadeOut(intro), run_time=0.5)   # out of the way once the points start
             for p in test[:5]:
                 self.play(GrowFromCenter(p), run_time=0.45)
             self.wait_until_bookmark("boom")
@@ -265,19 +355,26 @@ class ColdOpen(DDScene):
             self.wait_until_bookmark("fall")
             self.play(LaggedStart(*[GrowFromCenter(p) for p in test[6:]], lag_ratio=0.25),
                       run_time=max(1.5, tracker.get_remaining_duration() - 0.3))
-        self.wait(0.6)
-        label = T("double descent", 40, HIGHLIGHT).move_to(ax.c2p(19, 30))
-        prev_note = T("Which data sets get a second descent: see the previous video", 24, GREY_B).move_to(ax.c2p(19, 21))
+        self.wait(0.4)
+        # Beat 4: this video's focus, distinct from the previous video's.
+        label = T("double descent", 40, HIGHLIGHT).move_to(ax.c2p(19, 34))
+        prev_note = T(r"previous video: \emph{which} data sets get a second descent", 26, GREY_B).move_to(ax.c2p(19, 24))
+        this_note = T(r"this video: \emph{why} the spike is exactly here, and how to escape it", 28, WHITE)
+        this_note.move_to(ax.c2p(19, 58))
+        this_arrow = Arrow(this_note.get_left() + DOWN * 0.15, spike.get_center(), buff=0.15, color=WHITE,
+                           stroke_width=3, max_tip_length_to_length_ratio=0.15)
         with self.voiceover(
-            "This is <bookmark mark='dd'/>double descent. This video asks why the spike sits exactly "
-            "where it does, and how models escape it. <bookmark mark='prev'/>Which data sets get a "
-            "second descent is the subject of the previous video."
+            "This is <bookmark mark='dd'/>double descent. <bookmark mark='prev'/>The previous video showed "
+            "which data sets get a second descent. <bookmark mark='this'/>This one asks why the spike sits "
+            "exactly where it does, and how models escape it."
         ):
             self.wait_until_bookmark("dd")
             self.play(Write(label))
             self.wait_until_bookmark("prev")
             self.play(FadeIn(prev_note))
-        self.wait(0.5)
+            self.wait_until_bookmark("this")
+            self.play(FadeIn(this_note), GrowArrow(this_arrow))
+        self.wait(0.8)
 
 
 class Roadmap(DDScene):
@@ -330,7 +427,7 @@ class Setup(DDScene):
         feat_box = SurroundingRectangle(VGroup(*table.get_columns()[2:]), color=TEST_COLOR, buff=0.12)
         feat_lab = T("from 10 columns: one weight each", 30, TEST_COLOR).next_to(feat_box, DOWN)
         with self.voiceover(
-            "The data: the classic mtcars data set, 32 car models with ten numeric columns, like "
+            "The data: the classic M T cars data set, 32 car models with ten numeric columns, like "
             "weight and horsepower, used to <bookmark mark='mpg'/>predict fuel efficiency in miles "
             "per gallon. In a linear regression, <bookmark mark='feat'/>each column gets one weight, "
             "so the number of columns sets the number of parameters."
@@ -348,10 +445,10 @@ class Setup(DDScene):
         udots = self.dots(uax, u["columns"], u["test"], TEST_COLOR)
         ulab = T("plain mtcars, 15 training rows", 28, TEST_COLOR).next_to(uax.c2p(5.5, 8), DOWN, buff=0.1)
         with self.voiceover(
-            "On its own, mtcars is <bookmark mark='ws'/>well-specified: its columns, like "
-            "<bookmark mark='eh'/>engine size and horsepower, were measured and published in a 1974 car magazine, then collected for "
-            "teaching regression, because they might matter for fuel efficiency. Software logs just "
-            "record whatever a program happened to output. With fifteen training rows, "
+            "On its own, M T cars is <bookmark mark='ws'/>well-specified: its columns, like "
+            "<bookmark mark='eh'/>engine size and horsepower, were measured and published in Motor Trend "
+            "magazine in 1974, then collected for teaching regression, because they might matter for fuel "
+            "efficiency. With fifteen training rows, "
             "<bookmark mark='u'/>test error traces the classic bias-variance U. "
             "<bookmark mark='ns'/>No spike here."
         ) as tracker:
@@ -400,10 +497,10 @@ class Setup(DDScene):
         counter_lab = VGroup(T(r"resample \#", 28, GREY_B), counter).arrange(RIGHT, buff=0.1).next_to(side, DOWN, buff=0.4,
                                                                                                      aligned_edge=LEFT)
         with self.voiceover(
-            "So what does it take to get one? Dar and colleagues' theory says double descent is "
-            "most likely with <bookmark mark='c1'/>a little real signal, <bookmark mark='c2'/>hidden "
+            "To get double descent, we need the right conditions. Dar and colleagues' theory says "
+            "it's most likely with <bookmark mark='c1'/>a little real signal, <bookmark mark='c2'/>hidden "
             "among many noisy features, and <bookmark mark='c3'/>more parameters than training rows. "
-            "So we <bookmark mark='build'/>modify mtcars, on purpose, to fit those conditions. "
+            "So we <bookmark mark='build'/>modify M T cars, on purpose, to fit those conditions. "
             "<bookmark mark='noise'/>We add 20 columns of pure random noise, and "
             "<bookmark mark='rows'/>train on just 7 cars, testing on the other 25. Each round, "
             "the model also gets <bookmark mark='cols'/>a random subset of the columns. That's how "
@@ -485,11 +582,9 @@ class DoubleDescent(DDScene):
         under = T("under-\\\\parameterized", 28, GREY_A).move_to(ax.c2p(3, 32))
         over = T("overparameterized", 28, HIGHLIGHT).move_to(ax.c2p(18, 25))
         with self.voiceover(
-            "That point, where parameters equal training rows, is the "
-            "<bookmark mark='th'/>interpolation threshold. To its left, the model is "
-            "<bookmark mark='under'/>underparameterized: it can't fit the training data exactly. "
-            "To its right, it's <bookmark mark='over'/>overparameterized, with many ways to fit "
-            "the training data perfectly."
+            "That point is the <bookmark mark='th'/>interpolation threshold, with the "
+            "<bookmark mark='under'/>underparameterized side to its left, and the "
+            "<bookmark mark='over'/>overparameterized side to its right."
         ):
             self.play(FadeOut(eq))
             self.wait_until_bookmark("th")
@@ -559,8 +654,7 @@ class MovingSpike(DDScene):
             "parameters, for four rows. "
             "<bookmark mark='r5'/>Five rows: spike at four. <bookmark mark='r6'/>Six rows, spike at five. "
             "<bookmark mark='r7'/>Seven rows, spike at six. Each extra training row pushes the spike "
-            "one column to the right. We control the interpolation threshold at will. Prediction one, "
-            "confirmed."
+            "one column to the right. We control the interpolation threshold at will."
         ):
             for rows in range(4, 8):
                 self.wait_until_bookmark(f"r{rows}")
@@ -574,7 +668,10 @@ class MovingSpike(DDScene):
                 )
                 current = VGroup(current[0], current[1], nxt[2], nxt[3])
                 self.play(Indicate(count, color=HIGHLIGHT, scale_factor=1.3), run_time=0.6)
-        self.wait(0.5)
+        self.confirm(r"Prediction 1 confirmed: the spike sits where parameters $=$ training rows",
+                     "Prediction one, that the spike sits where parameters equal training rows, is confirmed "
+                     "on our data.")
+        self.wait(0.3)
 
 
 # ---------------------------------------------------------------------------
@@ -873,7 +970,10 @@ class ThreeCases(DDScene):
         points = [always_redraw(lambda i=i: Dot(planes[i].c2p(*dot_pos(i)), color=point_colors[i], radius=0.09))
                   for i in range(3)]
         # Middle panel: a closed padlock chained to the one exact solution.
-        lock = always_redraw(lambda: padlock(open_=False, scale=0.55).next_to(points[1], UR, buff=0.05))
+        # Fade in by opacity, not FadeIn: FadeIn of an always_redraw copy freezes it, then it jumps to the moving point.
+        lock_op = ValueTracker(0)
+        lock = always_redraw(lambda: padlock(open_=False, scale=0.55).next_to(points[1], UR, buff=0.05)
+                             .set_opacity(lock_op.get_value()))
         spring_group = always_redraw(springs)
         # Third panel: a circle grows from the origin until it touches the line; the touching
         # point is the minimum-norm solution. Later the circle follows the wobbling line.
@@ -903,6 +1003,7 @@ class ThreeCases(DDScene):
             settle_r.set_value(1)
             circle_r.set_value(abs(self.A[2]) / a_norm)
             circle.update()
+            lock_op.set_value(1)
             for m in (*points, spring_group, lock):
                 m.update()
             self.add(planes, axis_labs, *lines, spring_group, *points, circle, captions, lock, headers, *icon_final)
@@ -966,8 +1067,7 @@ class ThreeCases(DDScene):
             "one <bookmark mark='grow'/>closest to the origin, called the minimum-norm solution: grow "
             "a circle from the origin until it just touches the line: <bookmark mark='ch3'/>our chosen "
             "weights. <bookmark mark='nn'/>For linear regression, gradient descent started from zero lands on "
-            "exactly this point too. Neural nets don't choose exactly this way, but their training "
-            "has its own built-in preferences among the many perfect fits."
+            "exactly this point too."
         ):
             # Case 1: three rows.
             self.wait_until_bookmark("p2")
@@ -1052,14 +1152,10 @@ class ThreeCases(DDScene):
             "Now add noise. Real measurements wobble, so each line wobbles a little. "
             "Watch the chosen points. <bookmark mark='n0'/>With extra equations, the springs stretch "
             "and relax, but the least-squares point barely moves: it averages the noise out. "
-            "<bookmark mark='n2'/>With extra unknowns, the "
-            "circle keeps touching the line as it shifts, so the closest point barely moves either. "
             "<bookmark mark='n1'/>But at the threshold, the <bookmark mark='nc'/>one solution has no choice: it sits "
             "wherever the lines cross. When the lines are nearly parallel, as they often are right "
             "at the threshold, a tiny wobble sends it flying. The so-called best case from algebra "
-            "is the worst when it comes to noise, because our solution has to follow it. If the data "
-            "had no noise, and the model could capture the truth exactly, there would be no sampling "
-            "variance, and so no spike in error. "
+            "is the worst when it comes to noise, because our solution has to follow it. "
             "<bookmark mark='sh'/>Those are the shackles: one exact solution, bound to follow the noise."
         ) as tracker:
             rate = 14 / tracker.duration
@@ -1071,12 +1167,12 @@ class ThreeCases(DDScene):
             # Spotlight each case in turn while it's discussed; the others dim (but keep moving).
             self.wait_until_bookmark("n0")
             self.play(FadeIn(veils[1]), FadeIn(veils[2]), run_time=0.5)
-            self.wait_until_bookmark("n2")
-            self.play(FadeOut(veils[2]), FadeIn(veils[0]), run_time=0.5)
             self.wait_until_bookmark("n1")
-            self.play(FadeOut(veils[1]), FadeIn(veils[2]), FadeIn(par_note), run_time=0.5)
+            self.play(FadeOut(veils[1]), FadeIn(veils[0]), FadeIn(par_note), run_time=0.5)
             self.wait_until_bookmark("nc")
-            self.play(FadeIn(lock), FadeIn(captions[1][2]), captions[1][1].animate.set_color(RED), run_time=0.8)
+            self.add(lock)
+            self.play(lock_op.animate.set_value(1), FadeIn(captions[1][2]), captions[1][1].animate.set_color(RED),
+                      run_time=0.8)
             self.wait_until_bookmark("sh")
             self.play(veils[0].animate.set_fill(opacity=0.93), veils[2].animate.set_fill(opacity=0.93),
                       shown_icons.animate.set_opacity(0), FadeOut(par_note), FadeIn(payoff), run_time=0.6)
@@ -1255,8 +1351,10 @@ class Weights(DDScene):
             self.wait_until_bookmark("past")
             self.play(Indicate(norms[10:], color=WHITE, scale_factor=1.6),
                       Indicate(test[10:], color=WHITE, scale_factor=1.6), run_time=2)
-
-        self.wait(0.5)
+        self._title = header
+        self.confirm(r"Prediction 2 confirmed: the weights blow up at the threshold",
+                     "Prediction two, that the weights blow up at the threshold, is confirmed too.")
+        self.wait(0.3)
 
 
 # ---------------------------------------------------------------------------
@@ -1287,31 +1385,44 @@ class EscapeMoreParams(DDScene):
         best = Dot(plane.c2p(1, 2), color=HIGHLIGHT, radius=0.11)
         header = VGroup(MathTex(r"N = 1,\ p = 2", font_size=32), T(r"$p/N > 1$: overparameterized", 28, HIGHLIGHT)
                         ).arrange(DOWN, buff=0.06).next_to(plane, UP, buff=0.15)
+        main = T(r"\textbf{Not forced to fit the noise}", 36, HIGHLIGHT)
+        def item(first, second=None, color=WHITE):
+            """A numbered point; a second line hangs under the text, not the number."""
+            top = T(first, 30, color)
+            if second is None:
+                return VGroup(top)
+            bottom = T(second, 30, color).next_to(top, DOWN, buff=0.1, aligned_edge=LEFT).shift(RIGHT * 0.36)
+            return VGroup(top, bottom)
+
         bullets = VGroup(
-            T(r"many perfect fits", 30),
-            T(r"free to pick one with small weights,\\so it needn't follow the noise", 30, HIGHLIGHT),
-            T(r"neural nets: gradient descent\\does the picking", 30, TEST_COLOR),
-            T(r"pays off on the right data\\(see the previous video)", 30, GREY_A),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.4).move_to(RIGHT * 3.3 + UP * 0.35)
-        punch = T(r"\textbf{Double descent breaks the shackles.}", 34, HIGHLIGHT).next_to(bullets, DOWN, buff=0.55)
+            item(r"1. many perfect fits"),
+            item(r"2. pick a calm one: closest to $(0, 0)$,", r"small weights"),
+            item(r"3. regression: that rule alone is enough", r"(on the right data)"),
+            item(r"4. AlexNet: same idea; gradient descent", r"does the picking", TEST_COLOR),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
+        VGroup(main, bullets).arrange(DOWN, aligned_edge=LEFT, buff=0.45).move_to(RIGHT * 3.3 + UP * 0.6)
+        punch = T(r"\textbf{Double descent breaks the shackles.}", 34, HIGHLIGHT).next_to(bullets, DOWN, buff=0.5)
         with self.voiceover(
-            "Back to case three: more weights than rows, like a deep neural net. <bookmark mark='c'/>Now "
-            "there are many perfect fits, <bookmark mark='cir'/>so the model isn't forced to follow the "
-            "noise: it can pick one with small weights. <bookmark mark='nn'/>That's how deep neural nets "
-            "escape, with millions of parameters for each training example. They don't use our circle: "
-            "gradient descent does the choosing, with its own built-in preferences. "
-            "<bookmark mark='data'/>Whether this escape pays off depends on the data, the subject of the "
-            "previous video. <bookmark mark='sh'/>That's how double descent breaks the shackles."
+            "Back to case three: more weights than rows. <bookmark mark='main'/>Far past the threshold, the "
+            "model is no longer forced to fit the noise. <bookmark mark='c'/>There are many perfect fits, "
+            "<bookmark mark='cir'/>so it can pick a calm one, with small weights. For regression, the rule "
+            "is simple: pick the fit closest to the origin. <bookmark mark='reg'/>That rule alone, with no "
+            "mysterious machinery, is enough to produce double descent, on the right data, the subject of "
+            "the previous video. <bookmark mark='nn'/>Neural nets are harder to see inside, but the same "
+            "idea helps explain AlexNet: sixty million parameters, and gradient descent picks among the "
+            "many perfect fits. <bookmark mark='sh'/>That's how double descent breaks the shackles."
         ):
             self.play(Create(plane), FadeIn(labs), FadeIn(header), Create(line), run_time=1.2)
+            self.wait_until_bookmark("main")
+            self.play(FadeIn(main, shift=UP * 0.1))
             self.wait_until_bookmark("c")
             self.play(LaggedStart(*[GrowFromCenter(d) for d in cands], lag_ratio=0.15), FadeIn(bullets[0]), run_time=1.2)
             self.wait_until_bookmark("cir")
             self.play(Create(arc), run_time=1.2)
             self.play(FadeOut(cands), GrowFromCenter(best), FadeIn(bullets[1]), run_time=0.8)
+            self.wait_until_bookmark("reg")
+            self.play(FadeIn(bullets[2]), Flash(best, color=HIGHLIGHT))
             self.wait_until_bookmark("nn")
-            self.play(FadeIn(bullets[2]))
-            self.wait_until_bookmark("data")
             self.play(FadeIn(bullets[3]))
             self.wait_until_bookmark("sh")
             self.play(Write(punch), run_time=1.2)
@@ -1335,7 +1446,7 @@ class Ridge1D(DDScene):
         with self.voiceover(
             "<bookmark mark='def'/>The second escape is regularization: adding a preference for simpler "
             "models, here smaller weights, to the fitting rule, so the model doesn't have to fit every "
-            "point exactly. It has been a standard tool for decades. Ridge regression is the classic "
+            "point exactly. Ridge regression is the classic "
             "example: <bookmark mark='r'/>it charges a price for big weights. It "
             "minimizes <bookmark mark='rss'/>the residual sum of squares, RSS: the sum of squared errors on "
             "the training data, <bookmark mark='pen'/>plus alpha times the squared size of the weights. "
@@ -1482,7 +1593,7 @@ class RidgeData(DDScene):
                       FadeIn(legend[0]), run_time=tracker.get_remaining_duration())
         with self.voiceover(
             "Ridge regression, in green, has no spike at all. Its error falls steadily as columns "
-            "are added. Regularization removed the shackles. Three predictions, all confirmed."
+            "are added. Regularization removed the shackles."
         ) as tracker:
             self.play(LaggedStart(*[GrowFromCenter(p) for p in ridge], lag_ratio=0.1),
                       FadeIn(legend[1]), run_time=tracker.duration * 0.6)
@@ -1502,7 +1613,10 @@ class RidgeData(DDScene):
                       ReplacementTransform(ridge, zridge), ReplacementTransform(legend, labels(zax, zols, zridge)),
                       run_time=2)
             self.play(GrowArrow(arrow))
-        self.wait(0.5)
+        self.confirm(r"Prediction 3 confirmed: ridge removes the spike",
+                     "And prediction three, that ridge removes the spike, is confirmed. Three predictions, "
+                     "all confirmed.")
+        self.wait(0.3)
 
 
 # ---------------------------------------------------------------------------

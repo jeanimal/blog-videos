@@ -3,714 +3,718 @@
 How double descent breaks the shackles of the interpolation threshold.
 
 2
-00:00:05,583 --> 00:00:11,192
-For decades, statisticians and machine-learning researchers were taught the bias-variance
+00:00:05,583 --> 00:00:10,006
+For decades, statisticians taught the bias-variance trade-off. As a
 
 3
-00:00:11,292 --> 00:00:15,618
-trade-off: past a point, more parameters mean worse predictions. Then
+00:00:10,106 --> 00:00:13,719
+model gets more parameters, its test error first falls,
 
 4
-00:00:15,718 --> 00:00:19,466
-deep neural nets used millions of parameters and did better.
+00:00:13,819 --> 00:00:17,973
+then climbs, and explodes at the interpolation threshold, where
 
 5
-00:00:19,566 --> 00:00:23,828
-Plotting test error against the number of parameters revealed double
+00:00:18,073 --> 00:00:21,281
+the model can fit every training point, noise and
 
 6
-00:00:23,928 --> 00:00:27,613
-descent: error spikes, then falls again. And the same shape
+00:00:21,381 --> 00:00:24,995
+all. Far past the threshold, by this picture: disaster.
 
 7
-00:00:27,713 --> 00:00:29,987
-turned up in plain linear regression.
+00:00:26,595 --> 00:00:30,011
+Then deep learning went far past it. In 2012,
 
 8
-00:00:30,483 --> 00:00:34,388
-Here's a linear regression predicting the fuel efficiency of cars.
+00:00:30,111 --> 00:00:34,153
+AlexNet was trained on 1.2 million images, with sixty
 
 9
-00:00:34,488 --> 00:00:37,059
-As we give it more and more columns of data,
+00:00:34,253 --> 00:00:38,999
+million parameters, fifty times more parameters than examples.
 
 10
-00:00:37,159 --> 00:00:40,761
-its test error creeps up, then explodes, and then, strangely,
+00:00:39,099 --> 00:00:44,011
+Researchers believed such nets were doomed to overfit. Instead,
 
 11
-00:00:40,861 --> 00:00:44,039
-it falls again, ending up lower than where it started.
+00:00:44,111 --> 00:00:47,591
+AlexNet won a major contest by a wide margin.
 
 12
-00:00:44,733 --> 00:00:48,795
-This is double descent. This video asks why the spike sits exactly
+00:00:50,391 --> 00:00:54,253
+And the same shape turns up in plain linear regression. Here's one
 
 13
-00:00:48,895 --> 00:00:52,579
-where it does, and how models escape it. Which data sets get
+00:00:54,353 --> 00:00:57,976
+predicting the fuel efficiency of cars. As we give it more and
 
 14
-00:00:52,679 --> 00:00:55,985
-a second descent is the subject of the previous video.
+00:00:58,076 --> 00:01:01,939
+more columns of data, its test error creeps up, then explodes, and
 
 15
-00:00:57,183 --> 00:01:00,476
-Here's the plan, starting with the punchline. The spike sits
+00:01:02,039 --> 00:01:06,203
+then, strangely, it falls again, ending up lower than where it started.
 
 16
-00:01:00,576 --> 00:01:03,813
-exactly where the number of parameters equals the number of
+00:01:06,699 --> 00:01:10,840
+This is double descent. The previous video showed which data sets
 
 17
-00:01:03,913 --> 00:01:07,715
-training rows, because there the equations have exactly one solution,
+00:01:10,940 --> 00:01:14,363
+get a second descent. This one asks why the spike sits
 
 18
-00:01:07,815 --> 00:01:09,299
-and it has to fit the noise.
+00:01:14,463 --> 00:01:17,495
+exactly where it does, and how models escape it.
 
 19
-00:01:09,399 --> 00:01:13,971
-First, why the spike? Then two escapes: why more parameters help,
+00:01:18,883 --> 00:01:22,176
+Here's the plan, starting with the punchline. The spike sits
 
 20
-00:01:14,071 --> 00:01:18,858
-and what regularization does. And finally, does real data agree? The
+00:01:22,276 --> 00:01:25,513
+exactly where the number of parameters equals the number of
 
 21
-00:01:18,958 --> 00:01:23,315
-explanation makes three predictions, and we'll check each one.
+00:01:25,613 --> 00:01:29,415
+training rows, because there the equations have exactly one solution,
 
 22
-00:01:25,183 --> 00:01:27,675
-First, why does the spike happen?
+00:01:29,515 --> 00:01:30,999
+and it has to fit the noise.
 
 23
-00:01:28,966 --> 00:01:32,822
-Start with data: two inputs and a target in each row.
+00:01:31,099 --> 00:01:35,671
+First, why the spike? Then two escapes: why more parameters help,
 
 24
-00:01:32,922 --> 00:01:37,002
-The model is linear: weight each input, and add them up.
+00:01:35,771 --> 00:01:40,558
+and what regularization does. And finally, does real data agree? The
 
 25
-00:01:37,099 --> 00:01:41,878
-Ask the model to fit each row, and each row becomes an equation
+00:01:40,658 --> 00:01:45,015
+explanation makes three predictions, and we'll check each one.
 
 26
-00:01:41,978 --> 00:01:46,679
-in the two unknown weights. So N rows means N equations, and p
+00:01:46,867 --> 00:01:49,359
+First, why does the spike happen?
 
 27
-00:01:46,779 --> 00:01:51,015
-weights means p unknowns. Here, N is three and p is two.
+00:01:50,659 --> 00:01:54,515
+Start with data: two inputs and a target in each row.
 
 28
-00:01:51,099 --> 00:01:55,179
-Now put in real numbers. Picture a plane whose axes are the two
+00:01:54,615 --> 00:01:58,695
+The model is linear: weight each input, and add them up.
 
 29
-00:01:55,279 --> 00:01:59,756
-weights. This is weight space: every point here is a whole model, not
+00:01:58,795 --> 00:02:03,573
+Ask the model to fit each row, and each row becomes an equation
 
 30
-00:01:59,856 --> 00:02:04,865
-a data point. Each equation, that is, each row, one training example, becomes
+00:02:03,673 --> 00:02:08,374
+in the two unknown weights. So N rows means N equations, and p
 
 31
-00:02:04,965 --> 00:02:08,447
-a line in that plane: row one, row two, and row three.
+00:02:08,474 --> 00:02:12,711
+weights means p unknowns. Here, N is three and p is two.
 
 32
-00:02:09,933 --> 00:02:13,020
-Each point in this plane is one choice of the two
+00:02:12,811 --> 00:02:16,890
+Now put in real numbers. Picture a plane whose axes are the two
 
 33
-00:02:13,120 --> 00:02:17,249
-weights: one possible fitted model. Which point should we choose?
+00:02:16,990 --> 00:02:21,468
+weights. This is weight space: every point here is a whole model, not
 
 34
-00:02:17,937 --> 00:02:22,100
-Now, the three cases. Case one: three rows, so more equations than
+00:02:21,568 --> 00:02:26,576
+a data point. Each equation, that is, each row, one training example, becomes
 
 35
-00:02:22,200 --> 00:02:27,527
-parameters: the underparameterized, classic regime. Each row becomes a line, and the
+00:02:26,676 --> 00:02:30,159
+a line in that plane: row one, row two, and row three.
 
 36
-00:02:27,627 --> 00:02:31,467
-lines don't all meet, so we can't solve exactly. The dot, our
+00:02:31,659 --> 00:02:34,746
+Each point in this plane is one choice of the two
 
 37
-00:02:31,567 --> 00:02:35,989
-candidate weights, could be anywhere. We need a method to choose among
+00:02:34,846 --> 00:02:38,975
+weights: one possible fitted model. Which point should we choose?
 
 38
-00:02:36,089 --> 00:02:40,447
-the inexact solutions. Least squares is the most common: it picks the
+00:02:39,675 --> 00:02:43,870
+Now, the three cases. Case one: three rows, so more equations than
 
 39
-00:02:40,547 --> 00:02:45,421
-weights whose predictions have the smallest sum of squared errors, where each
+00:02:43,970 --> 00:02:49,336
+parameters: the underparameterized, classic regime. Each row becomes a line, and the
 
 40
-00:02:45,521 --> 00:02:49,103
-error is how far a prediction is from the actual y. Here,
+00:02:49,436 --> 00:02:53,306
+lines don't all meet, so we can't solve exactly. The dot, our
 
 41
-00:02:49,203 --> 00:02:53,108
-it's as if springs pulled the dot toward each line. Our chosen
+00:02:53,406 --> 00:02:57,862
+candidate weights, could be anywhere. We need a method to choose among
 
 42
-00:02:53,208 --> 00:02:57,695
-weights: w-one about 2.26, w-two about 1.29. The springs are exact here
+00:02:57,962 --> 00:03:02,352
+the inexact solutions. Least squares is the most common: it picks the
 
 43
-00:02:57,795 --> 00:03:01,571
-because our rows are the same size, but the lesson holds for
+00:03:02,452 --> 00:03:07,363
+weights whose predictions have the smallest sum of squared errors, where each
 
 44
-00:03:01,671 --> 00:03:05,124
-all data. Case two: take away a row. To see the trouble
+00:03:07,463 --> 00:03:11,073
+error is how far a prediction is from the actual y. Here,
 
 45
-00:03:05,224 --> 00:03:09,711
-clearly, we'll take two rows that are nearly redundant: their lines are
+00:03:11,173 --> 00:03:15,108
+it's as if springs pulled the dot toward each line. Our chosen
 
 46
-00:03:09,811 --> 00:03:14,943
-almost parallel. Now there are as many equations as parameters: the interpolation
+00:03:15,208 --> 00:03:19,729
+weights: w-one about 2.26, w-two about 1.29. The springs are exact here
 
 47
-00:03:15,043 --> 00:03:19,530
-threshold, where the model can fit the training data exactly. Two lines
+00:03:19,829 --> 00:03:23,633
+because our rows are the same size, but the lesson holds for
 
 48
-00:03:19,630 --> 00:03:24,052
-cross at exactly one point: the classic case from high school algebra.
+00:03:23,733 --> 00:03:27,213
+all data. Case two: take away a row. To see the trouble
 
 49
-00:03:24,152 --> 00:03:28,445
-One solution! Case three: take away another row. Now there are fewer
+00:03:27,313 --> 00:03:31,833
+clearly, we'll take two rows that are nearly redundant: their lines are
 
 50
-00:03:28,545 --> 00:03:33,806
-equations than parameters: the overparameterized regime. Every point on the line is
+00:03:31,933 --> 00:03:37,105
+almost parallel. Now there are as many equations as parameters: the interpolation
 
 51
-00:03:33,906 --> 00:03:37,812
-a solution, so the point could be anywhere along it, and we're
+00:03:37,205 --> 00:03:41,725
+threshold, where the model can fit the training data exactly. Two lines
 
 52
-00:03:37,912 --> 00:03:42,721
-free to pick one. A natural choice, and what standard least-squares software
+00:03:41,825 --> 00:03:46,281
+cross at exactly one point: the classic case from high school algebra.
 
 53
-00:03:42,821 --> 00:03:46,856
-returns by default, is the one closest to the origin, called the
+00:03:46,381 --> 00:03:50,706
+One solution! Case three: take away another row. Now there are fewer
 
 54
-00:03:46,956 --> 00:03:51,636
-minimum-norm solution: grow a circle from the origin until it just touches
+00:03:50,806 --> 00:03:56,108
+equations than parameters: the overparameterized regime. Every point on the line is
 
 55
-00:03:51,736 --> 00:03:56,933
-the line: our chosen weights. For linear regression, gradient descent started from
+00:03:56,208 --> 00:04:00,143
+a solution, so the point could be anywhere along it, and we're
 
 56
-00:03:57,033 --> 00:04:01,455
-zero lands on exactly this point too. Neural nets don't choose exactly
+00:04:00,243 --> 00:04:05,089
+free to pick one. A natural choice, and what standard least-squares software
 
 57
-00:04:01,555 --> 00:04:06,042
-this way, but their training has its own built-in preferences among the
+00:04:05,189 --> 00:04:09,254
+returns by default, is the one closest to the origin, called the
 
 58
-00:04:06,142 --> 00:04:07,205
-many perfect fits.
+00:04:09,354 --> 00:04:14,070
+minimum-norm solution: grow a circle from the origin until it just touches
 
 59
-00:04:08,491 --> 00:04:13,046
-Now add noise. Real measurements wobble, so each line wobbles a little.
+00:04:14,170 --> 00:04:19,407
+the line: our chosen weights. For linear regression, gradient descent started from
 
 60
-00:04:13,146 --> 00:04:18,094
-Watch the chosen points. With extra equations, the springs stretch and relax,
+00:04:19,507 --> 00:04:21,815
+zero lands on exactly this point too.
 
 61
-00:04:18,194 --> 00:04:22,880
-but the least-squares point barely moves: it averages the noise out. With
+00:04:23,108 --> 00:04:27,817
+Now add noise. Real measurements wobble, so each line wobbles a little.
 
 62
-00:04:22,980 --> 00:04:27,273
-extra unknowns, the circle keeps touching the line as it shifts, so
+00:04:27,917 --> 00:04:33,033
+Watch the chosen points. With extra equations, the springs stretch and relax,
 
 63
-00:04:27,373 --> 00:04:31,731
-the closest point barely moves either. But at the threshold, the one
+00:04:33,133 --> 00:04:37,910
+but the least-squares point barely moves: it averages the noise out. But
 
 64
-00:04:31,831 --> 00:04:36,058
-solution has no choice: it sits wherever the lines cross. When the
+00:04:38,010 --> 00:04:42,380
+at the threshold, the one solution has no choice: it sits wherever
 
 65
-00:04:36,158 --> 00:04:40,516
-lines are nearly parallel, as they often are right at the threshold,
+00:04:42,480 --> 00:04:46,851
+the lines cross. When the lines are nearly parallel, as they often
 
 66
-00:04:40,616 --> 00:04:44,909
-a tiny wobble sends it flying. The so-called best case from algebra
+00:04:46,951 --> 00:04:51,051
+are right at the threshold, a tiny wobble sends it flying. The
 
 67
-00:04:45,009 --> 00:04:48,908
-is the worst when it comes to noise, because our solution has
+00:04:51,151 --> 00:04:55,250
+so-called best case from algebra is the worst when it comes to
 
 68
-00:04:49,008 --> 00:04:52,383
-to follow it. If the data had no noise, and the model
+00:04:55,350 --> 00:04:59,924
+noise, because our solution has to follow it. Those are the shackles:
 
 69
-00:04:52,483 --> 00:04:57,169
-could capture the truth exactly, there would be no sampling variance, and
+00:05:00,024 --> 00:05:03,040
+one exact solution, bound to follow the noise.
 
 70
-00:04:57,269 --> 00:05:01,430
-so no spike in error. Those are the shackles: one exact solution,
-
-71
-00:05:01,530 --> 00:05:03,135
-bound to follow the noise.
-
-72
-00:05:05,983 --> 00:05:09,243
+00:05:05,800 --> 00:05:09,060
 Escape one: why do more parameters help?
 
+71
+00:05:10,360 --> 00:05:14,696
+Back to case three: more weights than rows. Far past the threshold,
+
+72
+00:05:14,796 --> 00:05:18,469
+the model is no longer forced to fit the noise. There are
+
 73
-00:05:10,533 --> 00:05:13,856
-Back to case three: more weights than rows, like a deep
+00:05:18,569 --> 00:05:22,177
+many perfect fits, so it can pick a calm one, with small
 
 74
-00:05:13,956 --> 00:05:17,404
-neural net. Now there are many perfect fits, so the model
+00:05:22,277 --> 00:05:26,679
+weights. For regression, the rule is simple: pick the fit closest to
 
 75
-00:05:17,504 --> 00:05:20,765
-isn't forced to follow the noise: it can pick one with
+00:05:26,779 --> 00:05:31,380
+the origin. That rule alone, with no mysterious machinery, is enough to
 
 76
-00:05:20,865 --> 00:05:24,936
-small weights. That's how deep neural nets escape, with millions of
+00:05:31,480 --> 00:05:36,015
+produce double descent, on the right data, the subject of the previous
 
 77
-00:05:25,036 --> 00:05:29,480
-parameters for each training example. They don't use our circle: gradient
+00:05:36,115 --> 00:05:40,120
+video. Neural nets are harder to see inside, but the same idea
 
 78
-00:05:29,580 --> 00:05:34,086
-descent does the choosing, with its own built-in preferences. Whether this
+00:05:40,220 --> 00:05:45,748
+helps explain AlexNet: sixty million parameters, and gradient descent picks among the
 
 79
-00:05:34,186 --> 00:05:37,509
-escape pays off depends on the data, the subject of the
+00:05:45,848 --> 00:05:50,052
+many perfect fits. That's how double descent breaks the shackles.
 
 80
-00:05:37,609 --> 00:05:41,369
-previous video. That's how double descent breaks the shackles.
-
-81
-00:05:43,267 --> 00:05:46,359
+00:05:51,933 --> 00:05:55,025
 Escape two: what does regularization do?
 
+81
+00:05:56,325 --> 00:06:01,089
+The second escape is regularization: adding a preference for simpler models,
+
 82
-00:05:47,650 --> 00:05:52,707
-The second escape is regularization: adding a preference for simpler models, here
+00:06:01,189 --> 00:06:05,121
+here smaller weights, to the fitting rule, so the model doesn't
 
 83
-00:05:52,807 --> 00:05:56,909
-smaller weights, to the fitting rule, so the model doesn't have to
+00:06:05,221 --> 00:06:09,217
+have to fit every point exactly. Ridge regression is the classic
 
 84
-00:05:57,009 --> 00:06:01,047
-fit every point exactly. It has been a standard tool for decades.
+00:06:09,317 --> 00:06:13,121
+example: it charges a price for big weights. It minimizes the
 
 85
-00:06:01,147 --> 00:06:05,313
-Ridge regression is the classic example: it charges a price for big
+00:06:13,221 --> 00:06:16,833
+residual sum of squares, RSS: the sum of squared errors on
 
 86
-00:06:05,413 --> 00:06:09,515
-weights. It minimizes the residual sum of squares, RSS: the sum of
+00:06:16,933 --> 00:06:20,609
+the training data, plus alpha times the squared size of the
 
 87
-00:06:09,615 --> 00:06:13,972
-squared errors on the training data, plus alpha times the squared size
+00:06:20,709 --> 00:06:22,913
+weights. We'll use alpha equals one.
 
 88
-00:06:14,072 --> 00:06:16,710
-of the weights. We'll use alpha equals one.
-
-89
-00:06:17,900 --> 00:06:22,295
+00:06:24,067 --> 00:06:28,462
 Back to the shackled case: two equations, two unknown weights. On the
 
-90
-00:06:22,395 --> 00:06:26,855
+89
+00:06:28,562 --> 00:06:33,022
 left, the exact solution, locked to the crossing. On the right, ridge.
 
-91
-00:06:26,955 --> 00:06:31,351
+90
+00:06:33,122 --> 00:06:37,518
 The penalty acts like one more spring, pulling the weights toward the
 
-92
-00:06:31,451 --> 00:06:35,651
+91
+00:06:37,618 --> 00:06:41,818
 origin. Now the point doesn't have to sit exactly on the crossing,
 
-93
-00:06:35,751 --> 00:06:39,560
+92
+00:06:41,918 --> 00:06:45,727
 marked by the red ring: it balances all the pulls. The lines
 
-94
-00:06:39,660 --> 00:06:44,641
+93
+00:06:45,827 --> 00:06:50,808
 are nearly parallel, so sliding along them barely stretches their springs, and
 
-95
-00:06:44,741 --> 00:06:48,160
+94
+00:06:50,908 --> 00:06:54,327
 the origin's spring pulls the point toward the origin.
 
-96
-00:06:48,250 --> 00:06:51,685
+95
+00:06:54,417 --> 00:06:57,852
 Now add the same noise. The exact solution swings
 
-97
-00:06:51,785 --> 00:06:55,654
+96
+00:06:57,952 --> 00:07:01,821
 far along the nearly parallel lines. The ridge solution
 
-98
-00:06:55,754 --> 00:06:59,046
+97
+00:07:01,921 --> 00:07:05,213
 barely moves. The shackles have become springs.
 
-99
-00:07:02,450 --> 00:07:06,744
+98
+00:07:08,617 --> 00:07:12,911
 That's the explanation. If it's right, real data should show three
 
-100
-00:07:06,844 --> 00:07:11,338
+99
+00:07:13,011 --> 00:07:17,505
 things: the spike lands where rows equal parameters, the weights blow
 
-101
-00:07:11,438 --> 00:07:14,734
+100
+00:07:17,605 --> 00:07:20,901
 up there, and ridge removes the spike. Let's check.
 
+101
+00:07:22,201 --> 00:07:25,736
+The data: the classic M T cars data set, 32 car models
+
 102
-00:07:16,033 --> 00:07:19,933
-The data: the classic mtcars data set, 32 car models with ten
+00:07:25,836 --> 00:07:30,718
+with ten numeric columns, like weight and horsepower, used to predict fuel
 
 103
-00:07:20,033 --> 00:07:25,113
-numeric columns, like weight and horsepower, used to predict fuel efficiency in
+00:07:30,818 --> 00:07:35,566
+efficiency in miles per gallon. In a linear regression, each column gets
 
 104
-00:07:25,213 --> 00:07:29,702
-miles per gallon. In a linear regression, each column gets one weight,
+00:07:35,666 --> 00:07:40,077
+one weight, so the number of columns sets the number of parameters.
 
 105
-00:07:29,802 --> 00:07:33,309
-so the number of columns sets the number of parameters.
+00:07:40,171 --> 00:07:44,072
+On its own, M T cars is well-specified: its columns, like
 
 106
-00:07:33,409 --> 00:07:37,553
-On its own, mtcars is well-specified: its columns, like engine
+00:07:44,172 --> 00:07:48,986
+engine size and horsepower, were measured and published in Motor Trend
 
 107
-00:07:37,653 --> 00:07:41,523
-size and horsepower, were measured and published in a 1974
+00:07:49,086 --> 00:07:54,321
+magazine in 1974, then collected for teaching regression, because they might
 
 108
-00:07:41,623 --> 00:07:46,452
-car magazine, then collected for teaching regression, because they might
+00:07:54,421 --> 00:07:59,445
+matter for fuel efficiency. With fifteen training rows, test error traces
 
 109
-00:07:46,552 --> 00:07:50,832
-matter for fuel efficiency. Software logs just record whatever a
+00:07:59,545 --> 00:08:02,463
+the classic bias-variance U. No spike here.
 
 110
-00:07:50,932 --> 00:07:55,350
-program happened to output. With fifteen training rows, test error
+00:08:04,809 --> 00:08:09,628
+To get double descent, we need the right conditions. Dar and colleagues'
 
 111
-00:07:55,450 --> 00:07:58,773
-traces the classic bias-variance U. No spike here.
+00:08:09,728 --> 00:08:14,273
+theory says it's most likely with a little real signal, hidden among
 
 112
-00:08:01,138 --> 00:08:05,003
-So what does it take to get one? Dar and colleagues' theory
+00:08:14,373 --> 00:08:19,261
+many noisy features, and more parameters than training rows. So we modify
 
 113
-00:08:05,103 --> 00:08:09,574
-says double descent is most likely with a little real signal, hidden
+00:08:19,361 --> 00:08:23,086
+M T cars, on purpose, to fit those conditions. We add 20
 
 114
-00:08:09,674 --> 00:08:14,413
-among many noisy features, and more parameters than training rows. So we
+00:08:23,186 --> 00:08:27,391
+columns of pure random noise, and train on just 7 cars, testing
 
 115
-00:08:14,513 --> 00:08:19,050
-modify mtcars, on purpose, to fit those conditions. We add 20 columns
+00:08:27,491 --> 00:08:31,285
+on the other 25. Each round, the model also gets a random
 
 116
-00:08:19,150 --> 00:08:22,948
-of pure random noise, and train on just 7 cars, testing on
+00:08:31,385 --> 00:08:35,794
+subset of the columns. That's how we dial the number of parameters
 
 117
-00:08:23,048 --> 00:08:27,048
-the other 25. Each round, the model also gets a random subset
+00:08:35,894 --> 00:08:39,893
+up and down. Then we repeat it a thousand times and average.
 
 118
-00:08:27,148 --> 00:08:31,215
-of the columns. That's how we dial the number of parameters up
-
-119
-00:08:31,315 --> 00:08:35,046
-and down. Then we repeat it a thousand times and average.
-
-120
-00:08:37,200 --> 00:08:41,514
+00:08:42,167 --> 00:08:46,481
 Prediction one: the spike should sit where parameters equal training
 
-121
-00:08:41,614 --> 00:08:45,084
+119
+00:08:46,581 --> 00:08:50,051
 rows. Here's the result, the curve from the start. Test
 
-122
-00:08:45,184 --> 00:08:48,720
+120
+00:08:50,151 --> 00:08:53,687
 error rises at first. Then, at six columns, it explodes,
 
-123
-00:08:48,820 --> 00:08:51,836
+121
+00:08:53,787 --> 00:08:56,803
 and after the spike it falls, and keeps falling.
 
-124
-00:08:52,536 --> 00:08:56,235
+122
+00:08:57,503 --> 00:09:01,202
 Why six? Look at training error, in orange. At six
 
-125
-00:08:56,335 --> 00:08:59,730
+123
+00:09:01,302 --> 00:09:04,697
 columns it drops to zero: the model fits all 7
 
-126
-00:08:59,830 --> 00:09:04,973
+124
+00:09:04,797 --> 00:09:09,940
 training cars perfectly. Linear regression also fits an intercept, so
 
-127
-00:09:05,073 --> 00:09:09,608
+125
+00:09:10,040 --> 00:09:14,575
 six columns plus one intercept is seven parameters, for seven
 
-128
-00:09:09,708 --> 00:09:15,308
+126
+00:09:14,675 --> 00:09:20,275
 rows. Seven equations, seven unknowns: exactly the threshold, as predicted.
 
+127
+00:09:20,375 --> 00:09:24,638
+That point is the interpolation threshold, with the underparameterized side
+
+128
+00:09:24,738 --> 00:09:27,955
+to its left, and the overparameterized side to its right.
+
 129
-00:09:15,394 --> 00:09:20,108
-That point, where parameters equal training rows, is the interpolation
-
-130
-00:09:20,208 --> 00:09:24,578
-threshold. To its left, the model is underparameterized: it can't
-
-131
-00:09:24,678 --> 00:09:29,255
-fit the training data exactly. To its right, it's overparameterized,
-
-132
-00:09:29,355 --> 00:09:32,694
-with many ways to fit the training data perfectly.
-
-133
-00:09:34,367 --> 00:09:38,603
+00:09:29,600 --> 00:09:33,836
 If the spike really comes from N equations in N unknowns, we should
 
-134
-00:09:38,703 --> 00:09:42,421
+130
+00:09:33,936 --> 00:09:37,654
 be able to move it. Train on just three rows, and the spike
 
-135
-00:09:42,521 --> 00:09:47,275
+131
+00:09:37,754 --> 00:09:42,508
 lands at two columns: two columns plus the intercept make three parameters.
 
-136
-00:09:47,375 --> 00:09:52,435
+132
+00:09:42,608 --> 00:09:47,668
 Now add a row. With four training rows, where will the spike land?
 
+133
+00:09:50,568 --> 00:09:55,276
+Three columns, because three columns plus the intercept make four
+
+134
+00:09:55,376 --> 00:09:59,419
+parameters, for four rows. Five rows: spike at four. Six
+
+135
+00:09:59,519 --> 00:10:03,192
+rows, spike at five. Seven rows, spike at six. Each
+
+136
+00:10:03,292 --> 00:10:07,113
+extra training row pushes the spike one column to the
+
 137
-00:09:55,335 --> 00:10:00,760
-Three columns, because three columns plus the intercept make four parameters,
+00:10:07,213 --> 00:10:11,108
+right. We control the interpolation threshold at will.
 
 138
-00:10:00,860 --> 00:10:04,779
-for four rows. Five rows: spike at four. Six rows, spike
+00:10:11,208 --> 00:10:14,546
+Prediction one, that the spike sits where parameters
 
 139
-00:10:04,879 --> 00:10:08,942
-at five. Seven rows, spike at six. Each extra training row
+00:10:14,646 --> 00:10:17,588
+equal training rows, is confirmed on our data.
 
 140
-00:10:09,042 --> 00:10:12,960
-pushes the spike one column to the right. We control the
-
-141
-00:10:13,060 --> 00:10:17,195
-interpolation threshold at will. Prediction one, confirmed.
-
-142
-00:10:17,750 --> 00:10:22,465
+00:10:19,133 --> 00:10:23,848
 Prediction two: at the threshold, the weights should blow up. On the left
 
-143
-00:10:22,565 --> 00:10:26,292
+141
+00:10:23,948 --> 00:10:27,675
 is the test error from before. On the right is the size of
 
-144
-00:10:26,392 --> 00:10:30,778
+142
+00:10:27,775 --> 00:10:32,161
 the fitted weights, as we add columns, still training on seven rows.
 
-145
-00:10:30,878 --> 00:10:35,291
+143
+00:10:32,261 --> 00:10:36,674
 Same shape. Below the threshold, the weights grow as least squares chases
 
-146
-00:10:35,391 --> 00:10:39,433
+144
+00:10:36,774 --> 00:10:40,816
 the data. At six columns, the one forced solution needs the biggest
 
-147
-00:10:39,533 --> 00:10:44,008
+145
+00:10:40,916 --> 00:10:45,391
 weights to thread exactly through seven noisy points, and big weights make
 
-148
-00:10:44,108 --> 00:10:48,645
+146
+00:10:45,491 --> 00:10:50,028
 wild predictions on new cars. Past the threshold, there are infinitely many
 
-149
-00:10:48,745 --> 00:10:52,910
+147
+00:10:50,128 --> 00:10:54,293
 exact fits, and the minimum-norm rule picks the one with the smallest
 
-150
-00:10:53,010 --> 00:10:56,002
+148
+00:10:54,393 --> 00:10:57,385
 weights, smaller and smaller as columns are added.
 
+149
+00:10:57,485 --> 00:10:59,957
+Prediction two, that the weights blow up
+
+150
+00:11:00,057 --> 00:11:02,209
+at the threshold, is confirmed too.
+
 151
-00:10:57,183 --> 00:11:00,859
+00:11:04,383 --> 00:11:08,059
 Prediction three: ridge should remove the spike. Here's
 
 152
-00:11:00,959 --> 00:11:05,735
+00:11:08,159 --> 00:11:12,935
 the seven-row cars-plus-noise experiment again. Ordinary least squares,
 
 153
-00:11:05,835 --> 00:11:08,963
+00:11:13,035 --> 00:11:16,163
 in blue, spikes at the interpolation threshold.
 
 154
-00:11:09,063 --> 00:11:12,215
-Ridge regression, in green, has no spike at all.
+00:11:16,263 --> 00:11:20,158
+Ridge regression, in green, has no spike at all. Its error
 
 155
-00:11:12,315 --> 00:11:16,348
-Its error falls steadily as columns are added. Regularization
+00:11:20,258 --> 00:11:25,187
+falls steadily as columns are added. Regularization removed the shackles.
 
 156
-00:11:16,448 --> 00:11:20,075
-removed the shackles. Three predictions, all confirmed.
-
-157
-00:11:20,175 --> 00:11:24,418
+00:11:25,287 --> 00:11:29,530
 Zoom in, and ridge is lower than ordinary least squares at nearly
 
-158
-00:11:24,518 --> 00:11:29,095
+157
+00:11:29,630 --> 00:11:34,207
 every size up to about twenty-five columns. After that, both level off
 
-159
-00:11:29,195 --> 00:11:33,839
+158
+00:11:34,307 --> 00:11:38,951
 near 4.9 miles per gallon. Far past the threshold, plain least squares,
 
-160
-00:11:33,939 --> 00:11:37,715
+159
+00:11:39,051 --> 00:11:42,827
 with its minimum-norm solutions, has caught up with ridge.
 
+160
+00:11:42,927 --> 00:11:46,048
+And prediction three, that ridge removes the
+
 161
-00:11:38,917 --> 00:11:42,250
-So what did we learn? First, double descent isn't just a
+00:11:46,148 --> 00:11:50,003
+spike, is confirmed. Three predictions, all confirmed.
 
 162
-00:11:42,350 --> 00:11:46,664
-neural net phenomenon. Plain linear regression shows it too. Second, the
+00:11:52,183 --> 00:11:55,516
+So what did we learn? First, double descent isn't just a
 
 163
-00:11:46,764 --> 00:11:50,650
-error spike sits where the number of parameters equals the number
+00:11:55,616 --> 00:11:59,930
+neural net phenomenon. Plain linear regression shows it too. Second, the
 
 164
-00:11:50,750 --> 00:11:53,409
-of training rows, and we can move it at will.
+00:12:00,030 --> 00:12:03,916
+error spike sits where the number of parameters equals the number
 
 165
-00:11:53,509 --> 00:11:57,773
-Third, the reason: N equations in N unknowns have exactly one solution,
+00:12:04,016 --> 00:12:06,675
+of training rows, and we can move it at will.
 
 166
-00:11:57,873 --> 00:12:02,200
-so there's no freedom to avoid fitting the noise. With fewer parameters,
+00:12:06,775 --> 00:12:11,039
+Third, the reason: N equations in N unknowns have exactly one solution,
 
 167
-00:12:02,300 --> 00:12:06,134
-there's no exact solution, and least squares gets as close as it
+00:12:11,139 --> 00:12:15,466
+so there's no freedom to avoid fitting the noise. With fewer parameters,
 
 168
-00:12:06,234 --> 00:12:10,561
-can, averaging out the noise. With many more, there are infinitely many,
+00:12:15,566 --> 00:12:19,400
+there's no exact solution, and least squares gets as close as it
 
 169
-00:12:10,661 --> 00:12:13,881
-and the minimum-norm solution keeps the weights small.
+00:12:19,500 --> 00:12:23,827
+can, averaging out the noise. With many more, there are infinitely many,
 
 170
-00:12:13,981 --> 00:12:18,637
-And fourth, regularization is the cheap way to break the shackles: choose
+00:12:23,927 --> 00:12:27,147
+and the minimum-norm solution keeps the weights small.
 
 171
-00:12:18,737 --> 00:12:22,415
-one number, alpha, and it tames the spike on any data set.
+00:12:27,247 --> 00:12:31,903
+And fourth, regularization is the cheap way to break the shackles: choose
 
 172
-00:12:22,515 --> 00:12:26,585
-Double descent is the expensive way: it needs much more data and
+00:12:32,003 --> 00:12:35,681
+one number, alpha, and it tames the spike on any data set.
 
 173
-00:12:26,685 --> 00:12:30,755
-computing, and it only pays off on certain data sets, like those
+00:12:35,781 --> 00:12:39,851
+Double descent is the expensive way: it needs much more data and
 
 174
-00:12:30,855 --> 00:12:34,860
-with many weak features. But when it works, as in today's giant
+00:12:39,951 --> 00:12:44,021
+computing, and it only pays off on certain data sets, like those
 
 175
-00:12:34,960 --> 00:12:37,857
-neural nets, more parameters can keep helping.
+00:12:44,121 --> 00:12:48,126
+with many weak features. But when it works, as in today's giant
 
 176
-00:12:38,457 --> 00:12:41,819
-The code for these experiments is on the author's GitHub,
+00:12:48,226 --> 00:12:51,123
+neural nets, more parameters can keep helping.
 
 177
-00:12:41,919 --> 00:12:44,978
-linked in the description, so you can move the spike
+00:12:51,723 --> 00:12:55,085
+The code for these experiments is on the author's GitHub,
 
 178
-00:12:45,078 --> 00:12:48,623
-yourself. It's inspired by the paper by Dar, Muthukumar, and
+00:12:55,185 --> 00:12:58,244
+linked in the description, so you can move the spike
 
 179
-00:12:48,723 --> 00:12:52,997
+00:12:58,344 --> 00:13:01,889
+yourself. It's inspired by the paper by Dar, Muthukumar, and
+
+180
+00:13:01,989 --> 00:13:06,263
 Baraniuk, A Farewell to the Bias-Variance Tradeoff? Thanks for watching.
 

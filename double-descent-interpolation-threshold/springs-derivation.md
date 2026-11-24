@@ -71,25 +71,6 @@ $2\alpha$ from $w$ to the origin (its stretch is the distance $\lVert w \rVert$)
 where all the springs, including this one, balance. Because this spring always pulls toward one
 point, ridge has a single balance point even with fewer rows than weights.
 
-## A diagram (two weights, one row)
-
-```
- w2
-  |   \
-  |    \       o  w  (a model)
-  |     \     /
-  |      \   /  spring, at a right angle to H_k
-  |       \ /   (its length is d_k)
-  |        +
-  |         \
-  |          \   H_k : x_k . w = y_k
-  |           \  (all models that fit row k exactly)
-  +------------------------------ w1
-
-  error in data space      r_k = x_k . w - y_k
-  distance in weight space d_k = |r_k| / |x_k|      so  r_k^2 = |x_k|^2 d_k^2
-```
-
 ## Numerical check (the video's numbers)
 
 | Rows $x_k$, targets $y_k$ | Row lengths | OLS solution | Equal-spring balance point |

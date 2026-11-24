@@ -54,6 +54,12 @@ up exactly that question.
   their slide-along-the-line + growing-circle animation moved into the three cases' right panel;
   red ring marks the crossing in the ridge-springs scene; padlock in the recap's panel 3;
   "Inspired by" Dar et al. on the last slide. Released as `double-descent-draft-6`.
+- 2026-11-23 draft 14 (13:18), **approved for upload**: the opening recaps video 2's lead-in in pictures
+  (schematic U, AlexNet to scale, the mtcars curve) and states this video's question (why the spike
+  sits there, how to escape it); Escape 1 rewritten as a pyramid (main point: not forced to fit the
+  noise; regression's closest-to-origin rule alone gives double descent on the right data; AlexNet
+  as the same idea); green "Prediction n confirmed" banners; noise beat trimmed (no case-3 repeat,
+  no "no noise, no spike"); "M T cars" spoken; padlock fade fixed. Released as `double-descent-draft-14`.
 
 ## Phase 1: open feedback from `VIDEO_PLAN.md` (2026-10-29)
 

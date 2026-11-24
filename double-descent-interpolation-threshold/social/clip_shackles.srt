@@ -1,51 +1,35 @@
 1
-00:00:00,061 --> 00:00:04,616
+00:00:00,208 --> 00:00:04,917
 Now add noise. Real measurements wobble, so each line wobbles a little.
 
 2
-00:00:04,716 --> 00:00:09,664
+00:00:05,017 --> 00:00:10,133
 Watch the chosen points. With extra equations, the springs stretch and relax,
 
 3
-00:00:09,764 --> 00:00:14,450
-but the least-squares point barely moves: it averages the noise out. With
+00:00:10,233 --> 00:00:15,010
+but the least-squares point barely moves: it averages the noise out. But
 
 4
-00:00:14,550 --> 00:00:18,843
-extra unknowns, the circle keeps touching the line as it shifts, so
+00:00:15,110 --> 00:00:19,480
+at the threshold, the one solution has no choice: it sits wherever
 
 5
-00:00:18,943 --> 00:00:23,301
-the closest point barely moves either. But at the threshold, the one
+00:00:19,580 --> 00:00:23,951
+the lines cross. When the lines are nearly parallel, as they often
 
 6
-00:00:23,401 --> 00:00:27,628
-solution has no choice: it sits wherever the lines cross. When the
+00:00:24,051 --> 00:00:28,151
+are right at the threshold, a tiny wobble sends it flying. The
 
 7
-00:00:27,728 --> 00:00:32,086
-lines are nearly parallel, as they often are right at the threshold,
+00:00:28,251 --> 00:00:32,350
+so-called best case from algebra is the worst when it comes to
 
 8
-00:00:32,186 --> 00:00:36,479
-a tiny wobble sends it flying. The so-called best case from algebra
+00:00:32,450 --> 00:00:37,024
+noise, because our solution has to follow it. Those are the shackles:
 
 9
-00:00:36,579 --> 00:00:40,478
-is the worst when it comes to noise, because our solution has
-
-10
-00:00:40,578 --> 00:00:43,953
-to follow it. If the data had no noise, and the model
-
-11
-00:00:44,053 --> 00:00:48,739
-could capture the truth exactly, there would be no sampling variance, and
-
-12
-00:00:48,839 --> 00:00:53,000
-so no spike in error. Those are the shackles: one exact solution,
-
-13
-00:00:53,100 --> 00:00:54,705
-bound to follow the noise.
+00:00:37,124 --> 00:00:40,140
+one exact solution, bound to follow the noise.
