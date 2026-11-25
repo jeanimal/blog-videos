@@ -10,7 +10,7 @@ Placeholders: `[PART1]`, `[PART2]` = the earlier videos' YouTube links.
 
 | What | File |
 |---|---|
-| Video | `../media/double_descent_draft_1080p60.mp4` (13:18, 1080p60, ends with the series card) |
+| Video | `../media/double_descent_draft_1080p60.mp4` (13:19, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -34,19 +34,19 @@ Part 2, How millions of parameters can avoid overfitting: [PART2]
 
 Chapters
 0:00 The puzzle: double descent, even in linear regression
-1:18 The plan
-1:46 Why the spike? Each row is an equation
-2:39 Three cases: more, as many, fewer rows than weights
-4:23 Add noise: the shackles
-5:04 Escape 1: far past the threshold
-5:51 Escape 2: regularization
-6:23 Ridge turns the shackles into springs
-7:07 Does real data agree? The experiment
-8:41 Prediction 1: the spike where rows = parameters
-9:28 Moving the spike
-10:19 Prediction 2: the weights blow up
-11:03 Prediction 3: ridge removes the spike
-11:51 What we learned
+1:19 The plan
+1:47 Why the spike? Each row is an equation
+2:40 Three cases: more, as many, fewer rows than weights
+4:24 Add noise: the shackles
+5:06 Escape 1: far past the threshold
+5:52 Escape 2: regularization
+6:24 Ridge turns the shackles into springs
+7:08 Does real data agree? The experiment
+8:42 Prediction 1: the spike where rows = parameters
+9:30 Moving the spike
+10:20 Prediction 2: the weights blow up
+11:04 Prediction 3: ridge removes the spike
+11:52 What we learned
 
 Data: the classic mtcars data set (32 cars) plus 20 columns of random noise. Each model is a plain linear regression trained on a few random cars with a random subset of the columns, and tested on the rest, averaged over 1,000 random splits. Error is root mean squared error (RMSE), like the earlier videos.
 
@@ -67,7 +67,7 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 ```
 
 Before pasting, check:
-- **Chapter times** match the 13:18 render of 2026-11-23 (draft 14). Recompute after any change (below).
+- **Chapter times** match the 13:19 render of 2026-11-24 (draft 15). Recompute after any change (below).
 - **Error measure:** the user will switch the post's figures and notebook to RMSE before this video
   is published (decided 2026-11-21), so no MAE note is needed in the description. If that slips,
   add: "The post's figures use mean absolute error; the curves have the same shape."

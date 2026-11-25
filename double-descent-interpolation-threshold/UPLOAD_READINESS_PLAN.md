@@ -60,6 +60,8 @@ up exactly that question.
   noise; regression's closest-to-origin rule alone gives double descent on the right data; AlexNet
   as the same idea); green "Prediction n confirmed" banners; noise beat trimmed (no case-3 repeat,
   no "no noise, no spike"); "M T cars" spoken; padlock fade fixed. Released as `double-descent-draft-14`.
+- 2026-11-24 draft 15 (13:19), **approved for upload**: "companion video" instead of "previous video" (no viewing order
+  assumed); its note now reads "which data sets let more parameters bring test error back down"; spring footnote on two even lines. Released as `double-descent-draft-15`.
 
 ## Phase 1: open feedback from `VIDEO_PLAN.md` (2026-10-29)
 

@@ -282,7 +282,7 @@ class ColdOpen(DDScene):
         self.play(FadeOut(VGroup(ax, x_lab, y_lab, fall, climb, boom, up, line, line_lab, past)), run_time=0.6)
 
     def alexnet(self):
-        """Beat 2: AlexNet to scale (as in the previous video): 50 times wider than tall."""
+        """Beat 2: AlexNet to scale (as in the companion video): 50 times wider than tall."""
         self.slide_title("Then deep learning went far past it")
         strip_w = 12.5
         strip_h = strip_w * 1.2 / 60
@@ -356,16 +356,16 @@ class ColdOpen(DDScene):
             self.play(LaggedStart(*[GrowFromCenter(p) for p in test[6:]], lag_ratio=0.25),
                       run_time=max(1.5, tracker.get_remaining_duration() - 0.3))
         self.wait(0.4)
-        # Beat 4: this video's focus, distinct from the previous video's.
+        # Beat 4: this video's focus, distinct from the companion video's.
         label = T("double descent", 40, HIGHLIGHT).move_to(ax.c2p(19, 34))
-        prev_note = T(r"previous video: \emph{which} data sets get a second descent", 26, GREY_B).move_to(ax.c2p(19, 24))
+        prev_note = T(r"companion video: \emph{which} data sets let more\\parameters bring test error back down", 26, GREY_B).move_to(ax.c2p(19, 24))
         this_note = T(r"this video: \emph{why} the spike is exactly here, and how to escape it", 28, WHITE)
         this_note.move_to(ax.c2p(19, 58))
         this_arrow = Arrow(this_note.get_left() + DOWN * 0.15, spike.get_center(), buff=0.15, color=WHITE,
                            stroke_width=3, max_tip_length_to_length_ratio=0.15)
         with self.voiceover(
-            "This is <bookmark mark='dd'/>double descent. <bookmark mark='prev'/>The previous video showed "
-            "which data sets get a second descent. <bookmark mark='this'/>This one asks why the spike sits "
+            "This is <bookmark mark='dd'/>double descent. <bookmark mark='prev'/>The companion video shows "
+            "which data sets let more parameters bring test error back down. <bookmark mark='this'/>This one asks why the spike sits "
             "exactly where it does, and how models escape it."
         ):
             self.wait_until_bookmark("dd")
@@ -1091,7 +1091,7 @@ class ThreeCases(DDScene):
             final_lab = T("our fitted model", 26, HIGHLIGHT).move_to(plug_lab)
             hl = SurroundingRectangle(plug, color=HIGHLIGHT, buff=0.15)
             self.play(FadeIn(chosen0), Create(hl), ReplacementTransform(plug_lab, final_lab))
-            spring_note = T(r"Spring strength grows with the length of the row's input vector (all equal here).", 22, GREY_B)
+            spring_note = T(r"Spring strength grows with the length\\of the row's input vector (all equal here).", 22, GREY_B)
             spring_note.next_to(hl, DOWN, buff=0.5)
             self.wait_until_bookmark("fn")
             self.play(FadeIn(spring_note))
@@ -1408,7 +1408,7 @@ class EscapeMoreParams(DDScene):
             "<bookmark mark='cir'/>so it can pick a calm one, with small weights. For regression, the rule "
             "is simple: pick the fit closest to the origin. <bookmark mark='reg'/>That rule alone, with no "
             "mysterious machinery, is enough to produce double descent, on the right data, the subject of "
-            "the previous video. <bookmark mark='nn'/>Neural nets are harder to see inside, but the same "
+            "the companion video. <bookmark mark='nn'/>Neural nets are harder to see inside, but the same "
             "idea helps explain AlexNet: sixty million parameters, and gradient descent picks among the "
             "many perfect fits. <bookmark mark='sh'/>That's how double descent breaks the shackles."
         ):
