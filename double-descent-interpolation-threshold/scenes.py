@@ -692,13 +692,17 @@ class ColdOpenIrony(DDScene):
         stat_lab = VGroup(T(r"Statistics", 28, STAT_COLOR), MathTex(r"w_1,\ w_2", font_size=30, color=STAT_COLOR)
                           ).arrange(DOWN, buff=0.08).move_to([-5.6, -1.1, 0])
         worst_box = SurroundingRectangle(VGroup(stacks[1], alg_cells[1], stat_cells[1]), color=RED, buff=0.12)
-        self.slide_title("Three cases")
+        self.slide_title("Algebra vs. statistics: three cases")
         with self.voiceover(
-            "<bookmark mark='c1'/>Three equations, two unknowns: in algebra, overdetermined, with no exact answer. "
+            "To see the irony, look at how <bookmark mark='al'/>algebra and <bookmark mark='sl'/>statistics judge the "
+            "same three situations. <bookmark mark='c1'/>Three equations, two unknowns: in algebra, overdetermined, with no exact answer. "
             "<bookmark mark='c2'/>Two equations, two unknowns: exactly determined, algebra's best case. "
             "<bookmark mark='c3'/>One equation, two unknowns: underdetermined, with infinitely many answers."
         ):
+            self.wait_until_bookmark("al")
             self.play(FadeIn(alg_lab), run_time=0.5)
+            self.wait_until_bookmark("sl")
+            self.play(FadeIn(stat_lab), Create(sep), run_time=0.5)
             for i, mark in enumerate(("c1", "c2", "c3")):
                 self.wait_until_bookmark(mark)
                 self.play(LaggedStart(*[FadeIn(g, shift=RIGHT * 0.1) for g in stacks[i]], lag_ratio=0.25),
@@ -711,7 +715,7 @@ class ColdOpenIrony(DDScene):
             "better than the threshold."
         ):
             self.wait_until_bookmark("st")
-            self.play(Create(sep), FadeIn(stat_lab), *[ReplacementTransform(stacks[i], w_stacks[i]) for i in range(3)],
+            self.play(*[ReplacementTransform(stacks[i], w_stacks[i]) for i in range(3)], Indicate(stat_lab, color=STAT_COLOR),
                       run_time=1.4)
             for i, mark in enumerate(("s1", "s2", "s3")):
                 self.wait_until_bookmark(mark)
@@ -748,7 +752,8 @@ class ColdOpenIrony(DDScene):
         with self.voiceover(
             "<bookmark mark='m'/>Now map them onto test error, as a model gets more parameters. "
             "<bookmark mark='l'/>Underparameterized, on the left. <bookmark mark='r'/>Overparameterized, on the "
-            "right. <bookmark mark='s'/>And right between them, at the threshold: the spike, the worst test error."
+            "right. <bookmark mark='s'/>And right between them, at the threshold: the spike, the worst test error. "
+            "<bookmark mark='qq'/>So why does the spike sit exactly there? <bookmark mark='q2'/>And how can a model avoid it?"
         ):
             self.wait_until_bookmark("m")
             self.play(*[ReplacementTransform(cols[i], compact[i]) for i in range(3)],
@@ -762,6 +767,13 @@ class ColdOpenIrony(DDScene):
             self.wait_until_bookmark("s")
             self.play(GrowFromCenter(spike), GrowArrow(up), Create(th), GrowArrow(arrows[1]), run_time=0.8)
             self.play(FadeIn(lock, scale=1.3), FadeIn(th_lab), Flash(spike, color=RED, flash_radius=0.4))
+            qs = VGroup(T(r"Why does the spike sit exactly there?", 30, HIGHLIGHT),
+                        T(r"How can a model avoid it?", 30, HIGHLIGHT)).arrange(DOWN, aligned_edge=LEFT, buff=0.1)
+            qs.move_to(ax.c2p(20, 18))
+            self.wait_until_bookmark("qq")
+            self.play(FadeIn(qs[0], shift=UP * 0.1))
+            self.wait_until_bookmark("q2")
+            self.play(FadeIn(qs[1], shift=UP * 0.1))
         self.wait(1.2)
 
 
@@ -929,13 +941,15 @@ class DoubleDescent(DDScene):
             MathTex(r"= 7 \text{ parameters} = 7 \text{ rows}", font_size=38),
             T(r"7 equations, 7 unknowns: exactly determined", 34, ALG_COLOR),
         ).arrange(DOWN, aligned_edge=LEFT).move_to(ax.c2p(19, 35))
+        threshold = DashedLine(ax.c2p(6, 0), ax.c2p(6, 70), color=RED)
+        th_lab = T("interpolation threshold", 28, RED).next_to(ax.c2p(6, 55), RIGHT, buff=0.15)
         self.slide_title("Why six columns?")
         with self.voiceover(
             "Why six? Look at training error, in orange. At six columns it "
             "<bookmark mark='zero'/>drops to zero: the model fits all 7 training cars perfectly. "
             "Linear regression also fits an intercept, so <bookmark mark='eq'/>six columns plus one "
             "intercept is seven parameters, for seven rows. <bookmark mark='sev'/>Seven equations, seven "
-            "unknowns: exactly the threshold, as predicted."
+            "unknowns: <bookmark mark='thr'/>exactly the threshold, as predicted."
         ):
             self.play(LaggedStart(*[GrowFromCenter(p) for p in train[:6]], lag_ratio=0.3), run_time=2)
             self.wait_until_bookmark("zero")
@@ -945,24 +959,16 @@ class DoubleDescent(DDScene):
             self.play(Write(eq[:2]))
             self.wait_until_bookmark("sev")
             self.play(FadeIn(eq[2], shift=UP * 0.1), Circumscribe(eq[2], color=ALG_COLOR))
+            self.wait_until_bookmark("thr")
+            self.play(Create(threshold), FadeIn(th_lab), run_time=0.8)
 
-        threshold = DashedLine(ax.c2p(6, 0), ax.c2p(6, 70), color=RED)
-        th_lab = T("interpolation threshold", 28, RED).next_to(ax.c2p(6, 55), RIGHT, buff=0.15)
         under = T("under-\\\\parameterized", 28, GREY_A).move_to(ax.c2p(3, 32))
-        over = T("overparameterized", 28, HIGHLIGHT).move_to(ax.c2p(18, 25))
-        with self.voiceover(
-            "That point is the <bookmark mark='th'/>interpolation threshold, with the "
-            "<bookmark mark='under'/>underparameterized side to its left, and the "
-            "<bookmark mark='over'/>overparameterized side to its right."
-        ):
-            self.play(FadeOut(eq, n_note))
-            self.wait_until_bookmark("th")
-            self.slide_title("The interpolation threshold")
-            self.play(Create(threshold), FadeIn(th_lab))
-            self.wait_until_bookmark("under")
-            self.play(FadeIn(under))
-            self.wait_until_bookmark("over")
-            self.play(FadeIn(over))
+        over = T("overparameterized", 28, STAT_COLOR).move_to(ax.c2p(18, 25))
+        under.set_color(STAT_COLOR)
+        # Silent: the terms are already defined (intro grid, panel headers); just label the chart.
+        self.play(FadeOut(eq, n_note), run_time=0.5)
+        self.play(FadeIn(under), FadeIn(over), run_time=0.8)
+        self.wait(1.5)
         self.play(FadeOut(plot, test, train, threshold, th_lab, under, over))
 
 
@@ -1076,8 +1082,7 @@ class ThreeCases(DDScene):
 
     def build(self):
         if not self.STILL and not self.ESCAPE:
-            self.show_roadmap(0, "First, why does the spike happen?")
-            self.weight_space_intro()
+            self.weight_space_intro()   # (no roadmap flash: the plan was just on screen)
         title = T(r"Three cases: too many, exactly enough, too few equations", TITLE_SIZE).to_edge(UP, buff=0.3)
         if self.STILL:
             self.add(title)
@@ -1424,7 +1429,7 @@ class ThreeCases(DDScene):
             self.escape_one(locals())
             return
         with self.voiceover(
-            "<bookmark mark='p2'/>Now, the three cases. Case one: three training rows, but only two "
+            "<bookmark mark='p2'/>Now, to build intuition, let's picture the three cases from the start in weight space. Case one: three training rows, but only two "
             "weights. With N rows and p weights, that's N equations in p unknowns: here, three in two. "
             "<bookmark mark='ln1'/>Each row becomes a line, and the lines don't all meet, so we can't "
             "solve exactly. The dot, our candidate weights, could be anywhere. We need a method to "

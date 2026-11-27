@@ -10,7 +10,7 @@ Placeholders: `[PART1]`, `[PART2]` = the earlier videos' YouTube links.
 
 | What | File |
 |---|---|
-| Video | `../media/double_descent_draft_1080p60.mp4` (13:08, 1080p60, ends with the series card) |
+| Video | `../media/double_descent_draft_1080p60.mp4` (13:14, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -33,20 +33,20 @@ Part 1, Spotlight on the bias-variance trade-off: [PART1]
 
 Chapters
 0:00 An irony: algebra's best case, a model's worst
-1:19 The plan
-1:41 Why the spike? Back to algebra; weight space
-2:13 Three cases: more, as many, fewer rows than weights
-3:45 Add noise: the shackles; test error = gaps to new data
-4:41 Escape 1: more parameters than rows
-5:32 Explain or predict? (for statisticians)
-6:45 Escape 2: regularization
-7:18 Ridge turns the shackles into springs
-8:02 Does real data agree? The experiment
-9:33 Prediction 1: the spike where rows = parameters
-10:21 Moving the spike
-10:51 The weights blow up
-11:25 Prediction 2: ridge removes the spike
-11:55 What we learned
+1:31 The plan
+1:53 Why the spike? Back to algebra; weight space
+2:20 Three cases: more, as many, fewer rows than weights
+3:56 Add noise: the shackles; test error = gaps to new data
+4:52 Escape 1: more parameters than rows
+5:43 Explain or predict? (for statisticians)
+6:56 Escape 2: regularization
+7:29 Ridge turns the shackles into springs
+8:13 Does real data agree? The experiment
+9:44 Prediction 1: the spike where rows = parameters
+10:27 Moving the spike
+10:57 The weights blow up
+11:31 Prediction 2: ridge removes the spike
+12:01 What we learned
 
 Why least squares is a set of springs in weight space, and why a gap to a row's line is proportional to that row's prediction error (derivation): https://github.com/jeanimal/blog-videos/blob/main/double-descent-interpolation-threshold/springs-derivation.md
 
@@ -70,7 +70,7 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 
 Before pasting, check:
 - **Derivation link:** works only once the `blog-videos` repo is public; until then, remove that line.
-- **Chapter times** match the 13:08 render of 2026-11-26 (draft 16). Recompute after any change (below).
+- **Chapter times** match the 13:14 render of 2026-11-27 (draft 17). Recompute after any change (below).
 - **Error measure:** the user will switch the post's figures and notebook to RMSE before this video
   is published (decided 2026-11-21), so no MAE note is needed in the description. If that slips,
   add: "The post's figures use mean absolute error; the curves have the same shape."
