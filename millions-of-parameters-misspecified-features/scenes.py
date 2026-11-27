@@ -180,14 +180,40 @@ class ClassicalPicture(BlogScene):
         with self.voiceover("Why did statisticians think piling on parameters was risky?"):
             self.play(FadeIn(opening, shift=UP * 0.15))
         self.wait(0.3)
-        with self.voiceover(
-            "There's a theory with the math, but for intuition, <bookmark mark='s'/>let's simulate "
-            "it on real data."
-        ):
+        with self.voiceover("There's a theory with the math, but for intuition, let's simulate it on real data."):
             self.play(FadeOut(opening))
-            self.play(Create(plot), run_time=1)
-            self.wait_until_bookmark("s")
-            self.play(FadeIn(data_note))
+        # The data, introduced once (as in Part 3): four cars, mpg to predict, ten measured columns.
+        import csv as _csv
+        # The data as a table: rows 1-4, a vertical ellipsis, and row 32 (the table is truncated).
+        all_cars = list(_csv.DictReader(open(DATA / "mt_cars.csv")))
+        shown = ["mpg", "cyl", "disp", "hp", "wt"]
+        body = [[str(i + 1), r["model"]] + [r[c] for c in shown] + [r"\dots"] for i, r in enumerate(all_cars[:4])]
+        body += [[r"$\vdots$"] * (len(shown) + 3)]
+        body += [[str(len(all_cars)), all_cars[-1]["model"]] + [all_cars[-1][c] for c in shown] + [r"\dots"]]
+        table = Table(body, col_labels=[T(c, 30) for c in [r"\#", "car"] + shown + [r"+5 more"]],
+                      element_to_mobject=lambda x: T(x, 28), include_outer_lines=False, h_buff=0.5, v_buff=0.22,
+                      ).scale_to_fit_width(12.4).center().shift(UP * 0.35)
+        car_box = SurroundingRectangle(table.get_columns()[1], color=WHITE, buff=0.1)
+        mpg_box = SurroundingRectangle(table.get_columns()[2], color=HIGHLIGHT, buff=0.1)
+        feat_box = SurroundingRectangle(VGroup(*table.get_columns()[3:]), color=TEST_COLOR, buff=0.1)
+        mpg_lab = T("predict this", 30, HIGHLIGHT).next_to(mpg_box, DOWN)
+        feat_lab = T("from 10 measured columns", 30, TEST_COLOR).next_to(feat_box, DOWN)
+        mpg_lab.next_to(mpg_box, DOWN, buff=0.08)
+        with self.voiceover(
+            "The data: the classic M T cars data set, <bookmark mark='cars'/>32 cars from Motor Trend magazine in 1974. "
+            "<bookmark mark='mpg'/>We predict fuel efficiency, in miles per gallon, <bookmark mark='feat'/>from "
+            "ten measurements, like weight and horsepower."
+        ):
+            self.play(FadeIn(table), run_time=1.0)
+            self.wait_until_bookmark("cars")
+            self.play(Create(car_box))
+            self.wait_until_bookmark("mpg")
+            self.play(FadeOut(car_box), Create(mpg_box), FadeIn(mpg_lab))
+            self.wait_until_bookmark("feat")
+            self.play(Create(feat_box), FadeIn(feat_lab))
+        self.wait(0.4)
+        self.play(FadeOut(table, mpg_box, mpg_lab, feat_box, feat_lab), run_time=0.5)
+        self.play(Create(plot), FadeIn(data_note), run_time=1)
         with self.voiceover(
             "As a model gets more parameters, its test error <bookmark mark='f'/>first falls, "
             "<bookmark mark='c'/>then climbs, and <bookmark mark='t'/>explodes at the interpolation "
@@ -667,7 +693,17 @@ class GrabBag(BlogScene):
                     axis_config={"include_ticks": False, "stroke_width": 2})
         u_pts = VGroup(*[Dot(u_ax.c2p(x, min(y, U_CAP)), radius=0.05, color=TEST_COLOR) for x, y in zip(u0["params"], u0["test"])])
         u_cap = T("plain mtcars: the classic U", 26, WELL_COLOR).next_to(u_ax, DOWN, buff=0.12)
-        mini_u = VGroup(u_ax, u_pts, u_cap).move_to(noise.get_center())
+        # Built for explaining (fit on all 32 cars): weight dominates; cylinders and horsepower mostly repeat it.
+        explain = VGroup(T(r"$\bullet$ weight alone explains about 75\% of mpg", 24, GREY_A),
+                         T(r"$\bullet$ cylinders and horsepower mostly repeat it", 24, GREY_A)
+                         ).arrange(DOWN, aligned_edge=LEFT, buff=0.08)
+        best = int(np.argmin(u0["test"]))
+        sweet = VGroup(Arrow(u_ax.c2p(u0["params"][best], u0["test"][best]) + UP * 0.7,
+                             u_ax.c2p(u0["params"][best], u0["test"][best]) + UP * 0.1, buff=0, color=HIGHLIGHT,
+                             stroke_width=3, max_tip_length_to_length_ratio=0.3),
+                       T(r"sweet spot: 3--4 parameters", 20, HIGHLIGHT))
+        sweet[1].next_to(sweet[0], UP, buff=0.04)
+        mini_u = VGroup(u_ax, u_pts, sweet, u_cap, explain.next_to(u_cap, DOWN, buff=0.2)).move_to(noise.get_center())
         noise_lab = T("+ 20 columns of pure noise", 32, GREY_B).next_to(noise, UP).align_to(real_lab, DOWN)
         well = T(r"well-specified: draw from the 10 mtcars columns", 32, WELL_COLOR)
         mis = T(r"mis-specified: draw from all 30 columns", 32, MIS_COLOR)
@@ -675,7 +711,10 @@ class GrabBag(BlogScene):
         with self.voiceover(
             "To test this, here are two data sets built from the classic mtcars data, predicting "
             "cars' fuel efficiency. <bookmark mark='ws'/>On its own, mtcars is well-specified: it's the "
-            "data behind the classic U at the start of this video. "
+            "data behind the classic U at the start of this video, best at three or four parameters. It was built "
+            "for explaining: fit all ten "
+            "columns, and weight alone explains about three quarters of mileage, with cylinders and horsepower "
+            "mostly repeating what weight says. "
             "<bookmark mark='lr'/>Each model is a plain linear regression, not a neural net, and "
             "in both data sets each model draws its columns at random. "
             "<bookmark mark='well'/>The well-specified one draws from the ten mtcars columns, like "
@@ -830,7 +869,12 @@ class Why(BlogScene):
             label(r"total test error: double descent", WHITE, (19.5, 2.85), (19.5, total(19.5)), DOWN),
         )
         source = T(r"schematic, after Dar et al.\ (2021), Fig.~4", 26, GREY_B).to_corner(DR, buff=0.3)
-        why_here = T(r"Why exactly here?\\(next video)", 28, HIGHLIGHT).move_to(ax.c2p(4.6, 5.5))
+        why_here = T(r"Why exactly here?\\(companion video)", 28, HIGHLIGHT).move_to(ax.c2p(4.6, 5.5))
+        # The companion video's thumbnail (no viewing order assumed).
+        v3_thumb = ImageMobject(str(Path(__file__).parent.parent / "double-descent-interpolation-threshold" /
+                                    "youtube" / "thumbnail.jpg")).set_width(1.9)
+        v3 = Group(v3_thumb, SurroundingRectangle(v3_thumb, buff=0, color=GREY_B, stroke_width=2))
+        v3.to_corner(UR, buff=0.25)
         why_arrow = Arrow(why_here.get_right(), ax.c2p(THRESHOLD - 0.25, 5.1), buff=0.12, color=HIGHLIGHT, stroke_width=3,
                           max_tip_length_to_length_ratio=0.3)
         with self.voiceover(
@@ -839,10 +883,10 @@ class Why(BlogScene):
             "because more of the real signal gets in. A <bookmark mark='v'/>variance term peaks at "
             "the interpolation threshold, where the fit is poorly conditioned: tiny wiggles in the "
             "training data swing the weights wildly. "
-            "<bookmark mark='t'/>Add them up, and you get double descent. In their words, poor "
+            "<bookmark mark='t'/>Add them up, and you get double descent. <bookmark mark='q'/>In their words, poor "
             "conditioning creates the interpolation peak, and decreasing misspecification can make "
             "the second descent beneficial. <bookmark mark='nx'/>Why does the spike sit exactly at the "
-            "threshold? The next video shows why, with linear algebra."
+            "threshold? The companion video shows why, with linear algebra."
         ):
             self.play(Create(ax), FadeIn(x_lab, y_lab, source))
             self.wait_until_bookmark("m")
@@ -851,10 +895,16 @@ class Why(BlogScene):
             self.play(Create(var_c), FadeIn(legend[1]))
             self.wait_until_bookmark("t")
             self.play(Create(total_c), FadeIn(legend[2]), run_time=1.5)
+            self.wait_until_bookmark("q")
+            quote = VGroup(T(r"``Poor conditioning creates the interpolation peak, and decreasing", 26, HIGHLIGHT),
+                           T(r"misspecification can make the second descent beneficial.'' (Dar et al., 2021)", 26, HIGHLIGHT)
+                           ).arrange(DOWN, buff=0.06)
+            qgroup = VGroup(quote).move_to(UP * 2.62)
+            self.play(FadeIn(qgroup, shift=UP * 0.1))
             self.wait_until_bookmark("nx")
-            self.play(FadeIn(why_here), GrowArrow(why_arrow))
+            self.play(FadeOut(qgroup), FadeIn(why_here), GrowArrow(why_arrow), FadeIn(v3, shift=UP * 0.1))
 
-        self.play(FadeOut(ax, x_lab, y_lab, miss_c, var_c, total_c, legend, source, why_here, why_arrow))
+        self.play(FadeOut(ax, x_lab, y_lab, miss_c, var_c, total_c, legend, source, why_here, why_arrow, v3))
 
 
 class WhatToDo(BlogScene):
@@ -911,7 +961,10 @@ class WhatToDo(BlogScene):
         with self.voiceover(
             "Look at the data. <bookmark mark='then'/>We used to have a trickle of carefully measured "
             "data. <bookmark mark='now'/>Now our digital world produces a flood of massive, "
-            "low-signal data sets."
+            "low-signal data sets. <bookmark mark='ideal'/>Those are often ideal conditions for double descent. "
+            "<bookmark mark='ours'/>In fact, our own experiment had to take a well-specified data set and dilute it, "
+            "with twenty columns of pure noise, so each model sees only a slice of the real signal. That's what let "
+            "more parameters win, even though the clean data's small model was still best overall."
         ):
             self.play(why_q.animate.scale(0.75).move_to(UP * 2.55))
             self.wait_until_bookmark("then")
@@ -920,6 +973,12 @@ class WhatToDo(BlogScene):
             self.wait_until_bookmark("now")
             self.play(FadeIn(now_lab), LaggedStart(*[FadeIn(b, shift=DOWN * 1.5) for b in now_bars], lag_ratio=0.03),
                       run_time=3)
+            ideal = T(r"often ideal conditions for double descent", 30, HIGHLIGHT).next_to(now_bars, DOWN, buff=0.3)
+            self.wait_until_bookmark("ideal")
+            self.play(FadeIn(ideal, shift=UP * 0.1))
+            ours = T(r"(our experiment diluted mtcars with 20 noise columns)", 24, GREY_A).next_to(ideal, DOWN, buff=0.12)
+            self.wait_until_bookmark("ours")
+            self.play(FadeIn(ours))
         self.wait(0.8)
 
 
@@ -937,11 +996,11 @@ class Credits(BlogScene):
               r"\emph{high-dimensional ridgeless least squares interpolation}", 30, GREY_A),
         ).arrange(DOWN, buff=0.28).shift(UP * 0.3)
         lines.shift(UP * 0.35)
-        nxt = T(r"Next: deeper intuition on \emph{why} the spike happens\\exactly at the interpolation threshold", 32,
+        nxt = T(r"Companion video: \emph{why} the spike happens\\exactly at the interpolation threshold", 32,
                 HIGHLIGHT).next_to(lines, DOWN, buff=0.35)
         with self.voiceover(
             "The code for these experiments is on the author's GitHub, linked in the description. The ideas "
-            "come from the papers listed here. <bookmark mark='next'/>In the next video: deeper "
+            "come from the papers listed here. <bookmark mark='next'/>The companion video gives deeper "
             "intuition on why the spike happens exactly at the interpolation threshold. "
             "Thanks for watching."
         ):

@@ -4,12 +4,12 @@ Everything to paste into YouTube Studio (studio.youtube.com → Create → Uploa
 setup and the per-video routine are in `../../bias-variance-spotlight/youtube/CHANNEL_SETUP.md`;
 the overall timing is in `../../PUBLISHING_PLAN.md`.
 
-Placeholder: `[PART1]` = Part 1's YouTube link. (The blog link is filled in.)
+Placeholders: `[PART1]`, `[PART3]` = those videos' YouTube links. (The blog link is filled in.)
 ## Files
 
 | What | File |
 |---|---|
-| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (8:44, 1080p60, ends with the series card) |
+| Video | `../media/millions_of_parameters_draft_1080p60.mp4` (9:31, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -34,24 +34,24 @@ TL;DR: The "impossible" phenomenon of minimizing test error with "too many" para
 
 Part 2 of a series on why huge models can avoid overfitting.
 Part 1, Spotlight on the bias-variance trade-off: [PART1]
-Next (coming soon): How double descent breaks the shackles of the interpolation threshold, with deeper intuition on why the spike happens exactly there.
+Companion video, How double descent breaks the shackles of the interpolation threshold (why the spike sits exactly there): [PART3]
 
 Chapters
 0:00 Piling on parameters: statistics vs. deep learning
 0:37 The classical bias-variance trade-off
-1:16 From simple neural nets to AlexNet
-1:50 Researchers asked: why?
-2:03 Far past the threshold
-2:18 Is double descent special to neural nets?
-2:37 The plan
-2:58 Two kinds of data
-3:45 Many weak signals: locating a phone
-4:27 What "mis-specified" means
-4:58 The experiment: a grab bag of columns
-6:07 Results: well-specified vs. mis-specified
-6:57 Why it works
-7:35 Practical advice, and why only now
-8:16 Try it yourself
+1:32 From simple neural nets to AlexNet
+2:06 Researchers asked: why?
+2:19 Far past the threshold
+2:34 Is double descent special to neural nets?
+2:53 The plan
+3:14 Two kinds of data
+4:01 Many weak signals: locating a phone
+4:42 What "mis-specified" means
+5:14 The experiment: a grab bag of columns
+6:34 Results: well-specified vs. mis-specified
+7:24 Why it works
+8:02 Practical advice, and why only now
+9:02 Try it yourself
 
 Data: the classic mtcars data set (32 cars). Each model is trained on 10 randomly chosen cars to predict fuel efficiency (mpg) and tested on the other 22, averaged over 1,000 random splits.
 
@@ -77,7 +77,7 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 ```
 
 Before pasting, check:
-- **Chapter times** match the final render. They're from the 8:44 render of 2026-11-21; recompute
+- **Chapter times** match the final render. They match the 9:31 render of 2026-11-26 (draft 7); recompute
   after any change (see "Recomputing chapters").
 - **The corrected-split sentence** is optional; it's there so a reader who runs the R code and
   gets a different blue curve isn't confused (see `../blog-errata.md`, item 1). Drop it once the

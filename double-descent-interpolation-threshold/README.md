@@ -9,6 +9,7 @@ Video from the Medium post of the same name. Part 3 of the series (Part 1:
 | `render.sh` | `./render.sh qh` renders every scene and joins `media/double_descent_draft_1080p60.mp4` + `.srt` (shared `common/` voice and join) |
 | `simulate.py` | numpy re-run of the post's notebook (`double_descent_dar`), RMSE → `data/*.csv` |
 | `UPLOAD_READINESS_PLAN.md` | The plan and progress log for getting this video upload-ready |
+| `STORYBOARD_V2.md` | Draft plan (2026-11-25): mechanism-first intro ("an irony"), case 3 left open until Escape 1 |
 | `VIDEO_PLAN.md` | Earlier plan, scene list and review history (drafts 1–4) |
 | `blog-errata.md` | Problems found in the post, plus suggested additions |
 | `springs-derivation.md` | Why least squares is a set of springs in weight space (derivation, check) |

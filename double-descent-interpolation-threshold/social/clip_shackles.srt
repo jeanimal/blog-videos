@@ -1,35 +1,47 @@
 1
-00:00:00,174 --> 00:00:04,883
+00:00:00,142 --> 00:00:05,060
 Now add noise. Real measurements wobble, so each line wobbles a little.
 
 2
-00:00:04,983 --> 00:00:10,099
+00:00:05,160 --> 00:00:10,503
 Watch the chosen points. With extra equations, the springs stretch and relax,
 
 3
-00:00:10,199 --> 00:00:14,976
+00:00:10,603 --> 00:00:15,592
 but the least-squares point barely moves: it averages the noise out. But
 
 4
-00:00:15,076 --> 00:00:19,446
+00:00:15,692 --> 00:00:20,257
 at the threshold, the one solution has no choice: it sits wherever
 
 5
-00:00:19,546 --> 00:00:23,917
+00:00:20,357 --> 00:00:24,922
 the lines cross. When the lines are nearly parallel, as they often
 
 6
-00:00:24,017 --> 00:00:28,117
-are right at the threshold, a tiny wobble sends it flying. The
+00:00:25,022 --> 00:00:29,304
+are right at the threshold, a tiny wobble sends it flying. Now
 
 7
-00:00:28,217 --> 00:00:32,316
-so-called best case from algebra is the worst when it comes to
+00:00:29,404 --> 00:00:33,262
+bring in new data: new rows, so new lines, with noise of
 
 8
-00:00:32,416 --> 00:00:36,990
-noise, because our solution has to follow it. Those are the shackles:
+00:00:33,362 --> 00:00:37,503
+their own. Test error is exactly this: the gaps to new data,
 
 9
-00:00:37,090 --> 00:00:40,106
-one exact solution, bound to follow the noise.
+00:00:37,603 --> 00:00:42,168
+averaged over many new rows. With extra rows, the gaps stay small.
+
+10
+00:00:42,268 --> 00:00:46,975
+At the threshold, the solution keeps flying away from the new lines:
+
+11
+00:00:47,075 --> 00:00:51,569
+big gaps, and that's the spike. Those are the shackles: one exact
+
+12
+00:00:51,669 --> 00:00:54,114
+solution, bound to follow the noise.

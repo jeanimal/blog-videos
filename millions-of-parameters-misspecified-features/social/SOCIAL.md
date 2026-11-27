@@ -92,13 +92,13 @@ why huge models break it."
 ## Re-cutting the clip
 
 From `millions-of-parameters-misspecified-features/`, after a 1080p render. The clip runs from the
-question at the end of "The classical bias-variance trade-off" (68.13 s) to the end of the AlexNet
-scene (Title + ClassicalPicture + DeepNets lengths, minus 0.1 s; 110.43 s in the 2026-11-21
+question at the end of "The classical bias-variance trade-off" (83.95 s) to the end of the AlexNet
+scene (Title + ClassicalPicture + DeepNets lengths, minus 0.1 s; 126.35 s in the 2026-11-23
 render). Captions are sliced from `../youtube/captions_en.srt` with the same offsets.
 
 ```sh
-ffmpeg -ss 68.13 -to 110.43 -i media/millions_of_parameters_draft_1080p60.mp4 -map 0:v -map 0:a \
-  -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k -af "afade=t=out:st=41.90:d=0.4" \
+ffmpeg -ss 83.95 -to 126.35 -i media/millions_of_parameters_draft_1080p60.mp4 -map 0:v -map 0:a \
+  -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k -af "afade=t=out:st=42.00:d=0.4" \
   -movflags +faststart social/clip_alexnet.mp4
 ```
 

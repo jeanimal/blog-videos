@@ -10,7 +10,7 @@ Placeholders: `[PART1]`, `[PART2]` = the earlier videos' YouTube links.
 
 | What | File |
 |---|---|
-| Video | `../media/double_descent_draft_1080p60.mp4` (13:19, 1080p60, ends with the series card) |
+| Video | `../media/double_descent_draft_1080p60.mp4` (13:08, 1080p60, ends with the series card) |
 | Captions (exact narration text) | `captions_en.srt` |
 | Thumbnail (1280×720) | `thumbnail.jpg` |
 
@@ -24,29 +24,32 @@ linear regression: why the spike, and how to escape it"
 ## Description
 
 ```
-Many have heard of double descent in deep neural networks. The same phenomenon shows up in plain linear regression, and there we can see exactly why it happens.
+Here's an irony: the best case in high school algebra, two equations in two unknowns with exactly one answer, is the worst case for a model that learns from noisy data. That irony explains the spike in double descent.
 
-Test error spikes right where the number of parameters equals the number of training rows: the interpolation threshold. Why there? Each training example is one equation in the model's weights, a line in weight space. With more rows than weights, least squares balances the misses; with fewer, the point closest to the origin has the smallest weights. But with exactly as many, there is one exact solution, bound to follow the noise. Two escapes. First, go far past the threshold: with many perfect fits, the model is no longer forced to fit the noise, and plain regression's simple rule (pick the fit closest to the origin) is enough to produce double descent, on the right data. That's how double descent breaks the shackles, and something similar helps explain how deep neural nets like AlexNet avoid overfitting. Second, regularization, such as ridge regression, adds one more spring and tames the spike on any data set. Then the explanation's three predictions are tested on the classic mtcars data set, and all three are confirmed. Double descent itself is the expensive escape, and only pays off on the right data.
+Each training row is one equation in the model's weights, a line in weight space. With more rows than weights, least squares averages out the noise. With exactly as many, there is one exact solution, and it must follow every wobble in the data, so it misses new data: that's the spike in test error. With more weights than rows, there are many exact solutions, and the one with the smallest weights (what scikit-learn's LinearRegression, numpy's least squares and gradient descent from zero all return) stays calm, so error can come back down: double descent, even in plain linear regression, on the right data. A short note for statisticians explains why the default tools for explaining (R's lm, SAS, Stata) drop extra columns instead, and so never show a second descent. The other escape, ridge regression, tames the spike on any data set. Then the explanation's two predictions are tested on the classic mtcars data set, and both are confirmed.
 
 Part 3 of a series on why huge models can avoid overfitting.
 Part 1, Spotlight on the bias-variance trade-off: [PART1]
-Part 2, How millions of parameters can avoid overfitting: [PART2]
+Companion video, How millions of parameters can avoid overfitting (which data sets get a second descent): [PART2]
 
 Chapters
-0:00 The puzzle: double descent, even in linear regression
+0:00 An irony: algebra's best case, a model's worst
 1:19 The plan
-1:47 Why the spike? Each row is an equation
-2:40 Three cases: more, as many, fewer rows than weights
-4:24 Add noise: the shackles
-5:06 Escape 1: far past the threshold
-5:52 Escape 2: regularization
-6:24 Ridge turns the shackles into springs
-7:08 Does real data agree? The experiment
-8:42 Prediction 1: the spike where rows = parameters
-9:30 Moving the spike
-10:20 Prediction 2: the weights blow up
-11:04 Prediction 3: ridge removes the spike
-11:52 What we learned
+1:41 Why the spike? Back to algebra; weight space
+2:13 Three cases: more, as many, fewer rows than weights
+3:45 Add noise: the shackles; test error = gaps to new data
+4:41 Escape 1: more parameters than rows
+5:32 Explain or predict? (for statisticians)
+6:45 Escape 2: regularization
+7:18 Ridge turns the shackles into springs
+8:02 Does real data agree? The experiment
+9:33 Prediction 1: the spike where rows = parameters
+10:21 Moving the spike
+10:51 The weights blow up
+11:25 Prediction 2: ridge removes the spike
+11:55 What we learned
+
+Why least squares is a set of springs in weight space, and why a gap to a row's line is proportional to that row's prediction error (derivation): https://github.com/jeanimal/blog-videos/blob/main/double-descent-interpolation-threshold/springs-derivation.md
 
 Data: the classic mtcars data set (32 cars) plus 20 columns of random noise. Each model is a plain linear regression trained on a few random cars with a random subset of the columns, and tested on the rest, averaged over 1,000 random splits. Error is root mean squared error (RMSE), like the earlier videos.
 
@@ -67,7 +70,8 @@ Follow: Bluesky @jeanimal.bsky.social · X @TheJeanimal
 ```
 
 Before pasting, check:
-- **Chapter times** match the 13:19 render of 2026-11-24 (draft 15). Recompute after any change (below).
+- **Derivation link:** works only once the `blog-videos` repo is public; until then, remove that line.
+- **Chapter times** match the 13:08 render of 2026-11-26 (draft 16). Recompute after any change (below).
 - **Error measure:** the user will switch the post's figures and notebook to RMSE before this video
   is published (decided 2026-11-21), so no MAE note is needed in the description. If that slips,
   add: "The post's figures use mean absolute error; the curves have the same shape."

@@ -118,5 +118,15 @@ def main():
     write("moving_spike.csv", table)
 
 
+def plain_7rows():
+    """Plain mtcars (no noise columns), 7 training rows: it runs out of columns just past the threshold.
+    Used by the Escape 1 prediction (the 'right data' contrast)."""
+    X, y = load_mtcars()
+    cols = list(range(1, X.shape[1] + 1))
+    _, te = sweep(X, y, 7, cols, 1000, np.random.default_rng(33))
+    write("plain_7rows.csv", {"columns": cols, "test": te})
+
+
 if __name__ == "__main__":
     main()
+    plain_7rows()
