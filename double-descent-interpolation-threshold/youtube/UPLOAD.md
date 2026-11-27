@@ -24,13 +24,12 @@ linear regression: why the spike, and how to escape it"
 ## Description
 
 ```
-Here's an irony: the best case in high school algebra, two equations in two unknowns with exactly one answer, is the worst case for a model that learns from noisy data. That irony explains the spike in double descent.
+Why does test error spike at the interpolation threshold? This video explains it with high school algebra and a picture of weight space: when there are exactly as many equations as unknowns, there is one exact answer, and it must follow the noise. It then shows two ways out. One is more parameters, where the minimum-norm fit that prediction libraries return keeps the weights small. The other is regularization, such as ridge regression. Along the way, a short note for statisticians explains why standard modeling tools, built for interpreting coefficients, drop extra columns and so never show a second descent. Finally, plain linear regression on a modified real data set (mtcars plus noise columns) demonstrates these effects, including moving the spike wherever we want by changing the number of training rows.
 
-Each training row is one equation in the model's weights, a line in weight space. With more rows than weights, least squares averages out the noise. With exactly as many, there is one exact solution, and it must follow every wobble in the data, so it misses new data: that's the spike in test error. With more weights than rows, there are many exact solutions, and the one with the smallest weights (what scikit-learn's LinearRegression, numpy's least squares and gradient descent from zero all return) stays calm, so error can come back down: double descent, even in plain linear regression, on the right data. A short note for statisticians explains why the default tools for explaining (R's lm, SAS, Stata) drop extra columns instead, and so never show a second descent. The other escape, ridge regression, tames the spike on any data set. Then the explanation's two predictions are tested on the classic mtcars data set, and both are confirmed.
+The companion video covers the data side: which data sets let more parameters keep reducing test error, and which don't. [PART2]
 
 Part 3 of a series on why huge models can avoid overfitting.
 Part 1, Spotlight on the bias-variance trade-off: [PART1]
-Companion video, How millions of parameters can avoid overfitting (which data sets get a second descent): [PART2]
 
 Chapters
 0:00 An irony: algebra's best case, a model's worst

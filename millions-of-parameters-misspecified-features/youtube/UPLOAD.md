@@ -26,15 +26,12 @@ A "Part 2" title keeps the two apart; see "The 2022 videos" below.
 ## Description
 
 ```
-The bias-variance trade-off says that past a point, more parameters mean more overfitting. Then deep learning ran that experiment: AlexNet had fifty times more parameters than training examples, and it won a major contest by a wide margin (with help from dropout and data augmentation; later networks did nearly as well without them). Researchers asked why.
+When does adding parameters past the interpolation threshold help instead of hurt? This video starts from the classic bias-variance trade-off, then turns to the mystery of deep neural nets, which went far past it and still reduced test error. With the right data set, many columns that each carry a little signal, even plain linear regression can do well deep in the overparameterized regime. Still, well-specified data with strong signal usually gives the lowest test error of all.
 
-Part of the answer is "double descent": past the interpolation threshold, test error can come back down. It doesn't need neural nets: in 2019, Hastie and colleagues worked it out in plain linear regression with no regularization. This video shows when it happens, using real data (the classic mtcars data set), and why: more parameters help most when the features are mis-specified, many weak signals that each carry a different piece of the picture.
-
-TL;DR: The "impossible" phenomenon of minimizing test error with "too many" parameters does not just appear in deep neural nets; it also appears in linear regression. A recent paper sheds light on why, with a key role played by misspecified features.
+The companion video covers the mechanics: what happens to the fit at the threshold, why that produces the spike, and the two ways to escape it. [PART3]
 
 Part 2 of a series on why huge models can avoid overfitting.
 Part 1, Spotlight on the bias-variance trade-off: [PART1]
-Companion video, How double descent breaks the shackles of the interpolation threshold (why the spike sits exactly there): [PART3]
 
 Chapters
 0:00 Piling on parameters: statistics vs. deep learning
