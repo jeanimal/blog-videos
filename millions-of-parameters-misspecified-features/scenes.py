@@ -22,15 +22,6 @@ MIS_COLOR = RED
 THRESHOLD = 10
 
 
-def schematic_dd(ax, color=PURPLE_B):
-    """Cartoon double-descent curve (after Dar et al. 2021, Fig. 1)."""
-    def f(x):
-        if x <= 3:
-            return 2.0 + 1.2 * (x - 1.7) ** 2 + 2.6 * np.exp(-((x - 3) ** 2) / 0.12)
-        return 1.2 + 5.43 * np.exp(-(x - 3) * 1.6)
-    return ax.plot(f, x_range=[0.3, 8, 0.02], color=color, stroke_width=6)
-
-
 # ---------------------------------------------------------------------------
 # 1-6. Title, the classical picture, deep nets, "why?", a second descent, the twist
 # ---------------------------------------------------------------------------
@@ -671,7 +662,6 @@ class Misspecified(BlogScene):
             self.wait_until_bookmark("k")
             self.play(FadeIn(card, scale=0.95))
         self.wait(2)
-
 
 
 # ---------------------------------------------------------------------------

@@ -1,20 +1,31 @@
-# blog-videos
+# Spotlight on Machine Learning: the videos
 
-3Blue1Brown-style videos made with [Manim](https://www.manim.community/) from my Medium blog posts, with generated voiceover.
+Animated explainers, in the style of 3Blue1Brown and made with [Manim](https://www.manim.community/),
+based on my Medium series *Spotlight on Machine Learning*. A series of three, from the bias-variance
+trade-off to double descent:
 
-## Videos
+1. **Bias-variance visualization** (*Spotlight on the bias-variance trade-off*):
+   https://youtu.be/fuLYEK87NQs
+2. **Millions of parameters:** how data structure sometimes does or does not enable double descent:
+   https://youtu.be/s0OxgbobVQI
+3. **How double descent breaks the shackles of the interpolation threshold** (the most technical):
+   https://youtu.be/SqEL2rTCXzg
 
-A series, meant to be watched in this order:
+Videos 2 and 3 are companions: video 2 is about the *data* (which data sets get a second descent),
+video 3 about the *fitting* (why the spike sits exactly at the interpolation threshold, and how to
+escape it). They can be watched in either order.
 
-| # | Folder | Blog post |
-|---|---|---|
-| 1 | `bias-variance-spotlight/` | Spotlight on the bias-variance trade-off |
-| 2 | `millions-of-parameters-misspecified-features/` | How millions of parameters can avoid overfitting |
-| 3 | `double-descent-interpolation-threshold/` | How double descent breaks the shackles of the interpolation threshold |
+## What's here
 
-`common/` holds shared code for videos 1 and 2 (voice, slide style, scene joining); video 3
-predates it and has its own copies. Videos 1 and 2 render with `./render.sh [ql|qh]` in their
-folders.
+| Folder | What |
+|---|---|
+| `bias-variance-spotlight/` | Video 1: scenes, simulations, data, blog stills, the vertical Short |
+| `millions-of-parameters-misspecified-features/` | Video 2 |
+| `double-descent-interpolation-threshold/` | Video 3, plus `springs-derivation.md` (why least squares is a set of springs in weight space) |
+| `common/` | Shared code: the voice (`voice.py`), slide style (`style.py`), joining scenes into one video with captions (`join.py`), and the series logo (`brand/`) |
+
+In each video folder, `scenes.py` has one Manim scene per section, in `SCENE_ORDER`; `simulate.py`
+regenerates the data the plots use (`data/*.csv`), and `render.sh` renders and joins the video.
 
 ## Setup (macOS)
 
@@ -36,14 +47,23 @@ python3.13 -m venv .venv
 
 ## Rendering
 
-Each video folder has `scenes.py` (one Manim scene per section) and `render.sh`, which renders
-every scene and joins them into `media/double_descent_draft_<quality>.mp4`:
+From a video folder:
 
 ```sh
 cd double-descent-interpolation-threshold
-./render.sh ql                              # fast 480p draft
-./render.sh qh                              # 1080p60
-../.venv/bin/manim -ql scenes.py UCurve     # one scene
+./render.sh ql                                   # fast 480p draft of the whole video
+./render.sh qh                                   # 1080p60
+PYTHONPATH=.. ../.venv/bin/manim -ql scenes.py ThreeCases   # one scene
 ```
 
-Output goes to `media/` (not checked in). Draft voiceovers use gTTS, which needs an internet connection.
+Output goes to `media/` (not checked in): the joined video, plus an `.srt` caption file with the
+exact narration text.
+
+The narration uses Microsoft's neural text-to-speech through the `edge-tts` package (no API key, but
+it sends the narration text to Microsoft's service, so rendering needs an internet connection). The
+audio is cached, so re-renders only fetch new or changed sentences.
+
+## License
+
+Code: MIT. Videos, images and text: CC BY 4.0. The series logo and banner are not covered. See
+[LICENSE](LICENSE).
