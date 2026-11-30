@@ -6,3 +6,6 @@ __pycache__/
 
 # Videos cut for social media are attached to GitHub releases, not committed.
 **/social/*.mp4
+
+# Not in git: plans, upload and social kits, blog errata, working notes
+private/
