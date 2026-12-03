@@ -13,5 +13,6 @@ Video from the Medium post of the same name. Part 3 of the series (Part 1:
 | `related-work.md` | Search for similar visualizations; what to cite or borrow (Nakkiran 2019, Schaeffer et al. 2023, …) |
 | `blog-images/` | Still and GIF of the three cases for the post (README inside) |
 | `blog-errata.md` | Problems found in the post, plus suggested additions |
+| `blog-update-suggestions.md` | Suggested (not errata) updates to the post: RMSE switch, motivation first, weights naming, conclusion, images |
 
 Working notes (plans, upload and social kits) are kept out of the public repo.
