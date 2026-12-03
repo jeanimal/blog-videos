@@ -7,6 +7,7 @@ Video 1 of the series (see the repo README). Where everything is:
 | **Images for the blog post** | `blog-images/` (five 2400×1350 PNGs); advice in `BLOG_IMAGES.md` |
 | **The finished videos** | GitHub release [bias-variance-draft-2](https://github.com/jeanimal/blog-videos/releases/tag/bias-variance-draft-2): full video, captions, Short, 46-second clip, images |
 | **The plan behind the video** | `STORYBOARD.md` |
+| **Corrections for the blog post** | `blog-errata.md` |
 
 ## Making things
 
@@ -18,4 +19,4 @@ Video 1 of the series (see the repo README). Where everything is:
 
 `media/` holds render output and is not in git.
 
-Working notes (plans, upload and social kits, blog errata) are kept out of the public repo.
+Working notes (plans, upload and social kits) are kept out of the public repo.

@@ -2,7 +2,7 @@
 
 Render one scene:   ../.venv/bin/manim -ql scenes.py UCurve
 Render everything:  ./render.sh [ql|qm|qh]
-Data comes from simulate.py (data/*.csv). See VIDEO_PLAN.md for the outline and
+Data comes from simulate.py (data/*.csv). See STORYBOARD_V2.md for the outline and
 blog-errata.md for mistakes in the post that the narration deliberately avoids.
 """
 import csv
