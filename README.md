@@ -15,6 +15,10 @@ Videos 2 and 3 are companions: video 2 is about the *data* (which data sets get 
 video 3 about the *fitting* (why the spike sits exactly at the interpolation threshold, and how to
 escape it). They can be watched in either order.
 
+Curious how these were made? See [How I made these videos](MAKING_OF.md): Claude Code wrote
+almost all of the code, and the page covers the prompts, the number of iterations, and the cost in
+tokens.
+
 ## What's here
 
 | Folder | What |
